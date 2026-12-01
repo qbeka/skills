@@ -1,0 +1,29 @@
+/* Grain that hides 8-bit banding in CSS gradients and blurred shapes.
+   Put .grain on the decorative background layer (the element with the
+   gradient, or the one holding blurred blobs), not on a container of text:
+   the noise is painted on top of everything inside it.
+
+     <section class="hero">
+       <div class="hero-bg grain" aria-hidden="true">...blobs...</div>
+       <h1>...</h1>
+     </section>
+
+   Verified band-free in Chromium, Firefox and WebKit. Firefox does not dither
+   CSS gradients on its own, and no browser dithers filter: blur().
+   Too weak for video: use dither 2+ there (see SKILL.md). */
+/* :where() keeps specificity at 0, so your own position: absolute/fixed wins. */
+:where(.grain) {
+  position: relative;
+}
+.grain {
+  isolation: isolate;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--grain-opacity, 0.12);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
