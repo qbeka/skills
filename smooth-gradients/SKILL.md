@@ -21,7 +21,7 @@ ends with measuring the output, not with writing the CSS.
 | `filter: blur()` blobs | Rings. No browser dithers blur output. |
 | Firefox CSS gradients | Bands. Chrome and WebKit dither CSS gradients, Firefox did not in testing. |
 | Video encoders | They treat fine dither as noise, delete it, and the bands come back as flat blocks. Default x264 turns a clean dithered gradient into 50% banded area. |
-| Wrong YUV matrix | ffmpeg converts RGB with BT.601 by default, players decode as BT.709: shifted, washed-out darks. |
+| Untagged video | ffmpeg converts untagged RGB with BT.601, but players decode HD as BT.709: colors shift (`#5b3fd1` came back with green +12). Tagging the output bt709 fixes it. |
 | JPEG frames, GIF palettes, `mediump` shaders, canvases not scaled by DPR | Blocks and steps. |
 
 ## Workflow
@@ -113,8 +113,9 @@ Tool-specific settings:
 - **Screen recordings (OBS, QuickTime, Screen Studio):** record at the highest
   quality available (OBS: CRF/CQP 16 or lower). The recording is already 8-bit,
   so encode it with `--grain 2`.
-- **ffmpeg by hand:** never leave the RGB-to-YUV conversion to defaults; copy
-  the `TO709` line from `encode.sh`.
+- **ffmpeg by hand:** always tag the output bt709 (`-colorspace bt709
+  -color_primaries bt709 -color_trc bt709`), or copy the `TO709` line from
+  `encode.sh`.
 
 ### 4. Measure the output (required)
 

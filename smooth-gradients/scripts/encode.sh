@@ -43,8 +43,8 @@ read -r W H < <(ffprobe -v error -select_streams v:0 -show_entries stream=width,
 # yuv420p needs even dimensions
 W=$(( W / 2 * 2 )); H=$(( H / 2 * 2 ))
 
-# RGB -> YUV with the BT.709 matrix. ffmpeg's default is BT.601, which players
-# then decode as 709: colors shift and dark gradients look washed out.
+# RGB -> YUV with the BT.709 matrix, tagged. Untagged output gets BT.601,
+# which players decode as 709 for HD: colors shift.
 TO709="scale=${W}:${H}:out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int"
 TO709+=",setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv"
 TAGS=(-colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv)
