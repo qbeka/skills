@@ -236,8 +236,11 @@ export function fromMd(t, md) {
     const rgb = parse(x.val); if (rgb) palette.push({ role: r, css: x.val, rgb, a: rgb[3] ?? 1, hex: hexOf(rgb), share: parseFloat(x.note) / 100 || 0.01, where: 'added by hand', from: [] })
   }
   const px = (k) => (v[k] ? parseFloat(v[k].val) : null)
+  // a hand fix to the Type table reaches the canvas too: size, line, weight and tracking are read back by role
+  const rows = Object.fromEntries([...md.matchAll(/^\| ([a-z-]+) \|[^|]*\| (\d+)( italic)? \| ([\d.]+)\/([\d.]+) \| ([−\d.-]+)/gm)].map((m) => [m[1], { weight: +m[2], size: +m[4], lh: +(+m[5] / +m[4]).toFixed(2), ls: parseFloat(m[6].replace('−', '-')) || 0 }]))
+  const type = (t.type || []).map((x) => (rows[x.role] ? { ...x, ...rows[x.role] } : x))
   const shape = t.shape || v['--taste-radius'] ? { ...(t.shape || { pill: false }), control: px('--taste-radius') ?? t.shape?.control ?? 8, card: px('--taste-radius-card') ?? px('--taste-radius') ?? t.shape?.card ?? 8, shadow: v['--taste-shadow']?.val ?? null } : null
-  return { ...t, palette, shape }
+  return { ...t, palette, shape, type }
 }
 const hexOf = (rgb) => '#' + rgb.slice(0, 3).map((x) => Math.round(x).toString(16).padStart(2, '0')).join('')
 
