@@ -147,6 +147,9 @@ async function check() {
     const stale = [...new Set([...b.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase()))].filter((h) => !mdHex0.has(h))
     if (stale.length) problems.push(`index.html: ${id} was stale (${stale.slice(0, 4).join(', ')} not in taste.md); rebuilt from taste.md now.`)
   }
+  // the name is taste.md's heading: renaming is editing that line, and nothing measured is rebuilt over the edits
+  const heading = (md.match(/^# Taste · (.+)$/m) || [])[1]?.trim()
+  if (heading && heading !== tj.name && !heading.includes(TODO)) { tj.name = heading; writeFileSync(join(dir, 'taste.json'), JSON.stringify(tj, null, 2)) }
   renderCanvas(dir, tj, tj.name)
   writeExports(dir, tj)
   // taste.md
