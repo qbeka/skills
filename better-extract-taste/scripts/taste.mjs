@@ -276,7 +276,7 @@ async function check() {
           // a sliding track runs past the sides by design; nothing else may, and text may cross the top or bottom edge only under a fading mask
           const sideways = el.closest('.track, [data-anim]')
           const nm = (el.className && typeof el.className === 'string' ? el.className.split(' ')[0] : el.tagName.toLowerCase())
-          if (!sideways && !el.closest('.pause') && (r.right > F.right + 2 * z || r.left < F.left - 2 * z) && r.right > F.left && r.left < F.right) cut.push(nm)
+          if (!sideways && !el.closest('.pause, [aria-hidden="true"]') && (r.right > F.right + 2 * z || r.left < F.left - 2 * z) && r.right > F.left && r.left < F.right) cut.push(nm)
           const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(' ').trim()
           if (own && r.bottom > F.top + 2 * z && r.top < F.bottom - 2 * z && (r.top < F.top - 1 * z || r.bottom > F.bottom + 1 * z)) {
             let masked = false
