@@ -49,6 +49,15 @@ const hexOf = (c) => {
   return '#' + h(+m[1]) + h(+m[2]) + h(+m[3]) + (a < 1 ? h(a * 255) : '')
 }
 
+const KEYWORD = { linear: [0, 0, 1, 1], ease: [0.25, 0.1, 0.25, 1], 'ease-in': [0.42, 0, 1, 1], 'ease-out': [0, 0, 0.58, 1], 'ease-in-out': [0.42, 0, 0.58, 1] }
+// "300ms cubic-bezier(0.25, 1, 0.5, 1)", "cubic-bezier(…)" or "160ms ease-out" → [x1, y1, x2, y2]; a spring or steps() is not a curve
+const curveOf = (val) => {
+  const m = String(val).match(/^(?:[\d.]+m?s\s+)?cubic-bezier\(([^)]+)\)$/)
+  if (m) return m[1].split(',').map(Number)
+  const k = String(val).match(/^(?:[\d.]+m?s\s+)?(linear|ease|ease-in|ease-out|ease-in-out)$/)
+  return k ? KEYWORD[k[1]] : null
+}
+
 /** tokens.json in the W3C design tokens shape ($value, $type), grouped by kind */
 export function toJson(md, from) {
   const t = parseTaste(md, from)
@@ -60,7 +69,12 @@ export function toJson(md, from) {
     else if (isLength(v)) out.size[k] = { $type: 'dimension', $value: v.value, $description: note }
     else if (isTime(v)) out.duration[k] = { $type: 'duration', $value: v.value, $description: note }
     else if (/shadow/.test(k)) out.shadow[k] = { $type: 'shadow', $value: v.value, $description: note }
-    else if (/^(ease|spring|hover|moment-\d+)$/.test(k)) out.easing[k] = { $type: 'transition', $value: v.value, $description: note }
+    else if (curveOf(v.value)) {
+      // W3C: a curve is a cubicBezier of four numbers; the duration that came with it is its own token
+      out.easing[k] = { $type: 'cubicBezier', $value: curveOf(v.value), $description: note }
+      const ms = v.value.match(/^([\d.]+m?s)\b/)?.[1]
+      if (ms) out.duration[k] = { $type: 'duration', $value: ms, $description: note }
+    }
     else (out.other ||= {})[k] = { $value: v.value, $description: note }
   }
   for (const r of t.type) out.type[r.role] = { $type: 'typography', $value: { fontFamily: r.face, fontWeight: r.weight, fontSize: `${r.size}px`, lineHeight: `${r.line}px`, letterSpacing: `${r.tracking}em`, ...(r.caps && { textTransform: 'uppercase' }), ...(r.italic && { fontStyle: 'italic' }) } }
