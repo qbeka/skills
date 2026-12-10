@@ -913,7 +913,7 @@ export function PROFILE(sheets = []) {
       add(weights, fam + '|' + w, n)
       const sk = fam + '|' + Math.round(fs * 10) / 10 + '|' + w
       add(styleN, sk, n)
-      const f = [cs.fontFeatureSettings !== 'normal' && cs.fontFeatureSettings, cs.fontVariantNumeric !== 'normal' && cs.fontVariantNumeric, cs.fontVariantLigatures !== 'normal' && 'ligatures ' + cs.fontVariantLigatures, cs.fontVariantCaps !== 'normal' && cs.fontVariantCaps, cs.fontKerning === 'none' && 'kerning off'].filter(Boolean).join('; ')
+      const f = [cs.fontFeatureSettings !== 'normal' && cs.fontFeatureSettings, cs.fontVariantNumeric !== 'normal' && cs.fontVariantNumeric, cs.fontVariantLigatures !== 'normal' && 'ligatures ' + cs.fontVariantLigatures, cs.fontVariantCaps !== 'normal' && cs.fontVariantCaps, cs.fontKerning === 'none' && 'kerning off'].filter(Boolean).join(' + ')
       if (f) add(feats, sk + '|' + f, n)
       if (cs.fontOpticalSizing === 'none') add(opsz, fam + '|none', n)
       if (cs.fontVariationSettings && cs.fontVariationSettings !== 'normal') add(fvs, fam + '|' + cs.fontVariationSettings, n, { size: fs })
@@ -936,13 +936,17 @@ export function PROFILE(sheets = []) {
           const fg = mix([c[0], c[1], c[2], c[3] * opOf(el)], bg)
           const large = fs >= 24 || (fs >= 18.66 && w >= 700)
           const q = +ratio(fg, bg).toFixed(2)
+          // text nobody could read (under 1.5:1) sits on something no ancestor paints: a sibling layer, a picture. Unknown, not a failure
           const k = cssOf(fg) + '|' + cssOf(bg) + '|' + (large ? 'L' : 'N')
-          add(pairs, k, n, { ratio: q, large, size: fs })
-          if (q < (large ? 3 : 4.5)) { failChars += n; add(fails, k, n, { ratio: q, large, size: fs, tag }) }
+          if (q < 1.5) unknownChars += n
+          else {
+            add(pairs, k, n, { ratio: q, large, size: fs })
+            if (q < (large ? 3 : 4.5)) { failChars += n; add(fails, k, n, { ratio: q, large, size: fs, tag }) }
+          }
         }
       } else if (/text/.test(cs.webkitBackgroundClip || cs.backgroundClip || '')) gradText += n
       // links inside running text
-      if (tag !== 'a' && el.querySelector(':scope > a')) for (const a of el.querySelectorAll(':scope > a')) { if (a.closest('nav, header, footer')) continue; const ac = getComputedStyle(a); add(inlineLinks, fixAll(ac.color) + '|' + ac.textDecorationLine + '|' + ac.textDecorationThickness + '|' + ac.textUnderlineOffset + '|' + ac.fontWeight, 1) }
+      if (tag !== 'a' && el.querySelector(':scope > a')) for (const a of el.querySelectorAll(':scope > a')) { if (a.closest('nav, header, footer')) continue; const ac = getComputedStyle(a); add(inlineLinks, fixAll(ac.color) + '|' + ac.textDecorationLine + '|' + ac.textDecorationThickness + '|' + ac.textUnderlineOffset + '|' + ac.fontWeight, (a.textContent || '').length) }
     }
     if (/text/.test(cs.webkitBackgroundClip || cs.backgroundClip || '') && cs.backgroundImage.includes('gradient')) add(grads, fixAll(cs.backgroundImage).slice(0, 400), (el.textContent || '').length, { where: 'text' })
     else if (cs.backgroundImage.includes('gradient')) {
@@ -960,7 +964,8 @@ export function PROFILE(sheets = []) {
     if (isCtl && boxed && r.height >= 20 && r.height <= 80 && r.width >= 24 && txt.length && txt.length <= 40) {
       add(btns, [fixAll(cs.backgroundColor), fixAll(cs.color), parseFloat(cs.borderTopWidth) > 0 ? cs.borderTopWidth + ' ' + fixAll(cs.borderTopColor) : 'none', radius(cs.borderTopLeftRadius), Math.round(r.height), Math.round(fs), cs.fontWeight].join('|'), 1)
     }
-    if (isCtl && txt && txt.length <= 40 && txt.split(' ').length <= 6 && r.height <= 80 && ctas.length < 60 && !ctas.some((x) => x.t === txt) && (boxed || el.closest('header, nav'))) ctas.push({ t: txt, boxed, nav: !!el.closest('header, nav, footer'), arrow: /[→›»↗➔]$|^[←‹«]/.test(txt) || !!el.querySelector('svg') })
+    const said = isCtl && txt && txt.length <= 60 && r.height <= 80 && ctas.length < 60 ? (el.innerText || '').trim().replace(/\s+/g, ' ') : ''
+    if (said && said.length <= 40 && said.split(' ').length <= 6 && !ctas.some((x) => x.t === said) && (boxed || el.closest('header, nav'))) ctas.push({ t: said, boxed, nav: !!el.closest('header, nav, footer'), arrow: /[→›»↗➔]$|^[←‹«]/.test(txt) || !!el.querySelector('svg') })
     if ((tag === 'input' && !/^(hidden|checkbox|radio|submit|button|range|color|file|image|reset)$/.test(el.type)) || tag === 'textarea' || tag === 'select') {
       if (inputN < 3) el.setAttribute('data-taste-input', String(inputN++))
       add(inputs, [Math.round(r.height), radius(cs.borderTopLeftRadius), parseFloat(cs.borderTopWidth) > 0 ? cs.borderTopWidth + ' ' + fixAll(cs.borderTopColor) : 'none', fixAll(cs.backgroundColor), Math.round(fs)].join('|'), 1, { tag })
@@ -1146,23 +1151,27 @@ export function RESP() {
     const kids = [...el.children].filter((c) => { const b = c.getBoundingClientRect(); return b.width >= 100 && b.height >= 80 && seen(getComputedStyle(c)) })
     if (kids.length < 2) continue
     // columns are equal items side by side (a sidebar beside its content is not a two-column grid)
-    if (/grid|flex/.test(cs.display) && !/column/.test(cs.flexDirection)) { const t0 = kids[0].getBoundingClientRect().top, row = kids.filter((c) => Math.abs(c.getBoundingClientRect().top - t0) < 4); const ws = row.map((c) => c.getBoundingClientRect().width); if (row.length >= 2 && Math.max(...ws) / Math.min(...ws) < 1.15) add(cols, row.length) }
+    if (/grid|flex/.test(cs.display) && !/column/.test(cs.flexDirection)) { const t0 = kids[0].getBoundingClientRect().top, row = kids.filter((c) => { const b = c.getBoundingClientRect(); return Math.abs(b.top - t0) < 4 && b.left >= -1 && b.right <= vw + 1 }); const ws = row.map((c) => c.getBoundingClientRect().width); if (row.length >= 2 && row.length <= 12 && Math.max(...ws) / Math.min(...ws) < 1.15) add(cols, row.length, Math.round(row.reduce((a, c) => { const b = c.getBoundingClientRect(); return a + b.width * Math.min(b.height, vh) }, 0) / 1000)) }
   }
   const S = [...sizes].map(([k, n]) => { const [s, f] = k.split('|'); return { s: +s, f: +f, n } })
   const body = S.filter((x) => x.s >= 12 && x.s <= 22).reduce((m, x) => { m.set(x.s, (m.get(x.s) || 0) + x.n); return m }, new Map())
   const bodyS = [...body].sort((a, b) => b[1] - a[1])[0]?.[0] || null
   const display = S.filter((x) => x.f && x.n >= 4).sort((a, b) => b.s - a.s)[0]?.s || null
-  const hs = (sel) => { const v = [...document.querySelectorAll(sel)].filter((h) => h.getBoundingClientRect().height > 0).map((h) => parseFloat(getComputedStyle(h).fontSize)).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : null }
+  const hs = (sel) => { const v = [...document.querySelectorAll(sel)].filter((h) => h.getBoundingClientRect().height > 0).map((h) => Math.round(parseFloat(getComputedStyle(h).fontSize) * 10) / 10).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : null }
   const C = [...cols].filter(([k]) => k >= 2).sort((a, b) => b[1] - a[1] || b[0] - a[0])
   // the nav: links that show in the top bar, and a menu button (one that says it opens something, or is named for a menu)
   let links = 0, menu = false
   const bar = hdr || [...document.querySelectorAll('body *')].slice(0, 400).find((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return /fixed|sticky/.test(c.position) && r.top <= 1 && r.width >= vw * 0.9 && r.height <= 140 })
   if (bar) {
-    for (const a of bar.querySelectorAll('a[href], button, [role=button]')) {
+    for (const a of bar.querySelectorAll('a[href], button, [role=button], [class*=burger i], [class*=navtoggle i], [class*=nav-toggle i], [class*=menutoggle i], [class*=menu-toggle i]')) {
       const r = a.getBoundingClientRect(), cs = getComputedStyle(a)
       if (r.width < 1 || r.height < 1 || r.top > 160 || r.right <= 0 || r.left >= vw || !seen(cs) || +cs.opacity === 0) continue
       const label = [a.getAttribute('aria-label'), a.id, typeof a.className === 'string' ? a.className : ''].join(' ')
-      if (a.hasAttribute('aria-expanded') && /menu|nav|burger|hamburger|toggle|open/i.test(label + ' ' + (a.getAttribute('aria-controls') || '')) || /burger|hamburger|menu-?toggle|nav-?toggle|mobile-?menu/i.test(label)) menu = true
+      // (a dropdown trigger such as "Products" has text; a menu button has none, or says menu)
+      const said = (a.innerText || '').trim()
+      // (and it is not a link to another page, such as a logo with a context menu)
+      const page = a.tagName === 'A' && !/^(#|javascript:|$)/.test(a.getAttribute('href') || '')
+      if (!page && (!said || /^(open |main )?menu$/i.test(said)) && ((a.hasAttribute('aria-expanded') && /menu|nav|burger|hamburger|toggle|open/i.test(label + ' ' + (a.getAttribute('aria-controls') || ''))) || /burger|hamburger|menu-?toggle|nav-?toggle|mobile-?menu/i.test(label) || /^menu$/i.test((a.innerText || '').trim()))) menu = true
       else if (a.tagName === 'A') links++
     }
   }
@@ -1186,7 +1195,9 @@ export function FOCUSED() {
   const __c = document.createElement('canvas'); __c.width = __c.height = 1; const __x = __c.getContext('2d', { willReadFrequently: true }); const rgb = (v) => { if (!v || v === 'none' || v === 'transparent') return v; if (/^rgba?\(/.test(v) && !/[a-z]+\(.*[a-z]+\(/.test(v)) return v; __x.clearRect(0, 0, 1, 1); __x.fillStyle = '#000'; __x.fillStyle = v; __x.fillRect(0, 0, 1, 1); const d = __x.getImageData(0, 0, 1, 1).data; return d[3] === 255 ? 'rgb(' + d[0] + ', ' + d[1] + ', ' + d[2] + ')' : d[3] === 0 ? 'rgba(0, 0, 0, 0)' : 'rgba(' + d[0] + ', ' + d[1] + ', ' + d[2] + ', ' + +(d[3] / 255).toFixed(2) + ')' }; const fixAll = (str) => (str && /(lab|lch|oklab|oklch|color)\(/.test(str) ? str.replace(/(?:ok)?(?:lab|lch)\([^)]*\)|color\([^)]*\)/g, (m) => rgb(m)) : str)
   const el = document.activeElement
   if (!el || el === document.body || el === document.documentElement) return null
-  const pick = (cs) => ({ outline: cs.outlineStyle === 'none' || parseFloat(cs.outlineWidth) === 0 ? 'none' : `${cs.outlineWidth} ${cs.outlineStyle} ${fixAll(cs.outlineColor)}`, offset: cs.outlineOffset, shadow: fixAll(cs.boxShadow), bg: fixAll(cs.backgroundColor), color: fixAll(cs.color), deco: cs.textDecorationLine, border: fixAll(cs.borderTopColor) })
+  // a ring can sit on the element, on its ::before or ::after, or on its first child
+  const ps = (e, p) => { const c = getComputedStyle(e, p); return c.content === 'none' && p ? '' : [c.outlineStyle !== 'none' ? c.outlineWidth + ' ' + c.outlineStyle + ' ' + fixAll(c.outlineColor) : '', fixAll(c.boxShadow), c.opacity, fixAll(c.backgroundColor), fixAll(c.borderTopColor)].join('|') }
+  const pick = (cs) => ({ outline: cs.outlineStyle === 'none' || parseFloat(cs.outlineWidth) === 0 ? 'none' : `${cs.outlineWidth} ${cs.outlineStyle} ${fixAll(cs.outlineColor)}`, offset: cs.outlineOffset, shadow: fixAll(cs.boxShadow), bg: fixAll(cs.backgroundColor), color: fixAll(cs.color), deco: cs.textDecorationLine, border: fixAll(cs.borderTopColor), pseudo: ps(el, '::before') + ps(el, '::after'), child: el.firstElementChild ? ps(el.firstElementChild, null) : '' })
   const on = pick(getComputedStyle(el))
   const r = el.getBoundingClientRect()
   el.blur()
@@ -1194,7 +1205,7 @@ export function FOCUSED() {
   el.focus({ preventScroll: true })
   const skip = el.tagName === 'A' && /^#/.test(el.getAttribute('href') || '') && /skip/i.test(el.textContent || '')
   const changed = Object.keys(on).filter((k) => on[k] !== off[k])
-  return { tag: el.tagName.toLowerCase(), on, changed, visible: on.outline !== 'none' || changed.some((k) => k !== 'offset'), skip, w: Math.round(r.width), h: Math.round(r.height) }
+  return { tag: el.tagName.toLowerCase(), on: { ...on, pseudo: undefined, child: undefined }, changed, visible: on.outline !== 'none' || changed.some((k) => k !== 'offset'), skip, w: Math.round(r.width), h: Math.round(r.height) }
 }
 
 /** A text field's focus style against its rest (the first field PROFILE marked). */

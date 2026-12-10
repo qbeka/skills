@@ -83,7 +83,7 @@ function layout(md: string, shots: string) {
   const t = table(body)
   const bps = (b['Breakpoints in the CSS'] || '').match(/^([\d, ]+)px/)?.[1].split(',').map((x) => +x.trim()).filter(Boolean) || []
   const den = (b.Density || '').match(/text covers (\d+)%.*pictures (\d+)%.*\((\d+)%\)/)
-  const shot = (w: string) => (shots ? `<img src="${shots}${w === '1440px' ? 'source.png' : 'w' + parseInt(w) + '.jpg'}" alt="" loading="lazy" onerror="this.remove()">` : '')
+  const shot = (w: string) => (shots ? `<img src="${shots}${w === '1440px' ? 'source.png' : 'w' + parseInt(w) + '.jpg'}" alt="" onerror="this.remove()">` : '')
   return `<section class="r-sec pf"><h2>layout across widths</h2>
     ${t ? `<div class="pf-widths">${t.rows.map((r) => `<figure class="pf-w" style="--w:${parseInt(r[0])}"><div class="pf-frame">${shot(r[0])}</div><figcaption><b>${esc(r[0])}</b>${t.head.slice(1).map((h, i) => `<span><em>${esc(h)}</em> ${esc(r[i + 1])}</span>`).join('')}</figcaption></figure>`).join('')}</div>` : ''}
     ${bps.length ? `<div class="pf-bps" aria-label="Breakpoints">${bps.map((w) => `<i style="left:${Math.min(100, (w / 1600) * 100)}%"><b>${w}</b></i>`).join('')}<span class="pf-bps-k">${esc((b['Breakpoints in the CSS'] || '').replace(/^[\d, ]+px,?\s*/, ''))}</span></div>` : ''}

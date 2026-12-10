@@ -125,7 +125,9 @@ function gradientsOf(list) {
     if (e) { e.n += g.n; e.where.add(g.where); continue }
     out.push({ key, ...q, n: g.n, where: new Set([g.where]) })
   }
-  return out.sort((a, b) => b.n - a.n).slice(0, 4).map((o) => ({ kind: o.kind, angle: o.angle, stops: o.stops.map((s) => ({ c: colText(s.c), at: s.at })), css: `${o.kind}-gradient(${/^(linear|repeating-linear)$/.test(o.kind) ? o.angle + ', ' : ''}${o.stops.map((s) => `${hexA(s.c)}${s.at ? ' ' + s.at : ''}`).join(', ')})`, where: [...o.where] }))
+  // a real colour blend: two opaque stops that differ, not a fade to clear or a hard stop
+  const blend = (o) => { const op = o.stops.filter((s) => (parse(s.c)?.[3] ?? 1) >= 0.6); const ps = op.map((s) => parse(s.c)); return op.length >= 2 && new Set(o.stops.map((s) => s.at)).size === o.stops.length && ps.some((a, i) => ps.some((b, j) => j > i && Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > 60)) }
+  return out.sort((a, b) => b.n - a.n).slice(0, 4).map((o) => ({ kind: o.kind, angle: o.angle, blend: blend(o), stops: o.stops.map((s) => ({ c: colText(s.c), at: s.at })), css: `${o.kind}-gradient(${/^(linear|repeating-linear)$/.test(o.kind) ? o.angle + ', ' : ''}${o.stops.map((s) => `${hexA(s.c)}${s.at ? ' ' + s.at : ''}`).join(', ')})`, where: [...o.where] }))
 }
 const hexA = (c) => { const p = parse(c); if (!p) return c; const a = p[3] ?? 1; return a < 0.995 ? `rgba(${p.slice(0, 3).map(Math.round).join(', ')}, ${r2(a)})` : hex(p) }
 
@@ -235,7 +237,8 @@ function voiceOf(p, cap, d) {
   const headlines = heads.length >= 2 ? { n: heads.length, words: median(hw), lo: Math.min(...hw), hi: Math.max(...hw), casing: mode(heads.map(caseOf)), period: heads.filter((h) => /\.$/.test(h)).length, question: heads.filter((h) => /\?$/.test(h)).length, split: heads.filter((h) => /\.\s+\S/.test(h)).length } : null
   // actions: boxed buttons and nav links
   const ctas = (p.comp?.ctas || []).filter((c) => c.boxed && !c.nav)
-  const all = ctas.length >= 2 ? ctas : (p.comp?.ctas || [])
+  const boxedAll = (p.comp?.ctas || []).filter((c) => c.boxed)
+  const all = ctas.length >= 2 ? ctas : boxedAll.length >= 2 ? boxedAll : (p.comp?.ctas || [])
   const cw = all.map((c) => c.t.split(/\s+/).length)
   const first = (t) => t.toLowerCase().replace(/[^a-z\s]/g, '').trim().split(/\s+/)[0]
   const cta = all.length >= 2 ? { n: all.length, verb: all.filter((c) => VERBS.has(first(c.t))).length, words: median(cw), casing: mode(all.map((c) => caseOf(c.t))), arrow: all.filter((c) => c.arrow).length, punct: all.filter((c) => /[.!?]$/.test(c.t)).length } : null
@@ -274,17 +277,17 @@ export function signatureMoves(t) {
   if (disp) {
     if (disp.ls <= -0.02) add(Math.min(1.4, Math.abs(disp.ls) * 30), `Display type tracked tight: ${disp.ls}em at ${disp.size}px`)
     if (disp.size >= 72) add(0.6 + (disp.size - 72) / 60, `Very large display type: ${disp.size}px, ${P?.type?.jump ? P.type.jump + '× the body size' : ''}`.replace(/, $/, ''))
-    if (disp.size >= 40 && disp.weight <= 400) add(0.9, `Big type set light: ${face(disp)} ${disp.weight} at ${disp.size}px`)
+    if (disp.size >= 40 && disp.weight <= 400) add(0.9, `Big type set light: weight ${disp.weight} at ${disp.size}px`)
     if (disp.weight >= 700 && disp.size >= 40) add(0.6, `Heavy display weight: ${disp.weight} at ${disp.size}px`)
-    if (kind(disp) === 'serif' && body && kind(body) !== 'serif') add(1.2, `Serif headlines (${face(disp)}) over a sans body (${face(body)})`)
+    if (kind(disp) === 'serif' && body && kind(body) !== 'serif') add(1.2, `Serif headlines over a sans body`)
     if (disp.upper) add(1, `All-caps display type at ${disp.size}px`)
-    if (disp.italic) add(1, `Italic display type (${face(disp)})`)
+    if (disp.italic) add(1, 'Italic display type')
   }
-  if (body && kind(body) === 'mono') add(1.3, `Monospace body text (${face(body)})`)
-  if (label && (label.upper || label.ls >= 0.05)) add(0.7, `Small ${label.upper ? 'all-caps ' : ''}labels${label.ls >= 0.02 ? ` tracked +${label.ls}em` : ''}${kind(label) === 'mono' ? ` in mono (${face(label)})` : ''}, ${label.size}px`)
+  if (body && kind(body) === 'mono') add(1.3, 'Monospace body text')
+  if (label && label.size <= 13 && (label.upper || label.ls >= 0.05)) add(0.7, `Small ${label.upper ? 'all-caps ' : ''}labels${label.ls >= 0.02 ? ` tracked +${label.ls}em` : ''}${kind(label) === 'mono' ? ' in mono' : ''}, ${label.size}px`)
   const bf = P?.type?.feats?.find((f) => f.role === 'body')
   if (bf && /"(ss|cv)\d\d"/.test(bf.f)) add(0.8, `Stylistic alternates on the body face: ${bf.f.match(/"(ss|cv)\d\d"/g).join(', ')}`)
-  if (P?.type?.weights?.some((w) => w.list.some((x) => x.w % 100))) { const w = P.type.weights.find((x) => x.list.some((y) => y.w % 100)); add(0.5, `In-between weights from a variable axis: ${w.face} ${w.list.map((x) => x.w).join(', ')}`) }
+  if (P?.type?.weights?.some((w) => w.list.some((x) => x.w % 100))) { const w = P.type.weights.find((x) => x.list.some((y) => y.w % 100)); add(0.5, `In-between weights from a variable axis: ${w.list.map((x) => x.w).join(', ')}`) }
   if (g && light(g.rgb) < 0.12) add(0.6, `Near-black ground ${g.hex}${ink ? ` with ${ink.hex} text` : ''}`)
   if (ink && g && chroma(ink.rgb) >= 0.04) add(1, `Coloured text: ${ink.hex} instead of black or white`)
   if (g && light(g.rgb) >= 0.5 && chroma(g.rgb) >= 0.02) add(0.9, `A tinted page ground ${g.hex}, not white`)
@@ -292,7 +295,7 @@ export function signatureMoves(t) {
   if (!acc) add(0.5, 'No accent colour: greys only')
   const grad = P?.colour?.gradients || []
   if (P?.colour?.gradText) add(1.1, 'Gradient-filled headline text')
-  else if (grad.some((x) => x.where.includes('sections'))) add(0.7, `Gradient section backgrounds (${grad.find((x) => x.where.includes('sections')).css.slice(0, 70)})`)
+  else { const g = grad.find((x) => x.blend && x.where.some((w) => w === 'sections' || w === 'cards')); if (g) add(0.7, `Colour-blended gradients on ${g.where.includes('sections') ? 'sections' : 'cards'}: ${g.stops.filter((s) => (parse(s.c)?.[3] ?? 1) >= 0.6).slice(0, 4).map((s) => hex(parse(s.c))).join(' → ')}`) }
   const sh = t.shape
   if (sh) {
     if (sh.control === 999) add(0.7, `Pill-shaped controls${sh.card ? `, ${sh.card}px cards` : ''}`)
@@ -351,7 +354,7 @@ export function profileMd(t, keepSig, by = '') {
   ])
   const W = L.widths
   const navAt = (w) => (w.menu ? `menu button${w.links ? ` + ${w.links} links` : ''}` : `${w.links} links`)
-  const widthT = tbl(['width', 'columns', 'display', 'h1 / h2', 'body', 'nav', 'side gutter', 'section padding'], W.map((w) => [`${w.vw}px`, String(w.cols) + (w.maxCols > w.cols ? ` (up to ${w.maxCols})` : ''), w.display ? w.display + 'px' : '–', `${w.h1 ?? '–'} / ${w.h2 ?? '–'}`, w.body ? w.body + 'px' : '–', navAt(w), w.vw < 1000 && w.gutter ? w.gutter + 'px' : '–', w.pad ? w.pad + 'px' : '–']).map((r, i) => (W[i].overflow ? [...r.slice(0, -1), r.at(-1) + ', scrolls sideways'] : r)))
+  const widthT = tbl(['width', 'columns', 'display', 'h1 / h2', 'body', 'nav', 'side gutter', 'section padding'], W.map((w) => [`${w.vw}px`, String(w.cols), w.display ? w.display + 'px' : '–', `${w.h1 ?? '–'} / ${w.h2 ?? '–'}`, w.body ? w.body + 'px' : '–', navAt(w), w.vw < 1000 && w.gutter ? w.gutter + 'px' : '–', w.pad ? w.pad + 'px' : '–']).map((r, i) => (W[i].overflow ? [...r.slice(0, -1), r.at(-1) + ', scrolls sideways'] : r)))
   const layoutD = list([
     `Grid: ${L.col ? `${L.col.k} columns${L.col.g ? `, ${L.col.g}px gutters` : ''}` : 'no multi-column grid measured'}${L.contain ? `; content max ${L.contain.w}px with ${L.contain.pad}px side padding` : L.width ? `; content max ${L.width}px` : ''}`,
     L.bps.length && `Breakpoints in the CSS: ${L.bps.map((b) => b.w).join(', ')}px, ${L.dir}${L.container ? `; ${L.container} container queries` : ''}`,
@@ -377,14 +380,14 @@ export function profileMd(t, keepSig, by = '') {
   ])
   const voiceD = list([
     V.tone && `Tone: ${V.tone.words <= 9 ? 'short' : V.tone.words <= 16 ? 'medium' : 'long'} sentences (median ${V.tone.words} words), ${V.tone.you >= 15 ? `talks to you (${V.tone.you}%)` : V.tone.we >= 15 ? `speaks as we (${V.tone.we}%)` : 'impersonal'}, contractions in ${V.tone.contractions}%, ${V.tone.imperative}% start with a verb, ${V.tone.bang ? `exclamations in ${V.tone.bang}%` : 'no exclamations'}${V.tone.question ? `, questions in ${V.tone.question}%` : ''}, ${V.tone.wordLen} letters a word`,
-    V.headlines && `Headlines: ${V.headlines.casing} case, ${V.headlines.lo}–${V.headlines.hi} words (median ${V.headlines.words})${V.headlines.split ? `, ${V.headlines.split} of ${V.headlines.n} are two sentences` : ''}${V.headlines.period ? `, ${V.headlines.period} end with a full stop` : ', no full stops'}${V.headlines.question ? `, ${V.headlines.question} questions` : ''}`,
-    V.cta && `Actions: ${V.cta.verb} of ${V.cta.n} start with a verb, ${V.cta.words} words, ${V.cta.casing} case, ${V.cta.punct ? `${V.cta.punct} end in punctuation` : 'no end punctuation'}${V.cta.arrow ? `, ${V.cta.arrow} carry an arrow or icon` : ''}`,
+    V.headlines && `Headlines: ${V.headlines.casing} case, ${V.headlines.lo}–${V.headlines.hi} words (median ${V.headlines.words})${V.headlines.split ? `, ${V.headlines.split} of ${V.headlines.n} are two sentences` : ''}${V.headlines.period ? `, ${V.headlines.period} end${V.headlines.period === 1 ? 's' : ''} with a full stop` : ', no full stops'}${V.headlines.question ? `, ${V.headlines.question} questions` : ''}`,
+    V.cta && `Actions: ${V.cta.verb} of ${V.cta.n} start with a verb, ${V.cta.words} word${V.cta.words === 1 ? '' : 's'} typical, ${V.cta.casing} case, ${V.cta.punct ? `${V.cta.punct} end${V.cta.punct === 1 ? 's' : ''} in punctuation` : 'no end punctuation'}${V.cta.arrow ? `, ${V.cta.arrow} carr${V.cta.arrow === 1 ? 'ies' : 'y'} an arrow or icon` : ''}`,
     V.ref.length && `Reference only, the source's own words (never reuse them): ${V.ref.map((x) => `"${x}"`).join(', ')}`,
   ])
   const accD = list([
     `Contrast: ${C.failShare ? `${C.failShare}% of text is below WCAG AA${C.fails.length ? `, worst ${C.fails[0].ratio}:1 (${C.fails[0].fg} on ${C.fails[0].bg} at ${C.fails[0].size}px)` : ''}` : 'all measured text passes WCAG AA'}${C.unknown ? `; ${C.unknown}% sits on pictures or gradients, not measured` : ''}`,
-    K.ring && `Focus: ${K.ring.visible === K.ring.seen ? 'visible on every' : `visible on ${K.ring.visible} of ${K.ring.seen}`} control the keyboard reached${K.ring.skip ? ', with a skip link first' : ', no skip link'}`,
-    `Reduced motion: ${A.reduced.css ? `${A.reduced.css} rules under prefers-reduced-motion` : 'no prefers-reduced-motion rule in the CSS'}${A.reduced.js ? ', and a script checks it' : ''}`,
+    K.ring && `Focus: ${K.ring.visible === K.ring.seen ? 'visible on every' : `visible on ${K.ring.visible} of ${K.ring.seen}`} control${K.ring.visible === K.ring.seen ? '' : 's'} the keyboard reached${K.ring.skip ? ', with a skip link first' : ', no skip link'}`,
+    `Reduced motion: ${A.reduced.css ? `${A.reduced.css} rule${A.reduced.css === 1 ? '' : 's'} under prefers-reduced-motion` : 'no prefers-reduced-motion rule in the CSS'}${A.reduced.js ? ', and a script checks it' : ''}`,
     A.alt && A.alt.n ? `Alt text: ${A.alt.text + A.alt.empty} of ${A.alt.n} images have alt (${A.alt.empty} empty, marked decorative)${A.alt.missing ? `; ${A.alt.missing} missing` : ''}` : null,
     A.tap && `Tap targets at 390px: ${A.tap.u24} of ${A.tap.n} under 24px, ${A.tap.u44} under 44px${A.overflow390 ? '; the page scrolls sideways' : ''}`,
     `Structure: ${A.landmarks.length ? A.landmarks.join(', ') : 'no landmarks'}${A.missing.length ? ` (no ${A.missing.join(', ')})` : ''}; ${A.h1 === 1 ? 'one h1' : `${A.h1 ?? 0} h1`}${A.skips ? `, heading levels skip ${A.skips} time${A.skips > 1 ? 's' : ''}` : ', heading levels in order'}${A.lang ? '' : ', no lang attribute'}`,
@@ -403,6 +406,8 @@ export function profileMd(t, keepSig, by = '') {
 
 function navCollapse(W) {
   const wide = W.at(-1), narrow = W.filter((w) => w.menu && !wide.menu)
+  const hidden = W.filter((w) => w !== wide && !w.menu && w.links < wide.links * 0.6)
+  if (!narrow.length && hidden.length) return `Nav: ${wide.links} links at ${wide.vw}px, ${hidden.map((w) => `${w.links} at ${w.vw}px`).join(', ')}; the rest hide with no menu button found`
   if (!narrow.length) return wide.menu ? 'Nav: a menu button at every width' : `Nav: ${wide.links} links stay out at every width`
   return `Nav: ${wide.links} links at ${wide.vw}px fold into a menu button at ${narrow.map((w) => w.vw + 'px').join(' and ')}`
 }

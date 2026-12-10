@@ -353,10 +353,8 @@ export async function captureUrl(browser, ref, dir, log) {
   } catch (e) { dbg('cursor failed: ' + e.message) }
   dbg('cursor done')
   const raw = await page.evaluate(EXPORT)
-  // the same page at phone and tablet widths, in their own contexts while this one finishes (motion is already recorded)
-  const widthsP = captureWidths(browser, url, dir, dbg)
   // keyboard focus, a field's focus and the other colour scheme: after EXPORT, so none of it reads as motion
-  const after = prof ? await afterExport(page, prof).catch((e) => { dbg('after export failed: ' + e.message); return {} }) : {}
+  const after = prof ? await afterExport(page, prof, dir).catch((e) => { dbg('after export failed: ' + e.message); return {} }) : {}
   await ctx.close().catch(() => {})
 
   const win = { scroll1, scroll2: [scan.pass2.t0, scan.pass2.t1], hover: [...hover.map((h) => ({ i: h.i, el: h.el, t0: h.t0, t1: h.t1 })), ...hxWin], stops: scan.stops, vw: 1440 }
@@ -417,9 +415,7 @@ export async function captureUrl(browser, ref, dir, log) {
   }
   await actx.close()
   dbg('video done')
-  const widths = await widthsP
-  dbg('widths done')
-  const profile = prof ? { ...prof, ...after, widths: [...widths, at1440 && { ...at1440, shot: 'source.png' }].filter(Boolean) } : null
+  const profile = prof ? { ...prof, ...after, widths: [...(after.widths || []), at1440 && { ...at1440, shot: 'source.png' }].filter(Boolean) } : null
   return {
     ref, kind: 'url', url, title: digest.title, size: [1440, 900], digest, motion, hover, errors: errors.slice(0, 5),
     pixels: { page: kmeans(pagePx.filter((_, i) => !blank.includes(i + 1)).flatMap((p) => p.px), 12).map((c) => ({ hex: hex(c.rgb), share: +c.share.toFixed(4) })), first: kmeans(srcPx.px, 10).map((c) => ({ hex: hex(c.rgb), share: +c.share.toFixed(4) })) },
@@ -443,17 +439,36 @@ async function foreignSheets(page, ctx) {
 
 const lightOf = (c) => { const p = parse(c); return p ? light(p) : 1 }
 /** focus rings by keyboard, a field's focus, and the other colour scheme when the CSS has one */
-async function afterExport(page, prof) {
+async function afterExport(page, prof, dir) {
   await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation-play-state: paused !important; }' }).catch(() => {})
-  await page.evaluate(() => { scrollTo(0, 0); document.activeElement?.blur?.() })
+  // tab order starts at the top of the page, not at the last control the pointer pressed
+  await page.evaluate(() => { scrollTo(0, 0); document.activeElement?.blur?.(); const a = document.createElement('div'); a.tabIndex = -1; a.id = 'taste-focus-start'; document.body.prepend(a); a.focus({ preventScroll: true }) })
   const focus = []
   for (let i = 0; i < 5; i++) {
     await page.keyboard.press('Tab')
+    if (!i) await page.evaluate(() => document.getElementById('taste-focus-start')?.remove())
     await sleep(60)
     const f = await page.evaluate(FOCUSED).catch(() => null)
     if (f) focus.push(f)
   }
   const field = await page.evaluate(FIELD).catch(() => null)
+  // the same page narrowed to tablet and phone: the CSS answers the new width without a second load
+  // (a site that serves other markup to a phone user agent, or styles for touch, is read as a narrow desktop)
+  const widths = []
+  for (const [w, h] of [[768, 1024], [390, 844]]) {
+    try {
+      await page.setViewportSize({ width: w, height: h })
+      await page.evaluate(() => { dispatchEvent(new Event('resize')); scrollTo(0, 0) })
+      await sleep(450)
+      const r = await page.evaluate(RESP)
+      const name = `w${w}.jpg`
+      writeFileSync(join(dir, name), await page.screenshot({ type: 'jpeg', quality: 72 }))
+      widths.unshift({ ...r, shot: name })
+    } catch (e) { widths.unshift({ vw: w, error: String(e.message).slice(0, 120) }) }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 }).catch(() => {})
+  await page.evaluate(() => { dispatchEvent(new Event('resize')); scrollTo(0, 0) }).catch(() => {})
+  await sleep(250)
   // the other scheme: a prefers-color-scheme rule first, then a class or attribute toggle the CSS names
   const base = await page.evaluate(SCHEME)
   const dark0 = lightOf(base.ground) < 0.5, want = dark0 ? 'light' : 'dark'
@@ -480,32 +495,10 @@ async function afterExport(page, prof) {
     const s = await page.evaluate(SCHEME).catch(() => null)
     if (s && differs(s)) { alt = s; via = sel }
   }
-  return { focus, field, schemes: { base, from: dark0 ? 'dark' : 'light', alt, via } }
+  return { focus, field, widths, schemes: { base, from: dark0 ? 'dark' : 'light', alt, via } }
 }
 
-const PHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'
 /** phone (390) and tablet (768) widths: RESP and a first-screen shot each, in parallel, about 6 s in all */
-async function captureWidths(browser, url, dir, dbg) {
-  const one = async (w, h, phone) => {
-    const t0 = Date.now()
-    const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: phone, hasTouch: phone, locale: 'en-US', userAgent: phone ? PHONE_UA : 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36' })
-    try {
-      await ctx.route(/\.(mp4|webm|mov|m3u8|m4s)(\?|$)/i, (r) => r.abort()).catch(() => {})
-      const page = await ctx.newPage()
-      try { await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 }) } catch (e) { if (!/Timeout/.test(e.message)) throw e }
-      await Promise.race([page.waitForLoadState('load').catch(() => {}), sleep(5000)])
-      await Promise.race([page.evaluate(() => document.fonts.ready.then(() => 1)).catch(() => {}), sleep(1500)])
-      await sleep(700)
-      if (await page.evaluate(CONSENT).catch(() => '')) await sleep(300)
-      const r = await page.evaluate(RESP)
-      const name = `w${w}.jpg`
-      writeFileSync(join(dir, name), await page.screenshot({ type: 'jpeg', quality: 72 }))
-      dbg(`width ${w} took ${Date.now() - t0}ms`)
-      return { ...r, shot: name }
-    } catch (e) { return { vw: w, error: String(e.message).slice(0, 120) } } finally { await ctx.close().catch(() => {}) }
-  }
-  return Promise.all([one(390, 844, true), one(768, 1024, false)])
-}
 
 export async function captureImage(browser, file, dir) {
   const t0 = Date.now()

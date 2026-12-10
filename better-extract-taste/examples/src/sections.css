@@ -32,7 +32,7 @@
 .pf-pair { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; font-size: 12px; }
 .pf-aa { display: grid; place-items: center; height: 44px; border-radius: 9px; background: var(--bg); color: var(--fg); font-size: 18px; font-weight: 500; box-shadow: inset 0 0 0 1px var(--line); }
 .pf-pair b { font-family: var(--mono); font-weight: 500; font-size: 13px; }
-.pf-pair span { display: block; color: var(--soft); }
+.pf-pair div span { display: block; color: var(--soft); }
 .pf-lv { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-hi); }
 .pf-lv.bad { color: #b42318; box-shadow: inset 0 0 0 1px rgba(180, 35, 24, 0.35); }
 .pf-grads { display: grid; gap: 10px; }
@@ -53,10 +53,10 @@
 .pf-w figcaption { margin-top: 10px; display: grid; gap: 2px; font-size: 12px; line-height: 17px; }
 .pf-w figcaption b { font-weight: 500; font-size: 13px; }
 .pf-w figcaption em { font-style: normal; color: var(--soft); }
-.pf-bps { position: relative; margin: 32px 0 8px; height: 30px; border-top: 1px solid var(--line-hi); }
+.pf-bps { position: relative; margin: 32px 0 8px; height: 46px; border-top: 1px solid var(--line-hi); }
 .pf-bps i { position: absolute; top: -5px; width: 1px; height: 10px; background: var(--ink); }
 .pf-bps b { position: absolute; top: 12px; left: -14px; width: 28px; text-align: center; font: 400 10px var(--mono); color: var(--soft); }
-.pf-bps-k { position: absolute; right: 0; top: 12px; font-size: 11px; color: var(--faint); }
+.pf-bps-k { position: absolute; right: 0; top: 30px; font-size: 11px; color: var(--faint); }
 .pf-den { margin-top: 22px; display: flex; height: 10px; border-radius: 5px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
 .pf-den .t { background: var(--ink); }
 .pf-den .m { background: repeating-linear-gradient(135deg, var(--soft) 0 3px, transparent 3px 6px); }
