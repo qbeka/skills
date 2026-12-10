@@ -27,7 +27,7 @@ T capture poster.jpg clip.mp4                         # images, videos (ffmpeg) 
 | `proof.html` | A stub for the proof |
 | `capture/` | Screens, films, raw data. Gitignored: someone else's work |
 
-Motion lines cover smooth scroll, intro curtains, text effects, hover effects, cursor followers and trails, blend modes, marquees and page transitions: exact when read from the page's own animations, else fitted from frames. A canvas or video scene is timed from the film or listed as `Unmeasured`. System faces become Inter. A page that scrolls inside a container is unrolled first.
+Motion lines cover smooth scroll, intros, text effects, hovers, cursors and trails, blend modes, marquees and page transitions: exact from the page's own animations, else fitted from frames. A canvas or video scene is timed from the film or listed as `Unmeasured`. System faces become Inter. A page that scrolls inside a container is unrolled first.
 
 Blends give each facet (structure, ink, accent, display, body, measure, motion, scroll, shape, density) whole to one ref, never an average; alike facets are shared, the rest go by weight to the ref where each is most distinctive, and a ref at 30% or more keeps a signature. `T blend taste/a taste/b --weights 60,40 --out taste/ab` reblends without recapturing; the canvas slider reassigns live.
 
