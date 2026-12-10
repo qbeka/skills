@@ -369,7 +369,8 @@ export function DIGEST() {
     title: document.title, url: location.href, vw, vh: innerHeight, height: document.documentElement.scrollHeight, chars,
     ground: fixAll(clear(body.backgroundColor) ? (clear(html.backgroundColor) ? 'rgb(255, 255, 255)' : html.backgroundColor) : body.backgroundColor),
     scheme: html.colorScheme, theme: document.querySelector('meta[name="theme-color"]')?.content || '',
-    type: top(type, 24), ink: top(ink, 10), linkInk: top(linkInk, 10), fill: top(fill, 14), lines: top(line, 8), radius: top(radius, 10), shadow: top(shadow, 6),
+    // a hero headline has few characters: big styles stay even when 24 small ones out-count them
+    type: [...top(type, 24), ...top(type, 300).filter((t) => t.size >= 28)].filter((t, i, a) => a.findIndex((x) => x.v === t.v) === i), ink: top(ink, 10), linkInk: top(linkInk, 10), fill: top(fill, 14), lines: top(line, 8), radius: top(radius, 10), shadow: top(shadow, 6),
     gradients: top(grads, 5), blur: top(blur, 3), svgFill: top(svgFill, 8), padY: top(padY, 14), gap: top(gap, 10), widths: top(widths, 6), trans: top(trans, 12),
     faces: [...faces].slice(0, 20), vars, metrics,
     drawn: Math.round((drawn / (innerWidth * innerHeight)) * 100),
