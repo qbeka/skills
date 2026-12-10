@@ -630,7 +630,9 @@ export function SMOOTHLIB() {
   // a page-transition router: Barba, Swup, Taxi, Highway, or the browser's own view transitions
   let vt = false
   for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules } catch { continue } for (const r of rs) if (/@view-transition|::view-transition/.test(r.cssText.slice(0, 200))) { vt = true; break } if (vt) break }
-  const router = w.barba || document.querySelector('[data-barba="wrapper"],[data-barba-namespace],[data-barba="container"]') ? 'Barba' : w.swup || document.querySelector('#swup,[data-swup]') ? 'Swup' : document.querySelector('[data-taxi],[data-taxi-view]') ? 'Taxi' : document.querySelector('[data-router-wrapper],[data-router-view]') ? 'Highway' : document.querySelector('meta[name="astro-view-transitions-enabled"]') ? 'Astro view transitions' : vt ? 'CSS view transitions' : ''
+  // Barba also runs under its own prefix (data-load="wrapper" holding data-load="container"): any attribute does
+  const prefixed = [...(document.querySelector('[data-load="wrapper"],[data-router="wrapper"],[data-pjax="wrapper"]')?.attributes || [])].some((a) => a.value === 'wrapper' && document.querySelector(`[${a.name}="container"]`))
+  const router = w.barba || prefixed || document.querySelector('[data-barba="wrapper"],[data-barba-namespace],[data-barba="container"]') ? 'Barba' : document.querySelector('[data-load-container]') ? 'modularLoad' : w.swup || document.querySelector('#swup,[data-swup]') ? 'Swup' : document.querySelector('[data-taxi],[data-taxi-view]') ? 'Taxi' : document.querySelector('[data-router-wrapper],[data-router-view]') ? 'Highway' : document.querySelector('meta[name="astro-view-transitions-enabled"]') ? 'Astro view transitions' : vt ? 'CSS view transitions' : ''
   return { lib, router, gsap: !!(w.gsap || w.gsapVersions) }
 }
 
