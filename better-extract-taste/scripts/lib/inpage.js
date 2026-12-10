@@ -959,7 +959,9 @@ export function PROFILE(sheets = []) {
     if (bgMemo.has(el)) return bgMemo.get(el)
     const cs = getComputedStyle(el)
     let out
-    if (cs.backgroundImage !== 'none' && /url\(|gradient/.test(cs.backgroundImage)) out = null
+    // a picture or gradient leaves the colour behind text unknown, except a texture over the page's own solid fill
+    const pageFill = (el === document.body || el === document.documentElement) && (P(fixAll(cs.backgroundColor)) || [0, 0, 0, 0])[3] >= 0.995
+    if (cs.backgroundImage !== 'none' && /url\(|gradient/.test(cs.backgroundImage) && !pageFill) out = null
     else {
       const b = P(fixAll(cs.backgroundColor)), under = el === document.documentElement ? [255, 255, 255, 1] : bgOf(el.parentElement)
       out = !b || b[3] === 0 ? under : b[3] >= 0.995 ? b : under ? mix(b, under) : null
