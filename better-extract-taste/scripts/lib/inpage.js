@@ -306,6 +306,14 @@ export function DIGEST() {
     if (own && (Math.min(r.right, vw) - Math.max(r.left, 0)) < r.width * 0.5) own = ''
     // screen-reader-only text (a 1px box) is not seen, so it is not type
     if (own && (r.width < 4 || r.height < 4)) own = ''
+    // big type has to be seen to set the display row: not faded out by an ancestor, not covered on the first screen
+    if (own && parseFloat(cs.fontSize) >= 28) {
+      let op = 1
+      for (let a = el; a && op > 0.1; a = a.parentElement) op *= +getComputedStyle(a).opacity
+      const cx = Math.min(Math.max(r.left + Math.min(r.width, 200) / 2, 0), vw - 1), cy = r.top + r.height / 2
+      const hit = op > 0.1 && cy > 0 && cy < innerHeight ? document.elementFromPoint(cx, cy) : null
+      if (op <= 0.1 || (hit && hit !== el && !el.contains(hit) && !hit.contains(el))) own = ''
+    }
     if (own) {
       chars += own.length
       const fam = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim()
