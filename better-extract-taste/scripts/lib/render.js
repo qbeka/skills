@@ -35,7 +35,7 @@ export function tasteMd(t, name, keep = {}) {
   const tok = tokens(t).map(([k, v, n]) => [k, v, multi && n ? t.refs.reduce((x, r) => x.replace(', ' + host(r.ref), ', from ' + letter(t, r.i)), n) : n])
   // values the agent added to :root (a face picked by eye for a picture, a row radius) survive a rebuild
   // (a generated name with its generated note is stale, not hand-made, and is dropped)
-  const GEN = /^--taste-(ground|surface(-2)?|band|ink(-soft)?|line|accent(-2)?|accent-face|tone(-\d)?|sans|display|mono|features|radius(-card)?|shadow|hover|ease|spring|enter|stagger|rise|moment-\d|measure|section|gap)$/
+  const GEN = /^--taste-(ground|surface(-2)?|band|ink(-soft)?|line|accent(-2)?|accent-face|tone(-\d)?|sans|display|mono|features|radius(-card)?|shadow|hover|ease|spring|enter|stagger|rise|moment-\d|measure|section|gap|scroll-lerp|scroll|intro-in|intro-out|slot|slot-in|slot-out|shuffle|shuffle-steps|scramble|cursor-lerp|blend|marquee-speed|bar)$/
   for (const [k, v, note] of keep.vars || []) if (!tok.some(([x]) => x === k) && (!GEN.test(k) || !note || note === 'added by hand')) tok.push([k, v, note || 'added by hand'])
   const w = Math.max(...tok.map(([k]) => k.length))
   const vw = Math.min(46, Math.max(...tok.map(([, v]) => v.length)))
@@ -134,21 +134,61 @@ export function motionLines(t, multi = false) {
   const out = []
   const by = (h) => (multi && h ? `, from ${letter(t, t.refs.find((r) => host(r.ref) === h)?.i)}` : '')
   const e = m.enter
-  if (e) out.push(`Enter: ${e.duration}ms ${e.easing.length > 80 ? 'spring (--taste-spring)' : e.easing}${[e.fade && 'fade', e.rise && `${e.rise}px rise`, e.slide && `${Math.abs(e.slide)}px slide`, e.blur && `${e.blur}px blur`, e.scale && e.scale !== 1 && `scale ${e.scale}`].filter(Boolean).map((x) => ', ' + x).join('')}${e.stagger ? `, ${e.stagger}ms stagger` : ''} (${e.exact ? 'exact' : `fitted, rmse ${e.rmse ?? '?'}`})${by(m.from)}`)
+  if (m.intro) out.push(`Intro: ${introText(m.intro)}${by(m.from)}`)
+  if (e) out.push(`Enter: ${e.duration}ms ${e.easing.length > 80 ? 'spring (--taste-spring)' : e.easing}${[e.split && `split into ${e.masked ? 'masked ' : ''}${e.split}`, e.fade && 'fade', e.rise > 0 && `${e.rise}px rise`, e.rise < 0 && `${-e.rise}px drop`, e.slide && `${Math.abs(e.slide)}px slide`, e.blur && `${e.blur}px blur`, e.scale && e.scale !== 1 && `scale ${e.scale}`].filter(Boolean).map((x) => ', ' + x).join('')}${e.stagger ? `, ${e.stagger}ms stagger` : ''} (${e.exact ? 'exact' : `fitted, rmse ${e.rmse ?? '?'}`})${by(m.from)}`)
   ;(m.moments || []).forEach((mo, k) => out.push(`Moment ${k + 1}: ${mo.what}, ${mo.duration}ms ${compactCss(mo.easing.css)} (${mo.exact ? 'exact' : `fitted, rmse ${mo.easing.rmse}`}) → --taste-moment-${k + 1}${by(m.from)}`))
   if (m.hover) out.push(`Hover: ${m.hover.ms}ms ${m.hover.ease}${m.press ? `; press scales to ${m.press}` : ''}${by(m.from)}`)
+  for (const fx of m.hoverFx || []) out.push(`Hover, ${fx.kinds.map((k) => KINDS[k] || k).join(' and ')}: ${hoverText(fx)}${by(m.from)}`)
+  for (const x of m.text || []) out.push(`Text: ${x.trigger === 'load' ? 'on load' : x.trigger === 'scroll' ? 'as it scrolls in' : 'in the intro'}, ${x.els > 1 ? x.els + ' pieces of ' : ''}text ${x.els > 1 ? (x.kind === 'type' ? 'type out' : x.kind === 'shuffle' ? 'shuffle' : 'scramble') : x.kind === 'type' ? 'types itself out' : x.kind === 'shuffle' ? 'shuffles its letters' : 'scrambles'} in ${x.steps} steps over ${x.duration}ms (${x.interval}ms a step)${x.stagger ? `, ${x.stagger}ms apart` : ''}${x.kind === 'scramble' ? ' → --taste-scramble' : ''}${by(m.from)}`)
+  if (m.smooth?.measured && !m.smooth.native) out.push(`Smooth scroll: ${m.smooth.lib !== 'custom' ? m.smooth.lib + ', ' : ''}${m.smooth.kind === 'lerp' ? `lerp ${m.smooth.lerp} (each frame closes ${Math.round((1 - Math.exp(-m.smooth.lerp)) * 100)}% of the gap; half of a wheel turn lands in ${m.smooth.halfLife}ms, all of it in ${m.smooth.settle}ms) → --taste-scroll-lerp` : `${m.smooth.duration}ms ${m.smooth.easing.css} per wheel turn (fitted, rmse ${m.smooth.easing.rmse}) → --taste-scroll`}${m.smooth.follows === 'transform' ? '; the content is a transformed wrapper, the window scrolls at once' : ''}${by(m.scrollFrom)}`)
+  else if (m.smooth?.lib) out.push(`Smooth scroll: ${m.smooth.lib} is on the page, but a wheel turn landed ${m.smooth.native ? 'at once' : 'unmeasured'}${by(m.scrollFrom)}`)
+  if (m.header?.show) out.push(`Scroll: the fixed ${m.header.h ? m.header.h + 'px ' : ''}header ${barText(m.header)} → --taste-bar${by(m.from)}`)
+  if (m.cursor) out.push(`Cursor: ${m.cursor.lagless ? `a custom ${m.cursor.w}×${m.cursor.h}px cursor sits on the pointer with no lag` : `a ${m.cursor.w}×${m.cursor.h}px follower trails the pointer, lerp ${m.cursor.lerp} a frame (half the gap closes every ${m.cursor.halfLife}ms, settled in ${m.cursor.settle}ms) → --taste-cursor-lerp`}${m.cursor.blend ? `, mix-blend-mode: ${m.cursor.blend}` : ''}${by(m.from)}`)
+  for (const b of m.blend || []) out.push(`Blend: mix-blend-mode: ${b.mode} on the ${b.roles.map((r) => ({ header: 'header', title: 'hero title', text: 'text', cursor: 'cursor' })[r] || r).join(' and ')}, so ${b.roles.length > 1 ? 'they invert' : 'it inverts'} over whatever passes under${b === m.blend[0] ? ' → --taste-blend' : ''}${by(m.from)}`)
+  for (const q of m.marquee || []) out.push(`Marquee: a ${q.w}px track slides ${q.dir} at ${q.speed}px/s${q.loop ? `, ${q.loop}ms a loop (${q.px}px)` : ''}${q === m.marquee[0] ? ' → --taste-marquee-speed' : ''}${by(m.from)}`)
+  if (m.router) out.push(`Page transitions: ${m.router} swaps pages in place (not timed: the capture never leaves the page)${by(m.from)}`)
   for (const s of m.scrub || []) out.push(`Scroll: ${scrubText(s)}${by(m.scrollFrom)}`)
   for (const p of m.pins || []) out.push(`Scroll: a ${p.h || ''}px scene pins for ${p.span}px of scroll${p.sticky ? ' (position: sticky)' : ''}${by(m.scrollFrom)}`)
-  for (const l of m.loops || []) out.push(`Loop: ${l.name || 'animation'}${l.ambient ? ',' : ''} ${l.duration}ms ${l.easing}${l.dom ? ` on ${chName(l.dom)}` : ''}${l.ambient ? ', runs on its own' : ''}${by(m.from)}`)
+  for (const l of m.loops || []) out.push(`Loop: ${l.name || 'animation'}${l.ambient ? ',' : ''} ${l.duration}ms ${compactCss(l.easing)}${l.dom ? ` on ${chName(l.dom)}` : ''}${l.ambient ? ', runs on its own' : ''}${by(m.from)}`)
   for (const v of m.media || []) {
+    if (v.video || v.tag === 'video') { out.push(`Video: a <video> plays at y ${v.y}${v.pinned ? ', pinned' : ''}; footage, not motion to copy${by(v.from || m.from)}`); continue }
     const at = `<${v.tag}> scene at y ${v.y}`
     // the page slices are 1800px tall: point at the one that shows it
     const see = v.y < 7200 ? `, see page-${Math.floor(v.y / 1800) + 1}.jpg` : ''
     if (v.measured) out.push(`Moment from frames: ${at} settles over ${v.duration}ms${v.easing ? `, ${compactCss(v.easing.css)} (fitted from the screencast, rmse ${v.easing.rmse})` : ' (timed from the screencast; curve not fitted)'}${see}${by(v.from || m.from)}`)
     else out.push(`Unmeasured: ${at}, ${v.pinned ? 'drawn by scroll inside a pinned scene' : v.scrolling ? 'changes while the page scrolls' : v.keeps ? 'keeps moving' : 'changes'}; pixels only${see}${by(v.from || m.from)}`)
   }
-  if (m.ambient && !m.loops?.length) out.push(`Ambient: ${Math.round(m.ambient.moved * 100)}% of the first screen keeps moving after load`)
+  // a video on the first screen moves by itself: that is its footage, not an ambient motion of the page
+  if (m.ambient && !m.loops?.length && !(m.media || []).some((v) => (v.video || v.tag === 'video') && v.y < 900)) out.push(`Ambient: ${Math.round(m.ambient.moved * 100)}% of the first screen keeps moving after load`)
   return out
+}
+const KINDS = { nav: 'nav links', button: 'buttons', row: 'list rows', card: 'cards', image: 'image links', link: 'links' }
+const msEase = (x) => (x ? `${x.duration}ms ${compactCss(x.easing)}${x.exact ? '' : ' (fitted)'}` : '')
+const PART = { o: 'opacity', tx: 'x', ty: 'y', s: 'scale', r: 'rotation' }
+function hoverText(fx) {
+  const out = []
+  if (fx.slot) {
+    const io = fx.in && fx.out && fx.in.easing === fx.out.easing ? `${fx.in.duration}ms in, ${fx.out.duration}ms out, ${compactCss(fx.in.easing)}${fx.in.exact ? ' (exact)' : ' (fitted)'}` : [fx.in && 'in ' + msEase(fx.in), fx.out && 'out ' + msEase(fx.out)].filter(Boolean).join(', ')
+    out.push(`${fx.pushed ? `the words part ${fx.pushed.px}px each way to open` : 'opens'} a ${fx.slot.px}px (${fx.slot.em}em) ${fx.slot.axis === 'x' ? 'wide' : 'tall'} slot${io ? ', ' + io : ''} → --taste-slot, --taste-slot-in, --taste-slot-out`)
+  }
+  for (const mv of fx.moves || []) out.push(`the ${mv.img ? 'image' : mv.part} ${Object.entries(mv.props).map(([k, [a, b]]) => `${PART[k] || k} ${a} → ${b}${/t[xy]/.test(k) ? 'px' : k === 'r' ? '°' : ''}`).join(', ')}${mv.in ? ', ' + msEase(mv.in) : ''}`)
+  if (fx.text) out.push(`letters ${fx.text.kind === 'shuffle' ? 'shuffle' : fx.text.kind === 'type' ? 'type out' : 'scramble'} ${fx.text.steps} times over ${fx.text.duration}ms (${fx.text.interval}ms a step)${fx.text.restored ? ', then the word returns' : ''}${fx.text.kind === 'shuffle' ? ' → --taste-shuffle' : ''}`)
+  if (fx.style && !out.length) out.push(Object.keys(fx.style).map((k) => k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())).join(', ') + ' change')
+  return out.join('; ')
+}
+function introText(it) {
+  const hex = (c) => { const m = String(c).match(/\d+(\.\d+)?/g); return m ? '#' + m.slice(0, 3).map((x) => Math.round(+x).toString(16).padStart(2, '0')).join('') : c }
+  const parts = [`a ${hex(it.fill)} curtain covers the first screen for ${(it.total / 1000).toFixed(1)}s`]
+  for (const a of it.inner || []) parts.push(`its mark ${[a.props.s && `scales ${a.props.s[0]} → ${a.props.s[1]}`, a.props.o && (a.props.o[0] < a.props.o[1] ? 'fades in' : 'fades out'), a.props.ty && `moves ${a.props.ty[0]} → ${a.props.ty[1]}px`].filter(Boolean).join(' and ')} over ${a.duration}ms ${compactCss(a.easing)}${a.delay ? ` after ${a.delay}ms` : ''} (${a.name || 'animation'}, exact) → --taste-intro-in`)
+  if (it.text) parts.push(`${it.text.els > 1 ? it.text.els + ' pieces of text ' + (it.text.kind === 'type' ? 'type out' : it.text.kind === 'shuffle' ? 'shuffle' : 'scramble') : 'text ' + (it.text.kind === 'type' ? 'types out' : it.text.kind === 'shuffle' ? 'shuffles' : 'scrambles')} on it, ${it.text.steps} steps over ${it.text.duration}ms`)
+  const l = it.leave
+  if (l) parts.push(`then it ${l.how}${l.px ? ` ${l.px}px` : ''}${l.duration && l.how !== 'cut' ? ` over ${l.duration}ms ${compactCss(l.easing?.css || 'linear')} (${l.exact ? 'exact' : 'fitted'})` : ''}, starting at ${(l.start / 1000).toFixed(1)}s${l.duration ? ' → --taste-intro-out' : ''}`)
+  return parts.join('; ')
+}
+function barText(h) {
+  const d = h.show, x = h.dom
+  const what = x === 'o' ? 'fades in once the page leaves the top and out again back at the top' : x === 'ty' ? `slides ${Math.abs((h.hide || d).props.ty[1] - (h.hide || d).props.ty[0])}px away scrolling down and back scrolling up` : 'changes as the page scrolls'
+  return `${what}, ${d.duration}ms ${compactCss(d.easing)}${d.exact ? ' (exact)' : ''}`
 }
 const compactCss = (c) => (String(c).length > 80 ? 'spring as linear()' : c)
 const chName = (c) => ({ o: 'opacity', tx: 'x', ty: 'y', s: 'scale', r: 'rotation', blur: 'blur', clip: 'clip' })[c] || c

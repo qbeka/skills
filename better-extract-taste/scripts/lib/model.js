@@ -317,11 +317,12 @@ function momentName(p) {
   const pr = p.props, parts = []
   if (pr.s) parts.push(pr.s[0] < pr.s[1] ? `scales in from ${+pr.s[0].toFixed(2)}` : `scales to ${+pr.s[1].toFixed(2)}`)
   if (pr.tx) parts.push(`slides ${Math.round(Math.abs(pr.tx[1] - pr.tx[0]))}px ${pr.tx[1] < pr.tx[0] ? 'left' : 'right'}`)
-  if (pr.ty) parts.push(`rises ${Math.round(Math.abs(pr.ty[1] - pr.ty[0]))}px`)
+  if (pr.ty) parts.push(`${pr.ty[1] < pr.ty[0] ? 'rises' : 'drops'} ${Math.round(Math.abs(pr.ty[1] - pr.ty[0]))}px`)
   if (pr.blur) parts.push(`unblurs from ${pr.blur[0]}px`)
   if (pr.o && !parts.length) parts.push(pr.o[0] > pr.o[1] ? 'fades out' : 'fades in')
   const over = overshoots(p.easing)
-  return `${p.members > 1 ? `${p.members} items ` : ''}${parts.join(', ') || 'moves'}${over ? ', overshooting' : ''}${p.members > 1 && p.stagger ? `, ${p.stagger}ms apart` : ''}`
+  const what = p.split ? `${p.members} ${p.masked ? 'masked ' : ''}${p.split === 'letters' ? 'letters' : p.split}` : p.members > 1 ? `${p.members} items` : ''
+  return `${what ? what + ' ' : ''}${parts.join(', ') || 'moves'}${over ? ', overshooting' : ''}${p.members > 1 && p.stagger ? `, ${p.stagger}ms apart` : ''}`
 }
 
 /** motion tokens + moments for one URL capture */
@@ -368,6 +369,8 @@ function motionOf(cap) {
     loops: [...(m.loops || []), ...(m.cycles || []).map((p) => ({ name: momentName(p), duration: p.duration, easing: compactEase(p.easing.css), dom: p.dom, props: p.props, ambient: true }))].filter((l, i, a) => a.findIndex((x) => x.name === l.name && x.duration === l.duration && x.easing === l.easing && x.dom === l.dom) === i).slice(0, 3),
     eases: tr.slice(0, 6),
     moves: m.counts?.exact || 0,
+    // measured by their own probes (motionx.js): smooth scroll, intro, text effects, hover effects, cursor, blend, bars, marquees
+    smooth: m.smooth || null, intro: m.intro || null, text: m.text || [], hoverFx: m.hoverFx || [], cursor: m.cursor || null, blend: m.blend || [], router: m.router || null, header: m.header || null, marquee: m.marquee || [],
   }
 }
 
@@ -456,8 +459,11 @@ export async function derive(cap) {
 /** a measured entrance as the token shape the renderer uses */
 const enterTok = (p) => p && ({
   duration: p.duration, easing: p.easing.css, kind: p.easing.kind, stagger: p.stagger || 0,
-  rise: p.props.ty ? Math.round(p.props.ty[0]) : 0, slide: p.props.tx ? Math.round(p.props.tx[0] - p.props.tx[1]) : 0, blur: p.props.blur ? Math.round(p.props.blur[0]) : 0, scale: p.props.s ? r3(p.props.s[0]) : 1,
+  // travel up is a rise (positive), travel down a drop (negative)
+  rise: p.props.ty ? Math.round(p.props.ty[0] - p.props.ty[1]) : 0, slide: p.props.tx ? Math.round(p.props.tx[0] - p.props.tx[1]) : 0, blur: p.props.blur ? Math.round(p.props.blur[0]) : 0, scale: p.props.s ? r3(p.props.s[0]) : 1,
   fade: !!p.props.o, samples: p.easing.samples || null, exact: !!p.exact, rmse: p.easing.rmse,
+  ...(p.easing.kind === 'spring' && p.easing.stiffness ? { spring: { stiffness: p.easing.stiffness, damping: p.easing.damping, mass: 1 } } : {}),
+  ...(p.split ? { split: p.split, masked: !!p.masked } : {}),
 })
 
 /** how strongly a ref can supply each facet (0..1) */
@@ -597,7 +603,8 @@ export function blend(refs, weights) {
   const shapeRef = by('shape'), moRef = by('motion'), scRef = by('scroll'), measRef = by('measure'), denRef = by('density')
   const mo = moRef?.motion, sc = scRef?.motion
   const motion = mo || sc ? {
-    ...(mo ? { enter: enterTok(mo.enter), alt: mo.alt, hover: mo.hover, press: mo.press, load: mo.load, reveal: mo.reveal, hoverMoves: mo.hoverMoves, moments: mo.moments || [], loops: mo.loops || [], ambient: mo.ambient, from: hostOf(moRef.ref) } : { moments: [] }),
+    ...(mo ? { enter: enterTok(mo.enter), alt: mo.alt, hover: mo.hover, press: mo.press, load: mo.load, reveal: mo.reveal, hoverMoves: mo.hoverMoves, moments: mo.moments || [], loops: mo.loops || [], ambient: mo.ambient, from: hostOf(moRef.ref), intro: mo.intro, text: mo.text, hoverFx: mo.hoverFx, cursor: mo.cursor, blend: mo.blend, router: mo.router, header: mo.header, marquee: mo.marquee } : { moments: [] }),
+    smooth: sc?.smooth || null,
     // canvas and video scenes are named whoever owns motion: the motion ref's, and the scroll ref's when it is another
     media: [...(mo?.media || []).map((v) => ({ ...v, from: hostOf(moRef.ref) })), ...(scRef && scRef !== moRef ? (sc?.media || []).map((v) => ({ ...v, from: hostOf(scRef.ref) })) : [])].slice(0, 4),
     scrub: sc?.scrub || [], pins: (sc?.pins || []).filter((p) => !p.track), scrollFrom: scRef ? hostOf(scRef.ref) : null,
@@ -614,7 +621,8 @@ export function blend(refs, weights) {
 const ROLE_ORDER = ['display', 'heading', 'body', 'accent-face', 'small', 'label', 'mono']
 
 /** per ref, its tokens grouped by facet: the canvas slider swaps these whole */
-export const FACET_OF = (k) => /^--taste-(ground|surface|surface-2|band|line|tone(-\d)?)$/.test(k) ? 'structure' : /^--taste-ink(-soft)?$/.test(k) ? 'ink' : /^--taste-accent(-2)?$/.test(k) ? 'accent' : /^--taste-display$/.test(k) ? 'display' : /^--taste-(sans|mono|features|accent-face)$/.test(k) ? 'body' : /^--taste-(radius|radius-card|shadow)$/.test(k) ? 'shape' : /^--taste-(hover|ease|spring|enter|stagger|rise|moment-\d)$/.test(k) ? 'motion' : /^--taste-measure$/.test(k) ? 'measure' : /^--taste-(section|gap)$/.test(k) ? 'density' : null
+export const MOTION_TOK = /^--taste-(hover|ease|spring|enter|stagger|rise|moment-\d|scroll-lerp|scroll|intro-in|intro-out|slot|slot-in|slot-out|shuffle|shuffle-steps|scramble|cursor-lerp|blend|marquee-speed|bar)$/
+export const FACET_OF = (k) => /^--taste-(ground|surface|surface-2|band|line|tone(-\d)?)$/.test(k) ? 'structure' : /^--taste-ink(-soft)?$/.test(k) ? 'ink' : /^--taste-accent(-2)?$/.test(k) ? 'accent' : /^--taste-display$/.test(k) ? 'display' : /^--taste-(sans|mono|features|accent-face)$/.test(k) ? 'body' : /^--taste-(radius|radius-card|shadow)$/.test(k) ? 'shape' : MOTION_TOK.test(k) ? 'motion' : /^--taste-measure$/.test(k) ? 'measure' : /^--taste-(section|gap)$/.test(k) ? 'density' : null
 export function facetVars(derived) {
   return derived.map((r) => {
     const one = blend([r], [1])
@@ -659,12 +667,39 @@ export function tokens(t) {
   if (m?.hover) v.push(['--taste-hover', `${m.hover.ms}ms ${m.hover.ease}`, 'hover and state changes' + ff('motion')])
   if (m?.enter) {
     v.push(['--taste-ease', m.enter.easing.length > 80 ? 'var(--taste-spring)' : m.enter.easing, (m.enter.exact ? 'entrances, exact' : 'entrances, fitted') + ff('motion')])
-    if (m.enter.easing.length > 80) v.push(['--taste-spring', m.enter.easing, 'spring as linear()'])
+    if (m.enter.easing.length > 80) v.push(['--taste-spring', compactEase(m.enter.easing), (m.enter.spring ? `spring ${m.enter.spring.stiffness}/${m.enter.spring.damping}/${m.enter.spring.mass} (stiffness/damping/mass)` : 'spring') + ' as linear()'])
     v.push(['--taste-enter', m.enter.duration + 'ms', 'entrance duration' + ff('motion')])
     if (m.enter.stagger) v.push(['--taste-stagger', m.enter.stagger + 'ms', 'between siblings'])
     if (m.enter.rise) v.push(['--taste-rise', m.enter.rise + 'px', 'entrance travel'])
   }
-  ;(m?.moments || []).forEach((mo, k) => v.push([`--taste-moment-${k + 1}`, `${mo.duration}ms ${compactEase(mo.easing.css)}`, `${mo.what}${ff('motion')}`]))
+  ;(m?.moments || []).forEach((mo, k) => v.push([`--taste-moment-${k + 1}`, `${mo.duration}ms ${compactEase(mo.easing.css)}`, `${mo.what}${mo.easing.kind === 'spring' && mo.easing.stiffness ? `, spring ${mo.easing.stiffness}/${mo.easing.damping}/1 (stiffness/damping/mass)` : ''}${ff('motion')}`]))
+  v.push(...motionXTokens(m, ff))
+  return v
+}
+/** tokens for what the motion probes measured: smooth scroll, intro, hover slot and shuffle, text scramble, cursor, blend, bars */
+export function motionXTokens(m, ff = () => '') {
+  const v = []
+  if (!m) return v
+  const sm = m.smooth
+  if (sm?.kind === 'lerp') v.push(['--taste-scroll-lerp', String(sm.lerp), `smooth scroll${sm.lib && sm.lib !== 'custom' ? ', ' + sm.lib : ''}, half the gap every ${sm.halfLife}ms`])
+  else if (sm?.kind === 'duration') v.push(['--taste-scroll', `${sm.duration}ms ${sm.easing.css}`, `smooth scroll${sm.lib && sm.lib !== 'custom' ? ', ' + sm.lib : ''}, fitted`])
+  const it = m.intro
+  if (it?.inner?.[0]) v.push(['--taste-intro-in', `${it.inner[0].duration}ms ${it.inner[0].easing}`, `intro mark${it.inner[0].delay ? `, after ${it.inner[0].delay}ms` : ''}${ff('motion')}`])
+  if (it?.leave?.duration) v.push(['--taste-intro-out', `${it.leave.duration}ms ${it.leave.easing?.css || 'linear'}`, `intro curtain ${it.leave.how}${it.leave.exact ? ', exact' : ', fitted'}${ff('motion')}`])
+  const slot = (m.hoverFx || []).find((x) => x.slot)
+  if (slot) {
+    v.push(['--taste-slot', `${slot.slot.em}em`, `hover opens a ${slot.slot.px}px slot in ${slot.kinds.join(', ')}`])
+    if (slot.in) v.push(['--taste-slot-in', `${slot.in.duration}ms ${slot.in.easing}`, `slot opening${slot.in.exact ? ', exact' : ', fitted'}`])
+    if (slot.out) v.push(['--taste-slot-out', `${slot.out.duration}ms ${slot.out.easing}`, `slot closing${slot.out.exact ? ', exact' : ', fitted'}`])
+  }
+  const sh = (m.hoverFx || []).find((x) => x.text && x.text.kind === 'shuffle')
+  if (sh) { v.push(['--taste-shuffle', `${sh.text.duration}ms`, `letters shuffle on hover, ${sh.text.interval}ms a step`]); v.push(['--taste-shuffle-steps', String(sh.text.steps), 'shuffle steps']) }
+  const sc = (m.text || []).find((x) => x.kind === 'scramble') || (m.intro?.text?.kind === 'scramble' ? m.intro.text : null)
+  if (sc) v.push(['--taste-scramble', `${sc.duration}ms`, `text scrambles in ${sc.steps} steps${sc.trigger ? ' on ' + sc.trigger : m.intro?.text === sc ? ' in the intro' : ''}`])
+  if (m.cursor && !m.cursor.lagless) v.push(['--taste-cursor-lerp', String(m.cursor.lerp), `cursor follower, half the gap every ${m.cursor.halfLife}ms, settles in ${m.cursor.settle}ms`])
+  if (m.blend?.[0]) v.push(['--taste-blend', m.blend[0].mode, `mix-blend-mode on the ${m.blend[0].roles.join(' and ')}`])
+  if (m.marquee?.[0]) v.push(['--taste-marquee-speed', String(m.marquee[0].speed), `marquee px per second, ${m.marquee[0].dir}ward`])
+  if (m.header?.show) v.push(['--taste-bar', `${m.header.show.duration}ms ${compactEase(m.header.show.easing)}`, 'fixed header answering the scroll'])
   return v
 }
 const hostOfRef = (ref) => /^file:/.test(ref || '') ? String(ref).split('/').slice(-2, -1)[0] : (/^https?:\/\//.test(String(ref || '')) ? String(ref || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : String(ref || '').replace(/\/$/, '').replace(/\/index\.html?$/i, '').split('/').pop())
