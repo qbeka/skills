@@ -186,12 +186,12 @@ async function gate(page, ref, resp) {
   let x = await look()
   for (let t = Date.now(); (walled(x) || (x.n < 20 && x.media < 2)) && Date.now() - t < 8000; ) { await sleep(500); x = await look() }
   // the cause on the first line, what to do on the second (the page shows them apart)
-  const tryNext = '\nNext: try another page of the site, try again later or from another network (a home connection often passes), or measure a screenshot or screen recording of it instead: better-extract-taste capture shot.png'
+  const tryNext = '\nNext: try another page of the site, try again later or from another network (a home connection often passes), or measure a screenshot or screen recording of it instead (the same command with capture shot.png)'
   if (walled(x)) { const said = (x.text.match(WALL) || [x.title])[0]; throw new Error(`${host} showed a bot check instead of the site ("${said}"), so nothing was measured.${tryNext}`) }
   const st = resp?.status?.() || 0
   if (st === 404 || st === 410) throw new Error(`${host} has no page at that address (${st}).\nNext: check the address, or start from the homepage.`)
   if (st >= 400 && x.n < 2500) throw new Error(`${host} answered ${st}${st === 403 || st === 429 ? ' (it refused an automated browser)' : ' (a server error)'}, so nothing was measured.${tryNext}`)
-  if (x.n < 20 && x.media < 2) throw new Error(`${host} loaded but drew nothing in 8 s (an app behind a login, or a page that renders only for some browsers).\nNext: try its public homepage or a marketing page, or measure a screenshot or screen recording of it instead: better-extract-taste capture shot.png`)
+  if (x.n < 20 && x.media < 2) throw new Error(`${host} loaded but drew nothing in 8 s (an app behind a login, or a page that renders only for some browsers).\nNext: try its public homepage or a marketing page, or measure a screenshot or screen recording of it instead (the same command with capture shot.png)`)
 }
 
 export async function captureUrl(browser, ref, dir, log) {
@@ -210,7 +210,7 @@ export async function captureUrl(browser, ref, dir, log) {
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 70, maxWidth: 1440, maxHeight: 900, everyNthFrame: 1 })
   const nav = Date.now()
   let resp = null
-  try { resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }) } catch (e) { if (!/Timeout/.test(e.message)) throw e; throw new Error(`${ref} did not answer within 30 s.\nNext: check the address and try again in a minute, or measure a screenshot or screen recording of it instead: better-extract-taste capture shot.png`) }
+  try { resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }) } catch (e) { if (!/Timeout/.test(e.message)) throw e; throw new Error(`${ref} did not answer within 30 s.\nNext: check the address and try again in a minute, or measure a screenshot or screen recording of it instead (the same command with capture shot.png)`) }
   // the load event can wait on a slow video or tracker for many seconds: 5 s past DOMContentLoaded is enough to start
   await Promise.race([page.waitForLoadState('load').catch(() => {}), sleep(5000)])
   await Promise.race([page.evaluate(() => document.fonts.ready.then(() => 1)).catch(() => {}), sleep(3000)])

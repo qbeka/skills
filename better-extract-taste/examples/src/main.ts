@@ -24,8 +24,8 @@ if (Q.get('film') === '1') location.replace('/tidepool/index.html?film=1' + loca
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T
 const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const form = $<HTMLFormElement>('#go'), input = $<HTMLInputElement>('#url'), status = $('#status'), report = $('#report'), picks = $('#picks')
-// the CLI straight from GitHub, no clone and no publish needed
-const RUN = 'pnpm dlx "github:qbeka/skills#main&path:/better-extract-taste"'
+// the CLI in one line, from the GitHub release
+const RUN = 'npx https://github.com/qbeka/skills/releases/download/better-extract-taste-v0.2.0/better-extract-taste-0.2.0.tgz'
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 picks.innerHTML = PICKS.map((p) => `<button type="button" data-dir="${p.dir}">${esc(p.label)}</button>`).join('')

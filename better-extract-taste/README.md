@@ -6,24 +6,26 @@ Drop a URL, get that site's taste back as a skill your agent can build from: mea
 
 ## Install
 
+One line, nothing to set up first:
+
 ```bash
-git clone https://github.com/qbeka/skills.git && cd skills/better-extract-taste/scripts && pnpm install
-mkdir -p ~/.claude/skills && ln -s "$PWD/.." ~/.claude/skills/better-extract-taste
+npx https://github.com/qbeka/skills/releases/download/better-extract-taste-v0.2.0/better-extract-taste-0.2.0.tgz https://site.com
 ```
 
-Needs Node 18+ and Chrome (or `npx playwright install chromium`). Video references need `ffmpeg`.
+It writes `taste/site-com/` with `SKILL.md`, `tokens.css`, `tokens.json` and `tailwind.config.js`. Needs Node 18+ and Chrome (or `npx playwright install chromium`). Video references need `ffmpeg`.
+
+To let your agent run it as a skill:
+
+```bash
+git clone https://github.com/qbeka/skills.git && (cd skills/better-extract-taste/scripts && pnpm install)
+mkdir -p ~/.claude/skills && ln -s "$PWD/skills/better-extract-taste" ~/.claude/skills/better-extract-taste
+```
+
+From source: `pnpm dlx "github:qbeka/skills#main&path:/better-extract-taste" https://site.com`, or `node scripts/taste.mjs https://site.com` in a clone.
 
 ## Use
 
-From the command line, with nothing installed but Node, pnpm and Chrome:
-
-```bash
-pnpm dlx "github:qbeka/skills#main&path:/better-extract-taste" https://site.com   # → taste/site-com/SKILL.md, tokens.css, tokens.json, tailwind.config.js
-```
-
-From a clone it is `node scripts/taste.mjs https://site.com`.
-
-Or ask your agent:
+Ask your agent:
 
 ```
 extract the taste of linear.app
