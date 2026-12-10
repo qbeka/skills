@@ -68,13 +68,18 @@ function urlPalette(cap) {
   fills.forEach((f) => push(f, (f.n / totalFill) * 20, 'fills'))
   ;(d.svgFill || []).forEach((f) => push(col(f.v), Math.min(4, f.n / 2000), 'icons, illustration'))
   inks.forEach((f) => push(f, Math.min(4, f.n / 400), f !== ink && isLink(f) ? 'links' : 'text'))
-  page.forEach((p) => push({ ...col(hex(p.rgb)) }, p.share * 30, 'imagery'))
+  // a canvas or video that fills the first screen is the site's own art (a drawn hero), not a client's photo
+  const art = (d.drawn || 0) >= 40
+  ;(art ? first : page).forEach((p) => push({ ...col(hex(p.rgb)) }, p.share * 30, art ? 'hero art' : 'imagery'))
   const accents = []
   for (const c of pool.sort((a, b) => b.w - a.w)) {
     const m = accents.find((a) => dist(a.rgb, c.rgb) < 0.07)
-    if (m) m.w += c.w
-    else accents.push({ ...c })
+    if (m) { m.w += c.w; m.roles.add(c.where) }
+    else accents.push({ ...c, roles: new Set([c.where]) })
   }
+  // a colour the CSS paints in two roles (links and a button fill) is a choice, however few pixels it covers:
+  // a quiet page's one blue link colour outranks a navy sampled from its app icon
+  for (const a of accents) if ([...a.roles].filter((r) => !/imagery|hero art/.test(r)).length >= 2 && chroma(a.rgb) >= 0.08) { a.w = Math.max(a.w, 0.7) + 1; a.where = [...a.roles].find((r) => !/imagery|hero art/.test(r)) }
   accents.sort((a, b) => b.w - a.w)
   const out = []
   // one colour, one role; except the ink, which a page may share with its band (black text, black sections)
@@ -85,7 +90,8 @@ function urlPalette(cap) {
   add(ink, 'ink', 'headings, body')
   if (inkSoft) add(inkSoft, 'ink-soft', 'secondary text')
   if (line) add(line, 'line', `${lineW}px borders`)
-  accents.filter((a) => a.w > 0.6).slice(0, 2).forEach((a, i) => add(a, i ? 'accent-2' : 'accent', a.where))
+  // beside a colour the CSS paints, a photo's colour is the photo's, not a second accent
+  accents.filter((a) => a.w > 0.6).filter((a, i, l) => !(i && a.where === 'imagery' && l[0].where !== 'imagery')).slice(0, 2).forEach((a, i) => add(a, i ? 'accent-2' : 'accent', a.where))
   // shares from pixels: each pixel cluster goes to its nearest palette colour (as seen on the ground)
   for (const o of out) o.share = 0
   let rest = 0
