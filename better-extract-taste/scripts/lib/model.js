@@ -482,7 +482,8 @@ export function facetDiff(refs) {
       display: !da || !db ? 1 : Math.min(1, lr(da.size, db.size, 1.6) + (face(a, da) !== face(b, db) ? 0.5 : 0) + Math.abs(da.weight - db.weight) / 400),
       body: !ba || !bb ? 1 : Math.min(1, (face(a, ba) !== face(b, bb) ? 0.6 : 0) + Math.abs(ba.lh - bb.lh) / 0.3 + (!!T(a, 'accent-face') !== !!T(b, 'accent-face') ? 0.4 : 0)),
       measure: Math.min(1, lr(a.space?.width, b.space?.width, 1.5)),
-      motion: !ea || !eb ? (ea || eb ? 1 : 0) : Math.min(1, lr(ea, eb, 2) + 0.2 * Math.abs((a.motion.moments || []).length - (b.motion.moments || []).length)),
+      // with no entrance on either side, the hover timing and how much moves at all tell the two apart (300ms vs 100ms, 270 moves vs 2)
+      motion: !ea || !eb ? (ea || eb ? 1 : Math.min(1, (a.motion?.hover?.ms && b.motion?.hover?.ms ? lr(a.motion.hover.ms, b.motion.hover.ms, 2) : 0) + 0.2 * Math.abs((a.motion?.moments || []).length - (b.motion?.moments || []).length) + 0.1 * Math.abs((a.motion?.loops || []).length - (b.motion?.loops || []).length))) : Math.min(1, lr(ea, eb, 2) + 0.2 * Math.abs((a.motion.moments || []).length - (b.motion.moments || []).length)),
       scroll: 0.5,
       shape: !sa || !sb ? 1 : (!!sa.pill || sa.control >= 999) !== (!!sb.pill || sb.control >= 999) ? 1 : Math.min(1, Math.max(lr(sa.control + 2, sb.control + 2, 3), lr(sa.card + 2, sb.card + 2, 3))),
       density: Math.min(1, Math.max(lr(a.space?.section, b.space?.section, 1.5), lr(a.space?.gap, b.space?.gap, 1.5))),

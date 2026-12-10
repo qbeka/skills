@@ -36,7 +36,10 @@ export function assign(list) {
   // and the page itself (ground, layers) leans to the heaviest ref: at 60/40 the page should look like the 60
   const top = Math.max(...list.map((r) => r.w))
   const value = (r, f) => diff(f) * ((r.s[f] || 0) + lead(r, f)) * (sig(r).includes(f) ? 1.2 : 1) * (f === 'structure' && r.w >= top - 1e-9 && list.some((o) => o.w < top - 0.05) ? 2 : 1)
-  const choices = open.map((f) => order.filter((r) => has(r, f)))
+  // a clear lead (60/40, not 55/45) keeps the page outright: scores alone gave a 40% ref the ground and ink of a 60/40 blend
+  const second = order[1]?.w ?? 0
+  const keeps = (r, f) => f !== 'structure' || order[0].w - second < 0.15 || !has(order[0], 'structure') || r === order[0]
+  const choices = open.map((f) => order.filter((r) => has(r, f) && keeps(r, f)))
   const shareOwner = (pick) => {
     const s = pick.structure ?? null
     return s != null ? s : (order.find((r) => has(r, 'structure')) || order[0]).i
