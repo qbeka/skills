@@ -252,3 +252,34 @@ All four single-site runs lost 25 to 110 s because the rename SKILL.md asked for
 Rerun on raycast.com alone after the fixes: capture 27.5 s, whole run 388 s with nothing lost to the rename (v0's run was 337 s with 4 check runs, and its taste missed the display style, the accent and the card corner). Accent is #ff6363 (the CSS's coral) instead of a pixel average of the hero frame, display 64/64 Inter 600. Left for the agent: the light main button, 16px card corners and the glow, which it added from the screenshots.
 
 The page (`examples/`, `pnpm dev`) ran the same capture from its URL field: stripe.com 33 s, linear.app 21 s, vercel.com 15.8 s to a full report, with the tune panel and a zip of SKILL.md and tokens.
+
+## Round 9: eight sites, the profile, and first-time use (2026-12-10)
+
+The CLI on eight sites, run one after another (wall time, `/usr/bin/time`). The second column is after the fixes below.
+
+| Site | First pass | After |
+|---|---|---|
+| locomotive.ca | 28.9 s | 25.4 s |
+| cuberto.com | 42.9 s | 38.9 s |
+| linear.app | 31.6 s | |
+| raycast.com | 41.9 s (load 14.7 s) | 29.4 s |
+| vercel.com | 22.0 s | |
+| stripe.com | 33.6 s | 32.4 s |
+| itsnicethat.com | 31.9 s | |
+| culturedcode.com/things | 20.8 s | |
+
+The pictures (pixel shares, ambient and media motion, the film encode) now run beside the hover, cursor, trail and page-transition probes, and the load event is waited on for 5 s, not 8. The new probes (trail, page transition, the profile at 390 and 768) cost about 4 s of what was saved.
+
+Found and fixed from these runs:
+- linear.app: a white 8px frame round its dark sections was read as the ground; the edge is now read 4% in (#08090a 81%).
+- itsnicethat.com: a fixed newsletter panel repeated down every page slice and made its purple 19% of the page; it is hidden before the screenshots (1%).
+- raycast.com: `grayscale(0)` resets counted as 19 greyscale pictures; #ff6363 was named orange.
+- cuberto.com: its view transition read as linear (the easing sits on the keyframes); it is the browser's default 250ms cross-fade and says so.
+- Signature moves were type and colour only; motion now leads them where it is distinctive (locomotive: letter shuffle, parting slot, intro, difference blend, smooth scroll).
+- A one-headline page crashed the whole capture in Signature moves.
+
+First-time use of the page at :5174 (type, Enter), on sites not tried before: arc.net 20.4 s, notion.com 22.9 s, excalidraw.com 16.4 s to a full report, no console errors. zillow.com (a "Press & Hold" bot check) and g2.com (403) stop in about 10 s with the cause, a next step, a copyable screenshot command and Try again; a missing page and a dead domain stop in about a second. Before, zillow crashed in the scan and g2 came back as a taste of its block page.
+
+The packed package (`npm pack`, 22 files) runs from `npx file:better-extract-taste-0.2.0.tgz https://vercel.com` in an empty folder.
+
+Suite 93 of 93 (two film-clock tests are sensitive to load and pass alone), then 29 of 29 cheats.
