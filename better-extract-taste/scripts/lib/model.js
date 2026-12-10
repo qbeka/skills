@@ -121,7 +121,8 @@ function picturePalette(cap) {
 
 /** type roles from the digest tally */
 function typeOf(d) {
-  const st = d.type.filter((t) => t.n >= 6 || t.size >= 28).map((t) => ({ ...t, fam: cleanFamily(t.fam) }))
+  // (a 0px or 2px size is hidden text; 23.994px is 24px)
+  const st = d.type.filter((t) => t.size >= 6 && (t.n >= 6 || t.size >= 28)).map((t) => ({ ...t, size: +t.size.toFixed(1), fam: cleanFamily(t.fam) }))
   if (!st.length) return []
   const body = [...st].filter((t) => t.size >= 13 && t.size <= 21).sort((a, b) => b.n - a.n)[0] || st[0]
   const pick = []
