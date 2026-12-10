@@ -6,7 +6,7 @@
 | Inter, Inter Tight, Geist, Fira Code, JetBrains Mono, Shippori Mincho | loaded from Google Fonts by the canvases, proofs and examples app | Google Fonts | SIL Open Font License 1.1 |
 | `scripts/lib/fonts.json` (x-height, cap height and width of 57 open faces) | metric table for font swaps | measured by this skill from Google Fonts | self-generated |
 | Every Signature piece, proof screen, drawing and icon in `examples/` | `examples/*/index.html`, `examples/*/proof.html` | drawn in HTML, CSS and SVG for this repo | self-generated |
-| `assets/canvas.png`, `assets/before-after.png`, `examples/before-after/*.png` | README images | screenshots of this repo's own pages | self-generated |
+| `assets/canvas.png` | README image | screenshots of this repo's own pages | self-generated |
 | `scripts/test/fixtures/motion.html` | test fixture | written for this repo | self-generated |
 | `examples/site/index.html` (Tidepool, a made-up studio page) | demo source for the film and `scripts/test/site.test.mjs` | written for this repo; all copy, colours and drawings are ours | CC0 |
 | `examples/tidepool/capture/site/` (screenshot, `source.webm`, capture data) | the film's source clip | captured by this skill from `examples/site` | CC0, self-generated |

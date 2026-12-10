@@ -33,7 +33,7 @@ Written as the plan before building, kept as the record of what changed and why.
 
 ## Scope
 - Refs: URL, image (png/jpg/webp), video (mp4/webm/mov via ffmpeg). Apps go in as screenshots or recordings.
-- Examples: Harbour light (from `examples/site`, the Tidepool demo page, our own CC0 page, so the film can ship a site-based taste with its source video), emilkowal.ski, linear.app, teenage.engineering, one image (Hokusai's Great Wave, public domain), one blend (emilkowal.ski 70 + Great Wave 30). Before/after pricing page.
+- Examples: Harbour light (from `examples/site`, the Tidepool demo page, our own CC0 page, so the film can ship a site-based taste with its source video), emilkowal.ski, linear.app, teenage.engineering, one image (Hokusai's Great Wave, public domain), one blend (emilkowal.ski 70 + Great Wave 30). A before/after pricing page (with and without a taste file) shipped at first and was removed on 2026-12-10 at the user's request, with its images.
 - A fintech homepage was captured during development and then removed: the showcase rules forbid that brand anywhere.
 - Evidence: fixture tests for motion accuracy, capture wall time vs measure.mjs, agent wall time and tokens vs the original on the same refs, SKILL.md length.
 

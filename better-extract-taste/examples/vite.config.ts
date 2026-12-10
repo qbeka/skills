@@ -57,7 +57,7 @@ export default defineConfig({
     name: 'copy-examples',
     apply: 'build',
     closeBundle() {
-      for (const d of [...examples, 'before-after', 'site']) {
+      for (const d of [...examples, 'site']) {
         if (existsSync(join(root, d))) cpSync(join(root, d), join(root, 'dist', d), { recursive: true, filter: (p) => !/[/\\](check|capture)([/\\]|$)/.test(p) || /(great-wave|tidepool)[/\\]capture/.test(p) })
       }
     },

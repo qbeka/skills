@@ -43,7 +43,7 @@ async function page(url) {
 
 // 3. every page of the app loads without console errors
 out.pages = {}
-for (const path of ['/', '/before-after/', '/site/index.html', ...['tidepool', 'linear', 'emilkowal-ski', 'teenage-engineering', 'great-wave', 'emil-wave'].flatMap((d) => [`/${d}/index.html`, `/${d}/proof.html`])]) {
+for (const path of ['/', '/site/index.html', ...['tidepool', 'linear', 'emilkowal-ski', 'teenage-engineering', 'great-wave', 'emil-wave'].flatMap((d) => [`/${d}/index.html`, `/${d}/proof.html`])]) {
   const { p, errors } = await page(BASE + path)
   await p.waitForTimeout(1200)
   out.pages[path] = errors.length ? errors : 0

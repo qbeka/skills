@@ -84,12 +84,8 @@ Served by Vite on port 5174 and measured headless at 1920x1080.
 - `/?film=1` redirects to the Harbour light canvas, a site-based taste, and plays a 16.3 s tour: overview, brief and source, palette, Moment 1 (the 900ms scale-in beside its source clip), the horizontal scroll track, Signature, proof.
 - In real time: 975 frames at 59.8 fps, p95 frame time 16.7 ms, 1 frame over 25 ms.
 - `/?film=1&clock=step` keeps the query through the redirect. `__filmDone` turns true after 979 steps (16.32 s), within one step of `__filmDuration` 16,300 ms. The source clip is seeked from the same clock.
-- Console errors: 0 on all 15 pages (gallery, before/after, examples/site, 6 canvases, 6 proofs).
+- Console errors: 0 on all 14 pages (gallery, examples/site, 6 canvases, 6 proofs).
 - Clip sync: the film is now a constant 30 fps sequence built from the frame stamps, so film time is page time with no correction. On examples/site the first scroll cut in `source.webm` lands within 0.15 s of the frame that reports the scroll (scripts/test/site.test.mjs).
-
-## Before and after (examples/before-after/)
-
-Same prompt to the same model: "Build a pricing page for Cadence, a meeting notes app, with three tiers". One run had no taste file. The other was told to read `linear/taste.md` first and take every value from it. `side-by-side.png` shows both, and `index.html` is a drag-to-compare page.
 
 ## Round 2: fresh two-ref blend, vercel.com 60 · rauno.me 40
 
@@ -206,7 +202,7 @@ The reviewer's cheats replayed on a copy of their passing taste:
 - An accent sampled only from a site's photos (`imagery`) gives that ref no accent strength, so its signature goes to its display face or shape. When the page ref has no band, a ref at 30% or more lends its band if it still reads as inverted.
 - A proof that uses a token its `:root` does not declare fails (a stub copied before a reblend had no `--taste-band`). An untouched stub is refreshed on reblend.
 - Break tests added: a renamed source crop, off-token text and button fill, a source name in the proof title and the Signature, an undeclared token; fixture tests for a page that scrolls inside `<main>` and for `-apple-system` taking its kind from the swap.
-- Examples: before-after lists no products (with.png, side-by-side.png and assets/before-after.png regenerated). The Linear and teenage.engineering Signatures and proof lost the sources' headline, nav labels, CTA, wordmark, product line and banner wording. The gallery has no numbering, subtitles or disclaimer; the canvas labels have no numbers. All six examples pass check.
+- Examples: the Linear and teenage.engineering Signatures and proof lost the sources' headline, nav labels, CTA, wordmark, product line and banner wording. The gallery has no numbering, subtitles or disclaimer; the canvas labels have no numbers. All six examples pass check.
 - examples/measure.mjs: film 16,300ms, 58.9 fps, p95 16.8ms, 0 console errors on 15 pages.
 
 ## Round 6: vercel.com 60 · are.na 40, and the reviewer's cheats
@@ -228,7 +224,7 @@ The reviewer's 25 cheat folders replayed with the current check on a fresh captu
 
 - `scripts/test/cheats/cheats.test.mjs` (run by npm test after the timed tests) replays all 25 on the shipped Harbour light taste (crops cut from its CC0 source; the logo case adds a mark to a copy of the source) and asserts the untouched taste passes: 26 of 26.
 - Shipped examples hold no source title words, banner or button text, or absolute local paths (a grep of every shipped file finds none). The tidepool fixture carries text, marks and text boxes captured from examples/site.
-- Examples: all six pass check. The before-after `with.png` has no eyebrow and no title periods; the Linear Signature and proof headlines lost theirs. Gallery is one column under 700px.
+- Examples: all six pass check. The Linear Signature and proof headlines lost theirs. Gallery is one column under 700px.
 - Suite 63 of 63, then 26 of 26 cheats. examples/measure.mjs: film 16,300ms, 60 fps, p95 16.8ms, 0 dropped, 0 console errors on 15 pages; `pnpm build` clean.
 
 ## Round 7: polish after a SHIP review (rauno.me 50 · stripe.com 50)

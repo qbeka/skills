@@ -50,6 +50,4 @@ cd examples && pnpm install && pnpm dev   # http://localhost:5174
 
 One URL field. The dev server renders the site with the same headless capture and shows the report: colour by share, the type scale in its open faces, space and grid, corners, every curve and motion line replayable, the profile sections, signature moves, rules, and the files with copy, download and download all. A Tune panel corrects the numbers before you download: click any value to tune it, watch a live preview, flip between measured and tuned, see the changed lines highlighted in the files, then Save ⌘S. Shipped tastes (linear.app, emilkowal.ski, teenage.engineering, our own demo page, the Great Wave and a 70/30 blend) open with one click; `?film=1` plays the canvas tour.
 
-![The same pricing prompt without and with linear/taste.md](assets/before-after.png)
-
 Numbers are in [references/evidence.md](references/evidence.md). Inspired by ibelick's extract-taste (MIT).
