@@ -1,6 +1,6 @@
 # better-extract-taste
 
-Drop a URL, get that site's taste back as a skill your agent can build from: measured colour roles and their share of the page, type scale and faces (licensed ones swapped for the nearest open face), spacing, grid, corners, shadows, motion curves, imagery and copy voice. It writes a `SKILL.md`, tokens as CSS variables, a Tailwind config and JSON, plus a canvas of every measured piece and an original proof screen.
+Drop a URL, get that site's taste back as a skill your agent can build from: measured colour roles and their share of the page, type scale and faces (licensed ones swapped for the nearest open face), layout at 390, 768 and 1440px, components and their states, corners, shadows, imagery, voice, accessibility and drafted signature moves. Motion is measured, not guessed: easing curves and springs, smooth-scroll lerp, intro curtains (split ones too), text scrambles, hover effects, cursor followers and image trails, blend modes, marquees and page transitions, each exact when the page's own animations give it and fitted from frames otherwise. It writes a `SKILL.md`, tokens as CSS variables (motion as `--taste-*` durations and curves), a Tailwind config and W3C JSON with springs, plus a canvas of every measured piece and an original proof screen.
 
 ![The harbour light canvas: brief, source, palette, a measured moment beside its source clip, Signature and proof](assets/canvas.png)
 
@@ -48,7 +48,7 @@ A blend deals each facet (structure, ink, accent, display, body, measure, motion
 cd examples && pnpm install && pnpm dev   # http://localhost:5174
 ```
 
-One URL field. The dev server renders the site with the same headless capture and shows the report: colour by share, the type scale in its open faces, space and grid, corners, every curve replayable, the look in words, rules, and the files with copy, download and download all. A tune panel edits the numbers before you download, with undo, A·B against the measured values and Save ⌘S. Shipped tastes (linear.app, emilkowal.ski, teenage.engineering, our own demo page, the Great Wave and a 70/30 blend) open with one click; `?film=1` plays the canvas tour.
+One URL field. The dev server renders the site with the same headless capture and shows the report: colour by share, the type scale in its open faces, space and grid, corners, every curve and motion line replayable, the profile sections, signature moves, rules, and the files with copy, download and download all. A Tune panel corrects the numbers before you download: click any value to tune it, watch a live preview, flip between measured and tuned, see the changed lines highlighted in the files, then Save ⌘S. Shipped tastes (linear.app, emilkowal.ski, teenage.engineering, our own demo page, the Great Wave and a 70/30 blend) open with one click; `?film=1` plays the canvas tour.
 
 ![The same pricing prompt without and with linear/taste.md](assets/before-after.png)
 

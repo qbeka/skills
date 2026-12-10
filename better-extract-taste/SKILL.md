@@ -1,6 +1,6 @@
 ---
 name: better-extract-taste
-description: 'Turn a URL (or up to five refs: sites, images, videos, blended by weight) into its measured taste, packaged as a SKILL.md and tokens (CSS vars, Tailwind, JSON) an agent can build from, plus a pan/zoom canvas and a proof screen. Measures colour roles by share, type scale and faces with open swaps, spacing, grid, radii, shadows, motion curves, imagery and copy voice. Use when asked to extract, capture, blend or study a site''s style or taste, to build "in the style of" a site, or when a taste/ folder exists.'
+description: 'Turn a URL (or up to five refs: sites, images, videos, blended by weight) into its measured taste, packaged as a SKILL.md and tokens (CSS vars, Tailwind, JSON) an agent can build from, plus a pan/zoom canvas and a proof screen. Measures colour roles by share, type scale and faces with open swaps, layout at three widths, components, radii, shadows, motion (curves, springs, scroll, intros, cursor), imagery, voice and accessibility. Use when asked to extract, capture, blend or study a site''s style or taste, to build "in the style of" a site, or when a taste/ folder exists.'
 ---
 
 # better-extract-taste
@@ -21,13 +21,13 @@ T capture poster.jpg clip.mp4                         # images, videos (ffmpeg) 
 
 | File | What |
 |---|---|
-| `SKILL.md`, `tokens.css`, `tokens.json`, `tailwind.config.js` | Ready to drop into a project; rewritten from taste.md on every capture, blend and check |
-| `taste.md` | Tokens (`:root`), type table, shape and space, Look (layout, imagery, components, voice), motion, drafted Feels/Rules/Avoid, Copy |
+| `SKILL.md`, `tokens.css`, `tokens.json`, `tailwind.config.js` | Ready to drop in (motion as `--taste-*`, springs in tokens.json); rewritten from taste.md on every capture, blend and check |
+| `taste.md` | Tokens (`:root`), type table, profile (type detail, colour roles, layout at 390/768/1440, components, voice, accessibility), motion, drafted Feels, Signature moves, Rules, Avoid, Copy |
 | `index.html` + `canvas.js` | The canvas: measured pieces, Moments beside their source clips, your Signature, the proof |
 | `proof.html` | A stub for the proof |
 | `capture/` | Screens, films, raw data. Gitignored: someone else's work |
 
-A canvas or video scene is timed from the film or listed as `Unmeasured`. System faces become Inter. A page that scrolls inside a container is unrolled first.
+Motion lines cover smooth scroll, intro curtains, text effects, hover effects, cursor followers and trails, blend modes, marquees and page transitions: exact when read from the page's own animations, else fitted from frames. A canvas or video scene is timed from the film or listed as `Unmeasured`. System faces become Inter. A page that scrolls inside a container is unrolled first.
 
 Blends give each facet (structure, ink, accent, display, body, measure, motion, scroll, shape, density) whole to one ref, never an average; alike facets are shared, the rest go by weight to the ref where each is most distinctive, and a ref at 30% or more keeps a signature. `T blend taste/a taste/b --weights 60,40 --out taste/ab` reblends without recapturing; the canvas slider reassigns live.
 
@@ -35,10 +35,10 @@ If the user only wants the tokens or skill, stop after step 2a and report.
 
 ## 2. Check and write
 
-Look at `capture/<ref>/page-1.jpg` (and `page-2..4`, `moment-*.jpg` when they matter). Sticky bars repeat down the stitched pages; a pinned or video hero can stitch blank, so check it against `source.png`.
+Look at `capture/<ref>/page-1.jpg` (and `page-2..4`, `w390.jpg`, `w768.jpg`, `moment-*.jpg` when they matter). Sticky bars repeat down the stitched pages; a pinned or video hero can stitch blank, so check it against `source.png`.
 
 **a. taste.md.** Fix any value the screenshots contradict and say why in a word: colours and added tokens in `:root`, faces and sizes in the Type table (rows may be added). Motion you can see but the script missed goes in Motion marked `≈`. Rewrite drafted Feels, Rules, Avoid and Look where they are generic or wrong:
-- Feels: one line in plain words.
+- Feels: one line in plain words. Signature moves: keep only those the screenshots show.
 - Rules: 3 to 6, one line each (≤ 130 characters), each with a number; only what a capable model would get wrong. Layout as shares, never coordinates. With 2+ refs, one Rule per ref at 30%+ names what it brings.
 - Copy: five lines (headline, title, sentence, action, label) in the taste's voice, never a source's words.
 - Name it by feel in the `# Taste · ` heading, never by a source; check carries the name everywhere. Added tokens starting accent, tone, ink, surface, band, line or ground join the palette.
@@ -69,7 +69,7 @@ Under 10 lines: the path, Feels, palette, fonts, motion, what was `Unmeasured`, 
 
 ## Building with a taste
 
-Follow its SKILL.md: tokens.css (or Tailwind), the type table for every text style, every Rule and Avoid, only its durations and curves. Where silent, do what proof.html did. Never bring in a source's name, words or pictures.
+Follow its SKILL.md: tokens.css (or Tailwind), the type table for every text style, every Signature move, Rule and Avoid, only its durations, curves and springs. Where silent, do what proof.html did. Never bring in a source's name, words or pictures.
 
 ## Notes
 
