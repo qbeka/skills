@@ -1,5 +1,6 @@
 import { parseTaste, exportsOf } from '../../scripts/lib/export.js'
 import { zip } from './zip'
+import { motionPreviews, wireMotion } from './motion'
 import { mountPanel, type Tunable } from './panel'
 
 type Taste = ReturnType<typeof parseTaste>
@@ -156,7 +157,7 @@ function draw(md: string) {
     <p class="note">${esc([`controls ${radius === '999px' ? 'pill' : radius}`, `cards ${card}`, v('shadow') ? 'a soft shadow' : 'no shadow', v('line') ? '1px lines' : ''].filter(Boolean).join(', '))}</p>
   </div></section>
 
-  ${curves.length ? `<section class="r-sec"><h2>motion</h2><div class="curves">${curves.map((c, i) => `<button type="button" class="curve" data-i="${i}" style="--ms:${c.ms}ms;--ease:${esc(c.ease)}"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="axis" d="M0 100H100M0 100V0"/><path d="${c.path}"/></svg><span class="track"><i></i></span><b>${esc(c.label)}</b><code>${esc(c.ms + 'ms ' + c.ease)}</code></button>`).join('')}</div>
+  ${curves.length || motionPreviews(t, current.json) ? `<section class="r-sec"><h2>motion</h2>${motionPreviews(t, current.json)}<div class="curves">${curves.map((c, i) => `<button type="button" class="curve" data-i="${i}" style="--ms:${c.ms}ms;--ease:${esc(c.ease)}"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="axis" d="M0 100H100M0 100V0"/><path d="${c.path}"/></svg><span class="track"><i></i></span><b>${esc(c.label)}</b><code>${esc(c.ms + 'ms ' + c.ease)}</code></button>`).join('')}</div>
     <ul class="lines">${t.sections.motion.split('\n').filter((l: string) => l.startsWith('- ')).map((l: string) => `<li>${esc(l.slice(2))}</li>`).join('')}</ul></section>` : ''}
 
   ${Object.keys(look).length ? `<section class="r-sec"><h2>look</h2><dl class="look">${Object.entries(look).map(([k, x]) => `<dt>${esc(k)}</dt><dd>${esc(x)}</dd>`).join('')}</dl></section>` : ''}
@@ -190,6 +191,7 @@ function draw(md: string) {
   })
   // a curve replays its move when pressed
   report.querySelectorAll<HTMLButtonElement>('.curve').forEach((b) => b.addEventListener('click', () => { b.classList.remove('go'); void b.offsetWidth; b.classList.add('go') }))
+  wireMotion(report)
 }
 
 const short = (n: string) => n.replace(/^--taste-/, '')
