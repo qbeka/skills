@@ -90,8 +90,12 @@ async function open(dir: string, push = false) {
   status.hidden = true
   current = { dir, md, json, from, canvas, proof }
   base = md
+  file = 'SKILL.md'
+  const tn = tunables(md)
+  tunableIds = new Set(tn.map((x) => x.id))
+  measuredValues = Object.fromEntries(tn.map((x) => [x.id, x.value]))
+  panel.load(tn)
   draw(md)
-  panel.load(tunables(md))
   report.hidden = false
   if (!reduce) report.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
@@ -99,6 +103,7 @@ const hostOf = (ref: string) => String(ref || '').replace(/^https?:\/\/(www\.)?/
 
 let current: Loaded | null = null
 let base = ''
+let file = 'SKILL.md'
 
 /* ---------- the report ---------- */
 function draw(md: string) {
@@ -132,21 +137,21 @@ function draw(md: string) {
 
   <section class="r-sec"><h2>colour</h2>
     <div class="ratio" role="img" aria-label="Colour by share of the page">${colours.map((c) => `<i style="flex:${Math.max(share(c.note), 0.6)};background:${c.value}" title="${esc(short(c.name))} ${share(c.note)}%"></i>`).join('')}</div>
-    <div class="swatches">${colours.map((c) => `<div class="sw"><i style="background:${c.value}"></i><b>${esc(short(c.name))}</b><code>${esc(c.value)}</code><span>${Math.round((share(c.note) / total) * 100)}%${c.note.replace(/^[\d.]+%,?\s*/, '') ? ', ' + esc(c.note.replace(/^[\d.]+%,?\s*/, '')) : ''}</span></div>`).join('')}</div>
+    <div class="swatches">${colours.map((c) => `<div class="sw"${tunable(c.name)}><i style="background:${c.value}"></i><b>${esc(short(c.name))}</b><code>${esc(c.value)}</code><span>${Math.round((share(c.note) / total) * 100)}%${c.note.replace(/^[\d.]+%,?\s*/, '') ? ', ' + esc(c.note.replace(/^[\d.]+%,?\s*/, '')) : ''}</span></div>`).join('')}</div>
   </section>
 
   <section class="r-sec"><h2>type</h2>
-    <div class="specimens">${t.type.map((r: any) => `<div class="spec"><div class="spec-meta"><b>${esc(r.role)}</b><code>${esc(r.face)} · ${r.weight}${r.italic ? ' italic' : ''} · ${r.size}/${r.line} · ${r.tracking}em${r.caps ? ' · caps' : ''}</code></div><p style="font-family:${esc(faceOf(r.face))};font-weight:${r.weight};font-style:${r.italic ? 'italic' : 'normal'};font-size:${Math.min(r.size, 88)}px;line-height:${Math.min(r.line, 96)}px;letter-spacing:${r.tracking}em;${r.caps ? 'text-transform:uppercase;' : ''}">${r.size >= 28 ? 'Aa Gg Rr 2048' : 'abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789'}</p></div>`).join('')}</div>
+    <div class="specimens">${t.type.map((r: any) => `<div class="spec"${tunable('type:' + r.role)}><div class="spec-meta"><b>${esc(r.role)}</b><code>${esc(r.face)} · ${r.weight}${r.italic ? ' italic' : ''} · ${r.size}/${r.line} · ${r.tracking}em${r.caps ? ' · caps' : ''}</code></div><p style="font-family:${esc(faceOf(r.face))};font-weight:${r.weight};font-style:${r.italic ? 'italic' : 'normal'};font-size:${Math.min(r.size, 88)}px;line-height:${Math.min(r.line, 96)}px;letter-spacing:${r.tracking}em;${r.caps ? 'text-transform:uppercase;' : ''}">${r.size >= 28 ? 'Aa Gg Rr 2048' : 'abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789'}</p></div>`).join('')}</div>
     ${t.load ? `<div class="cmd small"><code>${esc(t.load)}</code><button data-copy="${esc(t.load)}">copy</button></div>` : ''}
   </section>
 
   <section class="r-sec two"><div><h2>space and layout</h2>
-    ${[['section', v('section')], ['gap', v('gap')], ['measure', v('measure')]].filter(([, x]) => x).map(([k, x]) => `<div class="rule"><span>${k}</span><i style="width:${k === 'measure' ? Math.min(100, (parseFloat(x!) / 1440) * 100) + '%' : Math.min(100, parseFloat(x!) / 3.2) + '%'}"></i><code>${esc(x)}</code></div>`).join('')}
+    ${[['section', v('section')], ['gap', v('gap')], ['measure', v('measure')]].filter(([, x]) => x).map(([k, x]) => `<div class="rule"${tunable('--taste-' + k)}><span>${k}</span><i style="width:${k === 'measure' ? Math.min(100, (parseFloat(x!) / 1440) * 100) + '%' : Math.min(100, parseFloat(x!) / 3.2) + '%'}"></i><code>${esc(x)}</code></div>`).join('')}
     ${grid ? `<div class="grid" style="--n:${grid[1]};--g:${Math.max(1, Math.round(+(grid[2] || 0) / 4))}px" aria-label="${grid[1]} columns">${'<i></i>'.repeat(+grid[1])}</div>` : ''}
     ${look.layout ? `<p class="note">${esc(look.layout)}</p>` : ''}
   </div><div><h2>shape</h2>
     <div class="shapes" style="--g:${v('ground') || '#fff'};--s:${v('surface') || v('ground') || '#fff'};--i:${v('ink') || '#111'};--a:${v('accent') || v('ink') || '#111'};--l:${v('line') || 'transparent'};--r:${radius};--rc:${card};--sh:${v('shadow') || 'none'}">
-      <div class="card"><span class="btn">Button</span><span class="btn ghost">Button</span></div>
+      <div class="card"${tunable('--taste-radius-card')}><span class="btn"${tunable('--taste-radius')}>Button</span><span class="btn ghost">Button</span></div>
     </div>
     <p class="note">${esc([`controls ${radius === '999px' ? 'pill' : radius}`, `cards ${card}`, v('shadow') ? 'a soft shadow' : 'no shadow', v('line') ? '1px lines' : ''].filter(Boolean).join(', '))}</p>
   </div></section>
@@ -163,13 +168,22 @@ function draw(md: string) {
     <pre class="code"><code>${esc(files['SKILL.md'])}</code></pre>
   </section>`
   report.dataset.theme = dark ? 'dark' : 'light'
+  report.querySelectorAll<HTMLElement>('[data-tune]').forEach((el) => el.addEventListener('click', (e) => { e.stopPropagation(); panel.focus(el.dataset.tune!) }))
+  preview(t)
 
-  // files: one tab shown, copy or download it, or all of them in one zip
-  let file = 'SKILL.md'
+  // files: one tab shown (it stays open while you tune), copy or download it, or all of them in one zip;
+  // lines the tuning changed are marked against the measured files
+  const measured = md === base ? files : (exportsOf(base, current.from) as Record<string, string>)
+  const show = () => {
+    report.querySelectorAll<HTMLElement>('[role=tab]').forEach((x) => { x.setAttribute('aria-selected', String(x.dataset.f === file)); x.dataset.tuned = String(files[x.dataset.f!] !== measured[x.dataset.f!]) })
+    const was = new Set(measured[file].split('\n'))
+    report.querySelector('.code code')!.innerHTML = files[file].split('\n').map((l) => `<span class="ln${was.has(l) ? '' : ' tuned'}">${esc(l) || ' '}</span>`).join('')
+  }
+  show()
   report.querySelector('.tabs')!.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button')
     if (!b) return
-    if (b.dataset.f) { file = b.dataset.f; report.querySelectorAll('[role=tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); report.querySelector('.code code')!.textContent = files[file] }
+    if (b.dataset.f) { file = b.dataset.f; show() }
     if (b.dataset.act === 'copy') copy(files[file], b)
     if (b.dataset.act === 'dl') download(file, files[file])
     if (b.dataset.act === 'zip') saveAll()
@@ -204,6 +218,34 @@ function curvePath(ease: string) {
 }
 
 /* ---------- tuning: the panel edits taste.md's numbers, the report and files follow ---------- */
+// a value the panel can tune is clickable in the report
+let tunableIds = new Set<string>()
+const tunable = (id: string) => (tunableIds.has(id) ? ` data-tune="${esc(id)}" title="Tune"` : '')
+
+/** the live preview at the top of the panel: a small page in the taste, redrawn on every change; a moving part replays
+ * when a duration changes, so the motion values show too */
+let lastMotion = ''
+function preview(t: Taste) {
+  const v = (n: string) => t.vars.find((x) => x.name === '--taste-' + n)?.value || ''
+  const role = (r: string) => t.type.find((x: any) => x.role === r) as any
+  const D = role('display') || role('heading'), B = role('body') || role('small')
+  const face = (r: any) => (r ? `"${r.face}", system-ui, sans-serif` : 'system-ui')
+  const hover = v('hover').match(/^(\d+)ms\s+(.+)$/) || ['', '200', 'ease']
+  const enter = v('enter') || '600ms', ease = v('ease') || 'ease'
+  const copy = (k: string, d: string) => { const m = (t.sections.copy || '').match(new RegExp('^- ' + k + ': (.+)$', 'm')); return m && !/TODO/.test(m[1]) ? m[1] : d }
+  const scale = 0.36
+  panel.preview.innerHTML = `<div class="pv" style="--g:${v('ground') || '#fff'};--s:${v('surface') || v('ground') || '#f4f4f4'};--i:${v('ink') || '#111'};--m:${v('ink-soft') || v('ink') || '#666'};--a:${v('accent') || v('ink') || '#111'};--l:${v('line') || 'transparent'};--r:${v('radius') || '6px'};--rc:${v('radius-card') || v('radius') || '8px'};--sh:${v('shadow') || 'none'};--gap:${(parseFloat(v('gap')) || 12) * scale * 1.6}px;--hv:${hover[1]}ms;--he:${hover[2]};--en:${enter};--ee:${ease}">
+    <b class="pv-h" style="font-family:${esc(face(D))};font-weight:${D?.weight || 600};font-size:${Math.max(15, (D?.size || 48) * scale)}px;line-height:1.05;letter-spacing:${D?.tracking || 0}em">${esc(copy('headline', 'Headline'))}</b>
+    <p class="pv-p" style="font-family:${esc(face(B))};font-weight:${B?.weight || 400};font-size:${Math.max(9, (B?.size || 16) * 0.62)}px">${esc(copy('sentence', 'A sentence of body text in the measured face and size.'))}</p>
+    <div class="pv-row"><span class="pv-b">${esc(copy('action', 'Action'))}</span><span class="pv-b ghost">${esc(copy('label', 'Label'))}</span></div>
+    <div class="pv-card"><i></i><span><b>Card</b><em>surface, corner, shadow</em></span></div>
+    <div class="pv-move" title="hover and enter timing"><i></i></div>
+  </div>`
+  // a changed duration or curve replays the move
+  const m = [hover[1], hover[2], enter, ease].join('|')
+  if (m !== lastMotion) { lastMotion = m; const el = panel.preview.querySelector<HTMLElement>('.pv-move i'); el?.classList.add('go') }
+}
+
 function tunables(md: string): Tunable[] {
   const t = parseTaste(md) as Taste
   const out: Tunable[] = []
@@ -219,8 +261,11 @@ function tunables(md: string): Tunable[] {
   if (hm) out.push({ group: 'motion', id: '--taste-hover', label: 'hover', kind: 'number', value: +hm[1], min: 0, max: 1000, step: 10, unit: 'ms' })
   return out
 }
+// only what was tuned is written back: an untouched value stays exactly as measured (a 999px pill is not the bar's 40px)
+let measuredValues: Record<string, string | number> = {}
 function apply(md: string, values: Record<string, string | number>) {
   for (const [id, val] of Object.entries(values)) {
+    if (measuredValues[id] === val) continue
     if (id.startsWith('type:')) {
       const role = id.slice(5)
       md = md.replace(new RegExp(`^(\\| ${role} \\|[^|]*\\|[^|]*\\| )([\\d.]+)/([\\d.]+)`, 'm'), (_, a, s, l) => `${a}${val}/${Math.round((+l / +s) * +val)}`)

@@ -1,5 +1,6 @@
 // The tune panel: a dark floating inspector in the mini-editor "Tune" look. Rows are full-width fill bars (drag, or
-// arrow keys), colours are a swatch with their hex; undo/redo, A·B (measured against tuned), theme, close, Save ⌘S.
+// arrow keys), colours are a swatch with their hex; undo/redo, measured/tuned, theme, close, Download ⌘S. A live preview at
+// the top renders the taste with the current values, so every drag shows at once.
 export type Tunable = { group: string; id: string; label: string; kind: 'number' | 'colour'; value: number | string; min?: number; max?: number; step?: number; unit?: string }
 type Side = 'A' | 'B'
 
@@ -25,12 +26,14 @@ export function mountPanel(o: { onChange: (values: Record<string, string | numbe
         <span class="t-title">${ICON.logo}Tune</span>
         <button class="t-icon" data-a="undo" aria-label="Undo" title="Undo ⌘Z" disabled>${ICON.undo}</button>
         <button class="t-icon" data-a="redo" aria-label="Redo" title="Redo ⇧⌘Z" disabled>${ICON.redo}</button>
-        <button class="t-icon t-ab" data-a="ab" aria-label="Show measured (A) or tuned (B)" title="A/B"><b data-s="A">A</b><b data-s="B" data-on="true">B</b></button>
+        <button class="t-icon t-ab" data-a="ab" aria-label="Compare measured and tuned values" title="Compare measured and tuned"><b data-s="A">measured</b><b data-s="B" data-on="true">tuned</b></button>
         <button class="t-icon" data-a="theme" aria-label="Theme">${ICON.sun}</button>
         <button class="t-icon" data-a="close" aria-label="Close" title="Close">${ICON.close}</button>
       </div>
+      <p class="t-what">Correct what was measured; the report and files follow.</p>
+      <div class="t-preview" aria-label="Preview of the tuned taste"></div>
       <div class="t-body"></div>
-      <div class="t-foot"><span class="t-status"></span><button class="t-btn ghost" data-a="revert" hidden>Revert</button><button class="t-btn" data-a="save">Save <kbd>⌘S</kbd></button></div>
+      <div class="t-foot"><span class="t-status"></span><button class="t-btn ghost" data-a="revert" hidden>Revert</button><button class="t-btn" data-a="save" title="Download SKILL.md, tokens and taste.md with these values">Download <kbd>⌘S</kbd></button></div>
     </div>
     <button class="t-pill" data-a="open" hidden>${ICON.logo}<span>Tune</span></button>`
   document.body.append(root)
@@ -42,7 +45,7 @@ export function mountPanel(o: { onChange: (values: Record<string, string | numbe
     root.querySelector<HTMLButtonElement>('[data-a=redo]')!.disabled = !future.length
     root.querySelectorAll<HTMLElement>('.t-ab b').forEach((b) => (b.dataset.on = String(b.dataset.s === side)))
     const n = changed().length
-    root.querySelector('.t-status')!.textContent = n ? `${n} change${n > 1 ? 's' : ''}` : ''
+    root.querySelector('.t-status')!.textContent = side === 'A' ? 'showing measured' : n ? `${n} tuned` : 'as measured'
     root.querySelector<HTMLElement>('[data-a=revert]')!.hidden = !n
     for (const it of items) {
       const row = body.querySelector<HTMLElement>(`[data-id="${CSS.escape(it.id)}"]`)
@@ -124,5 +127,16 @@ export function mountPanel(o: { onChange: (values: Record<string, string | numbe
     },
     values: () => values,
     side: () => side,
+    preview: root.querySelector<HTMLElement>('.t-preview')!,
+    // a value clicked in the report opens its row here
+    focus(id: string) {
+      if (root.hidden) return
+      root.querySelector<HTMLElement>('.t-panel')!.dataset.open = 'true'; root.querySelector<HTMLElement>('.t-pill')!.hidden = true
+      const row = body.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`)
+      if (!row) return
+      row.scrollIntoView({ block: 'nearest' })
+      row.classList.remove('t-flash'); void row.offsetWidth; row.classList.add('t-flash')
+      ;(row.matches('label') ? row.querySelector('input')! : row).focus({ preventScroll: true })
+    },
   }
 }
