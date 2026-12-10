@@ -74,8 +74,19 @@ async function extract(url: string) {
     // a static copy of this page has no server to render with: the same capture runs on the visitor's machine
     status.innerHTML = err.static
       ? `<p>This copy of the page has no renderer, so run it on your machine</p><div class="cmd"><code>${esc(RUN + ' ' + url)}</code><button data-copy="${esc(RUN + ' ' + url)}">copy</button></div>`
-      : `<p class="err">${esc(err.message)}</p>`
+      : errorHtml(err.message, url) + `<div class="err-next"><button type="button" data-retry>Try again</button><button type="button" data-edit>Change the address</button></div>`
+    status.querySelector('[data-retry]')?.addEventListener('click', () => extract(url))
+    status.querySelector('[data-edit]')?.addEventListener('click', () => { input.focus(); input.select() })
   } finally { form.classList.remove('busy') }
+}
+
+/** a failure as its cause, then what to do; a screenshot fallback becomes a command to copy */
+function errorHtml(msg: string, url: string) {
+  const [cause, next = ''] = String(msg).split(/\n(?=Next: )/)
+  const shot = /capture shot\.png/.test(next)
+  const steps = next.replace(/^Next: /, '').replace(/[:,]? ?(or )?measure a screenshot[^]*$/, '').replace(/[,.]\s*$/, '')
+  const host = url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]
+  return `<p class="err">${esc(cause)}</p>${steps ? `<p class="next">${esc(steps[0].toUpperCase() + steps.slice(1))}.</p>` : ''}${shot ? `<p class="next">Or measure a screenshot of it on your machine:</p><div class="cmd"><code>${esc(RUN + ' capture ' + host + '.png')}</code><button data-copy="${esc(RUN + ' capture ' + host + '.png')}">copy</button></div>` : ''}`
 }
 
 /* ---------- open a taste folder and draw its report ---------- */

@@ -149,8 +149,9 @@ export function wireMotion(root: HTMLElement) {
     const d = c.dataset, play = PLAY[d.k!]
     if (!play) return
     c.addEventListener('click', () => play(c, d))
+    // nothing plays by itself: a card plays while the pointer is on it, and a click replays it
     if (LIVE[d.k!]) LIVE[d.k!](c, d)
-    else if (!reduce()) setTimeout(() => play(c, d), 200)
+    else c.addEventListener('pointerenter', () => play(c, d))
   })
 }
 
@@ -232,12 +233,10 @@ const LIVE: Record<string, (c: HTMLElement, d: DOMStringMap) => void> = {
   },
   cursor(c, d) {
     const st = c.querySelector<HTMLElement>('.mx-stage')!, dot = c.querySelector<HTMLElement>('.mx-dot')!
-    let mx = 116, my = 66, px = 116, py = 66, auto = true
-    st.addEventListener('pointermove', (e) => { const r = st.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; auto = false })
-    st.addEventListener('pointerleave', () => { auto = true })
+    let mx = 116, my = 66, px = 116, py = 66
+    st.addEventListener('pointermove', (e) => { const r = st.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top })
     const a = +d.lerp!
-    loop(c, (dt, now) => {
-      if (auto && !reduce()) { mx = 116 + Math.cos(now / 700) * 80; my = 66 + Math.sin(now / 450) * 34 }
+    loop(c, (dt) => {
       // the lerp is per 60fps frame: scaled to this frame's length
       const k = 1 - Math.pow(1 - a, dt * 60)
       px += (mx - px) * k; py += (my - py) * k
@@ -256,29 +255,32 @@ const LIVE: Record<string, (c: HTMLElement, d: DOMStringMap) => void> = {
       st.append(p)
       p.animate([{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: life, fill: 'forwards' }).onfinish = () => p.remove()
     }
-    let auto = true
-    st.addEventListener('pointermove', (e) => { const r = st.getBoundingClientRect(); auto = false; drop(e.clientX - r.left, e.clientY - r.top) })
-    st.addEventListener('pointerleave', () => { auto = true })
-    if (!reduce()) loop(c, (_dt, now) => { if (auto) drop(116 + Math.cos(now / 600) * 84, 66 + Math.sin(now / 380) * 36) })
+    st.addEventListener('pointermove', (e) => { const r = st.getBoundingClientRect(); drop(e.clientX - r.left, e.clientY - r.top) })
   },
   marquee(c, d) {
     const s = c.querySelector<HTMLElement>('.mx-strip')!, half = s.scrollWidth / 2
     let x = 0
-    if (reduce()) return
-    loop(c, (dt) => { x = (x + (d.dir === 'right' ? 1 : -1) * +d.speed! * dt) % half; s.style.transform = `translate(${x > 0 ? x - half : x}px, -50%)` })
+    let on = false
+    c.addEventListener('pointerenter', () => { on = true })
+    c.addEventListener('pointerleave', () => { on = false })
+    loop(c, (dt) => { if (!on) return; x = (x + (d.dir === 'right' ? 1 : -1) * +d.speed! * dt) % half; s.style.transform = `translate(${x > 0 ? x - half : x}px, -50%)` })
   },
-  // an automatic scroll down and back: media moves at (1 + rate)× the content
+  // while hovered, a scroll down and back: media moves at (1 + rate)× the content
   parallax(c, d) {
     const fg = c.querySelector<HTMLElement>('.fg')!, bg = c.querySelector<HTMLElement>('.bg')!
-    let t = 0, on = !reduce()
+    let t = 0, on = false
     ;(c as any).__go = () => { on = true; t = 0 }
+    c.addEventListener('pointerenter', () => { on = true })
+    c.addEventListener('pointerleave', () => { on = false })
     loop(c, (dt) => { if (!on) return; t += dt; const y = (1 - Math.cos(t * 1.2)) * 60; fg.style.transform = `translateY(${-y}px)`; bg.style.transform = `translateY(${-y * (1 + +d.rate!)}px)` })
   },
   // the page scrolls down then up; the bar leaves or arrives on each turn with the measured curve
   bar(c, d) {
     const pg = c.querySelector<HTMLElement>('.pg')!, bar = c.querySelector<HTMLElement>('.mx-bar')!
-    let t = 0, last = 0, away: boolean | null = null, on = !reduce()
+    let t = 0, last = 0, away: boolean | null = null, on = false
     ;(c as any).__go = () => { on = true }
+    c.addEventListener('pointerenter', () => { on = true })
+    c.addEventListener('pointerleave', () => { on = false })
     const set = (gone: boolean) => {
       if (gone === away) return
       away = gone
