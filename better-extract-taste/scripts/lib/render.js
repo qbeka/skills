@@ -26,6 +26,8 @@ const BTN = new Proxy([], { get: (_, k) => (k === 'length' ? 4 : COPY.action) })
 export const letter = (t, i) => String.fromCharCode(65 + Math.max(0, (t.refs || []).findIndex((r) => r.i === i)))
 const localDate = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 export const COPY_KEYS = ['headline', 'title', 'sentence', 'action', 'label']
+// a button or a field in a generated piece holds a few words: long Copy (an editorial voice) is cut at a word, never at the frame
+const fit = (s, n) => { if (s.length <= n) return s; let o = ''; for (const w of s.split(' ')) { if ((o + ' ' + w).trim().length > n) break; o = (o + ' ' + w).trim() } return o || s.slice(0, n) }
 
 export function tasteMd(t, name, keep = {}) {
   const multi = t.refs.length > 1
@@ -41,7 +43,7 @@ export function tasteMd(t, name, keep = {}) {
   const type = t.type.map((s) => { const f = t.fonts[s.fam]; return `| ${s.role} | ${f ? (f.kept ? f.swap : `${f.swap} (for ${f.source}${f.system ? ', a system face' : ''})`) : s.fam} | ${s.weight}${s.italic ? ' italic' : ''} | ${s.size}/${Math.round(s.size * s.lh)} | ${s.ls ? (s.ls > 0 ? '' : '−') + Math.abs(s.ls) + 'em' : '0'}${s.upper ? ', caps' : ''} |` }).join('\n')
   const sh = t.shape, sp = t.space
   const shape = [
-    sh && `- Radius ${sh.control === 999 ? 'pill' : sh.control + 'px'} on controls${sh.card !== sh.control ? `, ${sh.card}px on cards and media` : ''}${sh.pill ? '; pills for tags' : ''}`,
+    sh && `- Radius ${sh.control === 999 ? 'pill' : sh.control + 'px'} on controls${sh.card !== sh.control ? `, ${sh.card}px on cards and media` : ''}${sh.pill && sh.control !== 999 ? '; some controls are pills' : ''}`,
     sh && `- ${sh.shadow ? 'Raised: ' + shadowNote(sh.shadow) + ' (--taste-shadow)' : 'No drop shadows'}${sh.blur ? '; ' + sh.blur + ' on overlays' : ''}`,
     sp && (sp.section || sp.gap || sp.width) && `- ${[sp.section && `Sections ${sp.section}px apart`, sp.gap && `gaps ${sp.gap}px`, sp.width && `content ${sp.width}px wide`].filter(Boolean).join(', ')}`,
   ].filter(Boolean).join('\n')
@@ -453,7 +455,7 @@ function motionPieces(t) {
   if (m?.enter) {
     const e = m.enter, { from, to } = enterFrames(e)
     const st = e.stagger || 70
-    const items = [L && `<div class="it lab" style="${fontCss(t, L)}">${esc(COPY.label)}</div>`, `<div class="it h" style="${fontCss(t, D, D ? Math.min(1, 40 / D.size) : 1)}">${esc(COPY.title)}</div>`, `<div class="it p" style="${fontCss(t, B)}">${esc(COPY.body)}</div>`, `<div class="it row">${btn.html(COPY.action)}${btn.ghost(COPY.title)}</div>`].filter(Boolean)
+    const items = [L && `<div class="it lab" style="${fontCss(t, L)}">${esc(COPY.label)}</div>`, `<div class="it h" style="${fontCss(t, D, D ? Math.min(1, 40 / D.size) : 1)}">${esc(COPY.title)}</div>`, `<div class="it p" style="${fontCss(t, B)}">${esc(COPY.body)}</div>`, `<div class="it row">${btn.html(fit(COPY.action, 18))}${btn.ghost(fit(COPY.title, 18))}</div>`].filter(Boolean)
     const n = items.length
     const cycle = 700 + (n - 1) * st + e.duration + 1900
     const html = items.map((h, i) => h.replace('class="it', `data-anim="${attr({ from, to, d: e.duration, e: e.easing, delay: 500 + i * st, cycle, tok: 'enter' })}" class="it`)).join('\n    ')
@@ -811,7 +813,7 @@ function primaryBtn(t) {
 function controls(t) {
   if (!t.controls.length) return null
   const cls = (x, i) => `c${i}`
-  const text = (x) => COPY.action
+  const text = (x) => fit(COPY.action, 14)
   // controls can come from a ref with the other ground (black link hover from a white page): text that would vanish on this
   // ground takes the ink instead, and a hover that would vanish takes the colour furthest from the ground, so the change still shows
   const G = parse(t.palette.find((c) => c.role === 'ground')?.css || '#fff'), gL = G ? light(G) : 1
@@ -886,7 +888,7 @@ function surfaces(t) {
 </style>
 <div class="g">
   <div class="card"><div class="m"></div><div class="t">${esc(COPY.title)}</div><span class="cap">card · ${sh.card}px${sh.shadow ? ' · ' + esc(shadowNote(sh.shadow)) : ' · line only'}</span></div>
-  <div class="col">${btn.html(COPY.action)}${btn.ghost(COPY.title)}<div class="field">${esc(COPY.headline)}</div><span class="tag">${esc(COPY.label)}</span><span class="cap">controls · ${r}</span></div>
+  <div class="col">${btn.html(fit(COPY.action, 14))}${btn.ghost(fit(COPY.title, 14))}<div class="field">${esc(fit(COPY.headline, 22))}</div><span class="tag">${esc(COPY.label)}</span><span class="cap">controls · ${r}</span></div>
 </div>`)
 }
 
