@@ -416,10 +416,45 @@ export function DIGEST() {
     add(cases, getComputedStyle(h).textTransform === 'uppercase' || t === t.toUpperCase() ? 'upper' : t === t.toLowerCase() ? 'lower' : words.length > 2 && caps / words.length > 0.7 ? 'title' : 'sentence', 1)
   }
   const html = getComputedStyle(document.documentElement), body = getComputedStyle(document.body)
+  // what runs down the page's left edge, section by section, as [colour, px] runs: the colour that covers most of it is the
+  // page (a body painted navy under white sections is not), counting a pinned section once
+  const sides = (() => {
+    const H = Math.min(document.documentElement.scrollHeight, 30000), x = 4, sy = scrollY
+    const els = []
+    for (const el of document.body.querySelectorAll('*')) {
+      const cs = getComputedStyle(el)
+      if (cs.display === 'none' || cs.visibility === 'hidden' || /fixed|sticky/.test(cs.position)) continue
+      const media = /^(IMG|VIDEO|CANVAS|PICTURE)$/.test(el.tagName) || /url\(/.test(cs.backgroundImage)
+      if (!media && clear(cs.backgroundColor)) continue
+      const r = el.getBoundingClientRect()
+      if (r.left > x || r.right < x || r.height < 40 || r.width < vw * 0.5) continue
+      els.push([r.top + sy, r.bottom + sy, media ? 'media' : fixAll(cs.backgroundColor)])
+      if (els.length > 3000) break
+    }
+    // a pinned section is tall only to give the scroll room: past its first screen it shows nothing new, so it is not counted
+    const pins = []
+    for (const el of document.body.querySelectorAll('*')) {
+      if (getComputedStyle(el).position !== 'sticky') continue
+      const r = el.getBoundingClientRect(), p = el.parentElement?.getBoundingClientRect()
+      if (p && r.height >= innerHeight * 0.6 && p.height > r.height * 1.5) pins.push([p.top + sy + innerHeight, p.bottom + sy])
+    }
+    const base = fixAll(clear(body.backgroundColor) ? (clear(html.backgroundColor) ? 'rgb(255, 255, 255)' : html.backgroundColor) : body.backgroundColor)
+    const runs = []
+    for (let y = 0; y < H; y += 40) {
+      if (pins.some(([a, b]) => y >= a && y < b)) continue
+      let c = base
+      for (const e of els) if (e[0] <= y && e[1] > y) c = e[2]
+      const last = runs[runs.length - 1]
+      if (last && last[0] === c) last[1] += 40
+      else runs.push([c, 40])
+    }
+    return runs.filter((r) => r[1] >= 80)
+  })()
   const drawn = [...document.querySelectorAll('canvas,video,iframe')].reduce((s, el) => { const r = el.getBoundingClientRect(); const w = Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)), h = Math.max(0, Math.min(r.bottom + scrollY, innerHeight) - Math.max(r.top + scrollY, 0)); return s + w * h }, 0)
   return {
     title: document.title, url: location.href, vw, vh: innerHeight, height: document.documentElement.scrollHeight, chars,
     ground: fixAll(clear(body.backgroundColor) ? (clear(html.backgroundColor) ? 'rgb(255, 255, 255)' : html.backgroundColor) : body.backgroundColor),
+    sides,
     scheme: html.colorScheme, theme: document.querySelector('meta[name="theme-color"]')?.content || '',
     // a hero headline has few characters: big styles stay even when 24 small ones out-count them
     type: [...top(type, 24), ...top(type, 300).filter((t) => t.size >= 28)].filter((t, i, a) => a.findIndex((x) => x.v === t.v) === i), ink: top(ink, 10), linkInk: top(linkInk, 10), fill: top(fill, 14), lines: top(line, 8), radius: top(radius, 10), shadow: top(shadow, 6),

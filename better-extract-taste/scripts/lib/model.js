@@ -38,6 +38,20 @@ function urlPalette(cap) {
     const f = fills.filter((c) => dist(c.rgb, page[0].rgb) < 0.05).sort((a, b) => b.n - a.n)[0]
     ground = f ? { ...f } : { ...col(hex(page[0].rgb)) }
   }
+  // the page's left edge settles it when body and first screen mislead: the colour that covers clearly most of the edge,
+  // section by section, is the ground (kobamoney paints its body navy under white sections; a pinned navy rail counts once)
+  const runs = (d.sides || []).filter(([c]) => c !== 'media').map(([c, h]) => ({ ...col(c), h })).filter((c) => c.rgb && c.a > 0.85)
+  const edge = runs.reduce((s, r) => s + r.h, 0)
+  if (runs.length >= 2 && edge > (d.vh || 900) * 2.5) {
+    const groups = []
+    for (const r of runs) { const g = groups.find((x) => dist(x.rgb, r.rgb) < 0.03); if (g) g.h += r.h; else groups.push({ ...r }) }
+    groups.sort((a, b) => b.h - a.h)
+    const [g0, g1] = groups
+    if (g0.h >= edge * 0.45 && (!g1 || g0.h >= g1.h * 1.6) && dist(g0.rgb, ground.rgb) > 0.06) {
+      const f = fills.filter((c) => dist(c.rgb, g0.rgb) < 0.03).sort((a, b) => b.n - a.n)[0]
+      ground = f ? { ...f } : { ...g0 }
+    }
+  }
   const G = ground.rgb, Lg = light(G)
   const inks = d.ink.map((i) => ({ ...col(i.v), n: i.n })).filter((c) => c.rgb)
   const solid = (c, g = G) => (c.a < 1 ? over([...c.rgb, c.a], g) : c.rgb)
