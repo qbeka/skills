@@ -161,7 +161,7 @@ export function introOf(cover, anims, texts, vh = 900) {
   const end = [...s].reverse().find((q) => q.v)?.v
   const L = end || lastOn.v
   const how = !moved ? 'cut' : Math.abs(L.top - first.top) > vh * 0.3 ? (L.top < first.top ? 'slides up' : 'slides down') : Math.abs(L.left - first.left) > 200 ? (L.left < first.left ? 'slides left' : 'slides right') : L.clip !== first.clip && L.clip !== 'none' ? 'wipes' : L.op < first.op - 0.3 || (end == null && lastOn.v.op < first.op) ? 'fades' : end && end.disp === 'none' ? 'cut' : 'fades'
-  const own = (anims || []).filter((a) => a.cover && a.el === cover.el && Math.abs(((a.st ?? a.t) + (a.delay || 0)) - startLeave) < 300 && a.keyframes?.some((k) => k.opacity != null || k.transform != null || k.clipPath != null))
+  const own = (anims || []).filter((a) => a.cover && (a.el === cover.el || a.panel) && Math.abs(((a.st ?? a.t) + (a.delay || 0)) - startLeave) < 300 && a.keyframes?.some((k) => k.opacity != null || k.transform != null || k.clipPath != null))
   let leave = { how, start: Math.round(startLeave), end: Math.round(cover.gone) }
   if (own.length) {
     const a = own.sort((x, y) => y.duration - x.duration)[0]
@@ -175,7 +175,7 @@ export function introOf(cover, anims, texts, vh = 900) {
   if (/slides/.test(how)) leave.px = Math.round(Math.abs(/up|down/.test(how) ? L.top - first.top : L.left - first.left))
   // a curtain in panels parts: the tracked panel's slide is one half of it
   if (cover.split && /slides/.test(how)) leave.how = `splits into ${cover.split.n} panels that part ${cover.split.side === 'side by side' ? 'sideways' : 'up and down'}, each`
-  const inner = (anims || []).filter((a) => a.cover && a.el !== cover.el && a.duration >= 80 && a.iterations !== Infinity).map((a) => {
+  const inner = (anims || []).filter((a) => a.cover && !a.panel && a.el !== cover.el && a.duration >= 80 && a.iterations !== Infinity).map((a) => {
     const kf = a.keyframes || [], A = kf[0] || {}, B = kf.at(-1) || {}
     const ca = channels(A.opacity ?? 1, A.transform), cb = channels(B.opacity ?? 1, B.transform)
     const props = {}

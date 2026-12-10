@@ -191,7 +191,7 @@ export function INIT() {
       if (!covers({ left: L, right: R, top: T2, bottom: B2 }, vw, vh)) continue
       const side = sib.every((y) => y.r.height >= vh * 0.9) ? 'side by side' : 'stacked'
       // (tracked by one panel: their parent is often the page itself, which holds everything else that moves)
-      return { el: x.el, fillEl: x.el, fill: getComputedStyle(x.el).backgroundColor, split: { n: sib.length, side } }
+      return { el: x.el, fillEl: x.el, fill: getComputedStyle(x.el).backgroundColor, split: { n: sib.length, side }, panels: sib.map((y) => y.el) }
     }
     return null
   }
@@ -647,14 +647,17 @@ export function EXPORT() {
     if (last && t - last.t.at(-1) < 600) { last.t.push(t); last.seq.push(s) } else { const b = { t: [t], seq: [p, s] }; if (r) r.push(b); else runs.set(id, [b]) }
   }
   const cov = T.cover && T.cover.el
+  // every panel of a split curtain belongs to it, not only the one it is tracked by
+  const inCover = (el) => !!(el && T.cover && (cov.contains(el) || (T.cover.panels || []).some((p) => p.contains(el))))
   const texts = []
   for (const [id, bs] of runs) for (const b of bs) {
     if (texts.length >= 300) break
     const el = T.els[id]
-    texts.push({ el: id, t0: Math.round(b.t[0]), dur: Math.round(b.t.at(-1) - b.t[0]), times: b.t.slice(0, 40).map((x) => Math.round(x - b.t[0])), ...T.shape(b.seq), cover: !!(cov && el && cov.contains(el)) })
+    texts.push({ el: id, t0: Math.round(b.t[0]), dur: Math.round(b.t.at(-1) - b.t[0]), times: b.t.slice(0, 40).map((x) => Math.round(x - b.t[0])), ...T.shape(b.seq), cover: inCover(el) })
     if (!desc[id] && el && el.getBoundingClientRect) { const r = el.getBoundingClientRect(); desc[id] = { tag: el.tagName.toLowerCase(), x: Math.round(r.x), y: Math.round(r.y + scrollY), w: Math.round(r.width), h: Math.round(r.height), fs: parseFloat(getComputedStyle(el).fontSize), text: '' } }
   }
-  const anims = T.anims.slice(0, 600).map((a) => (cov && cov.contains(T.els[a.el]) ? { ...a, cover: true } : a))
+  const panel = (el) => !!(el && (T.cover?.panels || []).includes(el))
+  const anims = T.anims.slice(0, 600).map((a) => (inCover(T.els[a.el]) ? { ...a, cover: true, ...(panel(T.els[a.el]) ? { panel: true } : {}) } : a))
   const cover = T.cover ? { el: T.cover.id, fill: T.cover.fill, split: T.cover.split || null, t0: Math.round(T.cover.t0), gone: T.cover.gone == null ? null : Math.round(T.cover.gone), s: T.cover.s, text: (T.cover.el.textContent || '').trim().length } : null
   return { anims, tracks: tracks.slice(0, 700), desc, texts, cover }
 }

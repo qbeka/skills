@@ -434,7 +434,8 @@ export async function captureUrl(browser, ref, dir, log) {
   await ctx.close().catch(() => {})
 
   const win = { scroll1, scroll2: [scan.pass2.t0, scan.pass2.t1], hover: [...hover.map((h) => ({ i: h.i, el: h.el, t0: h.t0, t1: h.t1 })), ...hxWin], stops: scan.stops, vw: 1440 }
-  const motion = analyse(raw, win, scan.sections)
+  // the intro's own moves (its curtain, panels and mark) are told by the intro line, not taken for the page's entrances
+  const motion = analyse({ ...raw, anims: raw.anims.filter((a) => !a.cover) }, win, scan.sections)
   // what the moves list cannot name: smooth scroll, the intro, text effects, hover effects inside a box, a cursor, blend modes
   try {
     motion.smooth = smoothOf(lib, wheel)
