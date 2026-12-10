@@ -71,8 +71,10 @@ function urlPalette(cap) {
   ;(d.svgFill || []).forEach((f) => push(col(f.v), Math.min(4, f.n / 2000), 'icons, illustration'))
   inks.forEach((f) => push(f, Math.min(4, f.n / 400), f !== ink && isLink(f) ? 'links' : 'text'))
   // a canvas or video that fills the first screen is the site's own art (a drawn hero), not a client's photo
-  const art = (d.drawn || 0) >= 40
-  ;(art ? first : page).forEach((p) => push({ ...col(hex(p.rgb)) }, p.share * 30, art ? 'hero art' : 'imagery'))
+  // (a <video> is footage, often a reel of client work, so only a drawn <canvas> hero counts)
+  const art = (d.drawn || 0) >= 40 && (cap.motion?.media || []).some((v) => v.tag === 'canvas' && v.y < (d.vh || 900))
+  // (a near-black frame of a dark film is shadow, not a colour: art accents must be mid-light)
+  ;(art ? first.filter((p) => light(p.rgb) >= 0.35) : page).forEach((p) => push({ ...col(hex(p.rgb)) }, p.share * 30, art ? 'hero art' : 'imagery'))
   const accents = []
   for (const c of pool.sort((a, b) => b.w - a.w)) {
     const m = accents.find((a) => dist(a.rgb, c.rgb) < 0.07)
