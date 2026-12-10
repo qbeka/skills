@@ -385,7 +385,7 @@ export function profileMd(t, keepSig, by = '') {
     V.ref.length && `Reference only, the source's own words (never reuse them): ${V.ref.map((x) => `"${x}"`).join(', ')}`,
   ])
   const accD = list([
-    `Contrast: ${C.failShare ? `${C.failShare}% of text is below WCAG AA${C.fails.length ? `, worst ${C.fails[0].ratio}:1 (${C.fails[0].fg} on ${C.fails[0].bg} at ${C.fails[0].size}px)` : ''}` : 'all measured text passes WCAG AA'}${C.unknown ? `; ${C.unknown}% sits on pictures or gradients, not measured` : ''}`,
+    `Contrast: ${C.failShare ? `${C.failShare}% of ${C.unknown ? 'the measured ' : ''}text is below WCAG AA${C.fails.length ? `, worst ${C.fails[0].ratio}:1 (${C.fails[0].fg} on ${C.fails[0].bg} at ${C.fails[0].size}px)` : ''}` : 'all measured text passes WCAG AA'}${C.unknown ? `; ${C.unknown}% sits on pictures or gradients, not measured` : ''}`,
     K.ring && `Focus: ${K.ring.visible === K.ring.seen ? 'visible on every' : `visible on ${K.ring.visible} of ${K.ring.seen}`} control${K.ring.visible === K.ring.seen ? '' : 's'} the keyboard reached${K.ring.skip ? ', with a skip link first' : ', no skip link'}`,
     `Reduced motion: ${A.reduced.css ? `${A.reduced.css} rule${A.reduced.css === 1 ? '' : 's'} under prefers-reduced-motion` : 'no prefers-reduced-motion rule in the CSS'}${A.reduced.js ? ', and a script checks it' : ''}`,
     A.alt && A.alt.n ? `Alt text: ${A.alt.text + A.alt.empty} of ${A.alt.n} images have alt (${A.alt.empty} empty, marked decorative)${A.alt.missing ? `; ${A.alt.missing} missing` : ''}` : null,

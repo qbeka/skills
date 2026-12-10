@@ -91,7 +91,7 @@ export function drafts(t) {
   const pct = (c) => Math.max(1, Math.round((c?.share || 0) * 100))
   const g = role('ground'), ink = role('ink'), soft = role('ink-soft'), acc = role('accent'), band = role('band')
   if (!g || !t.type.length) return {}
-  const hue = (c) => { const [, a, b] = oklab(c.rgb); const h = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360; return h < 20 || h >= 345 ? 'red' : h < 70 ? 'orange' : h < 110 ? 'yellow' : h < 165 ? 'green' : h < 230 ? 'teal' : h < 290 ? 'blue' : 'violet' }
+  const hue = (c) => { const [, a, b] = oklab(c.rgb); const h = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360; return h < 42 || h >= 345 ? 'red' : h < 80 ? 'orange' : h < 110 ? 'yellow' : h < 165 ? 'green' : h < 230 ? 'teal' : h < 290 ? 'blue' : 'violet' }
   const disp = ty('display') || ty('heading'), body = ty('body'), sh = t.shape, sp = t.space || {}, m = t.motion || {}
   const serif = Object.values(t.fonts).some((f) => f.kind === 'serif')
   const hoverMs = parseInt(m.hover?.ms) || null

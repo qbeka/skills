@@ -549,7 +549,7 @@ export function DIGEST() {
     let rad = parseFloat(cs.borderTopLeftRadius) || 0
     for (let a = el.parentElement, k = 0; a && k < 3 && !rad; a = a.parentElement, k++) { const ac = getComputedStyle(a); if (ac.overflow !== 'visible') rad = parseFloat(ac.borderTopLeftRadius) || 0 }
     add(picR, Math.round(rad) >= r.height / 2 - 1 ? 999 : Math.round(rad), 1)
-    if (/grayscale/.test(cs.filter)) add(treat, 'greyscale', 1)
+    if (/grayscale\((0?\.[5-9]\d*|1(\.0+)?|[5-9]\d(\.\d+)?%|100%)\)/.test(cs.filter)) add(treat, 'greyscale', 1)
     if (cs.mixBlendMode !== 'normal') add(treat, 'blended', 1)
     if (r.width >= vw * 0.9) add(treat, 'full bleed', 1)
   }
@@ -561,9 +561,10 @@ export function DIGEST() {
   }
   const html = getComputedStyle(document.documentElement), body = getComputedStyle(document.body)
   // what runs down the page's left edge, section by section, as [colour, px] runs: the colour that covers most of it is the
-  // page (a body painted navy under white sections is not), counting a pinned section once
+  // page (a body painted navy under white sections is not), counting a pinned section once. Read a little in from the edge, so a
+  // thin frame round inset cards (a white 8px gutter round dark sections) is not taken for the page
   const sides = (() => {
-    const H = Math.min(document.documentElement.scrollHeight, 30000), x = 4, sy = scrollY
+    const H = Math.min(document.documentElement.scrollHeight, 30000), x = Math.round(Math.min(vw * 0.04, 60)), sy = scrollY
     const els = []
     for (const el of document.body.querySelectorAll('*')) {
       const cs = getComputedStyle(el)
@@ -1109,7 +1110,7 @@ export function PROFILE(sheets = []) {
     add(imgFit, cs.objectFit || 'fill', 1)
     const nat = im.naturalWidth ? im.naturalWidth / im.naturalHeight : im.videoWidth ? im.videoWidth / im.videoHeight : 0
     if (nat && /cover/.test(cs.objectFit) && Math.abs(Math.log(nat / q)) > 0.05) cropped++
-    if (/grayscale/.test(cs.filter)) add(imgFx, 'greyscale', 1)
+    if (/grayscale\((0?\.[5-9]\d*|1(\.0+)?|[5-9]\d(\.\d+)?%|100%)\)/.test(cs.filter)) add(imgFx, 'greyscale', 1)
     if (/sepia|hue-rotate|url\(/.test(cs.filter) || /multiply|screen|color|luminosity|overlay/.test(cs.mixBlendMode)) add(imgFx, 'duotone or blend', 1)
     if (/blur\(/.test(cs.filter)) add(imgFx, 'blurred', 1)
     if (/saturate|contrast|brightness/.test(cs.filter)) add(imgFx, 'graded', 1)
