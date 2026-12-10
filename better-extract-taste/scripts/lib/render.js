@@ -237,10 +237,18 @@ export function fromMd(t, md) {
   }
   const px = (k) => (v[k] ? parseFloat(v[k].val) : null)
   // a hand fix to the Type table reaches the canvas too: size, line, weight and tracking are read back by role
-  const rows = Object.fromEntries([...md.matchAll(/^\| ([a-z-]+) \|[^|]*\| (\d+)( italic)? \| ([\d.]+)\/([\d.]+) \| ([−\d.-]+)/gm)].map((m) => [m[1], { weight: +m[2], size: +m[4], lh: +(+m[5] / +m[4]).toFixed(2), ls: parseFloat(m[6].replace('−', '-')) || 0 }]))
-  const type = (t.type || []).map((x) => (rows[x.role] ? { ...x, ...rows[x.role] } : x))
+  const fonts = { ...(t.fonts || {}) }
+  const rows = Object.fromEntries([...md.matchAll(/^\| ([a-z-]+) \| ([^|]*?) \| (\d+)( italic)? \| ([\d.]+)\/([\d.]+) \| ([−\d.-]+)(em)?(, caps)?/gm)].map((m) => {
+    // a face written in the table is the face: "Host Grotesk (for Labil Grotesk)" reads as Host Grotesk
+    const fam = m[2].replace(/\s*\(for [^)]*\)\s*$/, '').trim()
+    if (fam && !Object.values(fonts).some((f) => f.swap === fam) && !fonts[fam]) fonts[fam] = { swap: fam, kept: true, source: fam, kind: /serif|garamond|caslon|spectral|fraunces|lora|newsreader/i.test(fam) && !/sans/i.test(fam) ? 'serif' : /mono|code/i.test(fam) ? 'mono' : 'sans' }
+    const key = Object.entries(fonts).find(([k, f]) => f.swap === fam || k === fam)?.[0] || fam
+    return [m[1], { role: m[1], fam: key, weight: +m[3], italic: !!m[4], size: +m[5], lh: +(+m[6] / +m[5]).toFixed(2), ls: parseFloat(m[7].replace('−', '-')) || 0, upper: !!m[9] }]
+  }))
+  // edited rows replace the measured ones; rows an agent added join the scale
+  const type = [...(t.type || []).map((x) => (rows[x.role] ? { ...x, ...rows[x.role] } : x)), ...Object.values(rows).filter((r) => !(t.type || []).some((x) => x.role === r.role))]
   const shape = t.shape || v['--taste-radius'] ? { ...(t.shape || { pill: false }), control: px('--taste-radius') ?? t.shape?.control ?? 8, card: px('--taste-radius-card') ?? px('--taste-radius') ?? t.shape?.card ?? 8, shadow: v['--taste-shadow']?.val ?? null } : null
-  return { ...t, palette, shape, type }
+  return { ...t, palette, shape, type, fonts }
 }
 const hexOf = (rgb) => '#' + rgb.slice(0, 3).map((x) => Math.round(x).toString(16).padStart(2, '0')).join('')
 
