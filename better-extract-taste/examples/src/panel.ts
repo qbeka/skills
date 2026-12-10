@@ -117,7 +117,11 @@ export function mountPanel(o: { onChange: (values: Record<string, string | numbe
   })
 
   return {
-    load(next: Tunable[]) { items = next; values = Object.fromEntries(items.map((i) => [i.id, i.value])); past = []; future = []; side = 'B'; root.hidden = !items.length; render() },
+    load(next: Tunable[]) {
+      items = next; values = Object.fromEntries(items.map((i) => [i.id, i.value])); past = []; future = []; side = 'B'; root.hidden = !items.length; render()
+      // a phone has no room beside the report: start as the Tune pill
+      if (matchMedia('(max-width: 900px)').matches) { root.querySelector<HTMLElement>('.t-panel')!.dataset.open = 'false'; root.querySelector<HTMLElement>('.t-pill')!.hidden = false }
+    },
     values: () => values,
     side: () => side,
   }
