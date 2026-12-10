@@ -305,7 +305,7 @@ export async function captureUrl(browser, ref, dir, log) {
   const hoverFx = [], hxWin = []
   for (const [i, tg] of hx.entries()) {
     // a slow page keeps to its first few: capture stays near half a minute
-    if (i >= 3 && Date.now() - t0 > 30000) break
+    if (i >= 3 && Date.now() - t0 > 25000) break
     try {
       const want = Math.max(0, tg.y - 300)
       const sy = await page.evaluate((y) => { if (Math.abs(scrollY - y) > 200 || y === 0) scrollTo(0, y); return scrollY }, want)
@@ -330,15 +330,17 @@ export async function captureUrl(browser, ref, dir, log) {
     await page.evaluate(() => scrollTo(0, 0))
     await page.mouse.move(360, 480)
     await sleep(160)
-    const n = await page.evaluate(CURSOR_ON)
-    if (n >= 0) {
-      await sleep(50)
-      await page.mouse.move(1080, 560)
-      await sleep(560)
+    await page.evaluate(CURSOR_ON)
+    await sleep(50)
+    await page.mouse.move(1080, 560)
+    // nothing small on the page at all, even after the pointer moved (a follower is often made on the first move): no cursor
+    await sleep(200)
+    if (await page.evaluate(() => window.__taste.cur?.els.length || 0)) {
+      await sleep(360)
       await page.mouse.move(520, 300)
       await sleep(520)
-      cursorRec = await page.evaluate(CURSOR_OFF)
     }
+    cursorRec = await page.evaluate(CURSOR_OFF)
     await page.mouse.move(2, 2)
   } catch (e) { dbg('cursor failed: ' + e.message) }
   dbg('cursor done')

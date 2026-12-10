@@ -145,6 +145,8 @@ export function INIT() {
       symbols: inner.some((s) => /[^\p{L}\p{N}\s.,'’-]/u.test(s)),
       empty: mid.some((s) => !s.trim()),
       // the same letters in another order: a shuffle
+      // numbers counting: mostly digits in every state
+      count: seq.every((s) => { const c = letters(s); return c.length > 0 && (c.match(/\d/g) || []).length >= c.length * 0.6 }),
       anagram: inner.length > 0 && inner.filter((s) => s !== first && [...letters(s)].sort().join('') === [...letters(first)].sort().join('')).length >= Math.max(1, inner.length * 0.5),
     }
   }
@@ -715,7 +717,7 @@ export function CURSOR_OFF() {
   T.ticks.delete(c.f); c.mo.disconnect()
   const n = c.els.length
   // its drawn size: its own box, a ::before or ::after dot, or a visible child (a hidden media box does not count)
-  const els = c.els.map((e) => { const cs = getComputedStyle(e), r = e.getBoundingClientRect(); let w = r.width, h = r.height; for (const ps of ['::before', '::after']) { const q = getComputedStyle(e, ps); if (q.content && q.content !== 'none' && q.display !== 'none') { w = Math.max(w, parseFloat(q.width) || 0); h = Math.max(h, parseFloat(q.height) || 0) } } for (const k of e.children) { const kc = getComputedStyle(k); if (kc.visibility === 'hidden' || +kc.opacity < 0.05 || kc.display === 'none') continue; const q = k.getBoundingClientRect(); w = Math.max(w, q.width); h = Math.max(h, q.height) } let blend = cs.mixBlendMode; for (let a = e; a && blend === 'normal' && a !== document.body; a = a.parentElement) blend = getComputedStyle(a).mixBlendMode; for (const k of e.querySelectorAll('*')) { if (blend !== 'normal') break; blend = getComputedStyle(k).mixBlendMode } return { tag: e.tagName.toLowerCase(), w: Math.round(w), h: Math.round(h), blend, pe: cs.pointerEvents } })
+  const els = c.els.map((e) => { const cs = getComputedStyle(e), r = e.getBoundingClientRect(); let w = r.width, h = r.height; for (const ps of ['::before', '::after']) { const q = getComputedStyle(e, ps); if (q.content && q.content !== 'none' && q.display !== 'none') { const m = q.transform.match(/matrix\(([^,]+), ([^,]+)/); const k = m ? Math.hypot(+m[1], +m[2]) : 1; w = Math.max(w, (parseFloat(q.width) || 0) * k); h = Math.max(h, (parseFloat(q.height) || 0) * k) } } for (const k of e.children) { const kc = getComputedStyle(k); if (kc.visibility === 'hidden' || +kc.opacity < 0.05 || kc.display === 'none') continue; const q = k.getBoundingClientRect(); w = Math.max(w, q.width); h = Math.max(h, q.height) } let blend = cs.mixBlendMode; for (let a = e; a && blend === 'normal' && a !== document.body; a = a.parentElement) blend = getComputedStyle(a).mixBlendMode; for (const k of e.querySelectorAll('*')) { if (blend !== 'normal') break; blend = getComputedStyle(k).mixBlendMode } return { tag: e.tagName.toLowerCase(), w: Math.round(w), h: Math.round(h), blend, pe: cs.pointerEvents } })
   // rows may be short of late joiners: pad them so every row has every element
   const rows = c.s.map((r) => (r.length < 3 + n * 2 ? [...r, ...Array(3 + n * 2 - r.length).fill(null)] : r))
   T.cur = null
@@ -728,7 +730,7 @@ export function CURSOR_OFF() {
  */
 export function HOVERS() {
   const vw = innerWidth, vh = innerHeight
-  const want = { nav: 2, button: 1, row: 2, card: 1, image: 1, link: 1 }, out = []
+  const want = { nav: 1, button: 1, row: 1, card: 1, image: 1, link: 1 }, out = []
   const seen = new Set()
   for (const el of document.querySelectorAll('a[href], button, [role=button]')) {
     if (el.closest('[data-taste-consent]') || el.hasAttribute('data-taste-target')) continue

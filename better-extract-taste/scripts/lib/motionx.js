@@ -109,7 +109,7 @@ export function cursorOf(rec) {
   return { ...base, lerp: r3(1 - Math.exp(-best.lambda * (1000 / 60))), halfLife: Math.round(Math.log(2) / best.lambda), settle: best.settle == null ? Math.round(Math.log(500) / best.lambda) : Math.round(best.settle), r2: r3(best.r2), offset: best.offset }
 }
 
-const KIND = (sh) => (sh.prefix ? 'type' : (sh.scrambled || sh.symbols || sh.anagram) && sh.sameLen ? (sh.restored || sh.anagram ? 'shuffle' : 'scramble') : sh.scrambled || sh.symbols ? 'scramble' : 'swap')
+const KIND = (sh) => (sh.count ? 'count' : sh.prefix ? 'type' : (sh.scrambled || sh.symbols || sh.anagram) && sh.sameLen ? (sh.restored || sh.anagram ? 'shuffle' : 'scramble') : sh.scrambled || sh.symbols ? 'scramble' : 'swap')
 
 /** a run of text changes on one element → steps, the time they take and the gap between them */
 function textStep(x) {
@@ -311,7 +311,8 @@ export function marqueeOf(raw, desc, vw = 1440, continuous = new Set()) {
 
 /** blend modes worth naming: the header, a title or a cursor that inverts what passes under it */
 export function blendOf(list) {
-  const out = (list || []).filter((b) => b.role !== 'media' && b.role !== 'shape')
+  // an inversion (difference, exclusion) on anything; another mode only on a header, a title or a cursor
+  const out = (list || []).filter((b) => b.role !== 'media' && b.role !== 'shape' && (/difference|exclusion/.test(b.mode) || /header|title|cursor/.test(b.role)))
   const by = new Map()
   for (const b of out) { const k = b.mode; const g = by.get(k) || { mode: k, roles: [] }; if (!g.roles.includes(b.role)) g.roles.push(b.role); by.set(k, g) }
   return [...by.values()].sort((a, b) => b.roles.length - a.roles.length)
