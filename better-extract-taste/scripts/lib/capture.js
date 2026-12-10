@@ -277,8 +277,10 @@ export async function captureUrl(browser, ref, dir, log) {
   const media = await page.evaluate(MEDIA).catch(() => [])
   // the styles are read before any hover or press can open a menu, a dialog or a new page
   const digest = await page.evaluate(DIGEST)
+  dbg('digest done')
   const lib = await page.evaluate(SMOOTHLIB).catch(() => null)
   const blends = await page.evaluate(BLENDS).catch(() => [])
+  dbg('blends done')
   ctx.on('page', (p) => p.close().catch(() => {}))
   const targets = await page.evaluate(TARGETS).catch(() => [])
   const hover = []

@@ -109,7 +109,8 @@ export function cursorOf(rec) {
   return { ...base, lerp: r3(1 - Math.exp(-best.lambda * (1000 / 60))), halfLife: Math.round(Math.log(2) / best.lambda), settle: best.settle == null ? Math.round(Math.log(500) / best.lambda) : Math.round(best.settle), r2: r3(best.r2), offset: best.offset }
 }
 
-const KIND = (sh) => (sh.count ? 'count' : sh.prefix ? 'type' : (sh.scrambled || sh.symbols || sh.anagram) && sh.sameLen ? (sh.restored || sh.anagram ? 'shuffle' : 'scramble') : sh.scrambled || sh.symbols ? 'scramble' : 'swap')
+// a scramble changes the letters themselves: symbols in a text that keeps most of its characters in place is a ticker
+const KIND = (sh) => (sh.count ? 'count' : sh.prefix ? 'type' : (sh.scrambled || sh.anagram) && sh.sameLen ? (sh.restored || sh.anagram ? 'shuffle' : 'scramble') : sh.scrambled ? 'scramble' : 'swap')
 
 /** a run of text changes on one element → steps, the time they take and the gap between them */
 function textStep(x) {
