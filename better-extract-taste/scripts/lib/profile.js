@@ -315,7 +315,7 @@ export function signatureMoves(t) {
   const v = P?.voice
   if (v?.headlines?.casing === 'lower') add(1, 'All-lowercase headlines')
   if (v?.headlines?.split >= 2) add(0.8, `Two-sentence headlines (${v.headlines.split} of ${v.headlines.n}): a statement, then a second line that explains`)
-  else if (v?.headlines?.period >= Math.max(2, v.headlines.n * 0.5)) add(0.8, `Headlines end with a full stop (${v.headlines.period} of ${v.headlines.n})`)
+  else if (v?.headlines && v.headlines.period >= Math.max(2, v.headlines.n * 0.5)) add(0.8, `Headlines end with a full stop (${v.headlines.period} of ${v.headlines.n})`)
   const m = t.motion
   // motion that sets a site apart scores high: it is what a model leaves out when it only sees a screenshot
   const fx = m?.hoverFx || []

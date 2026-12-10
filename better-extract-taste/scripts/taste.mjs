@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// better-extract-taste: references → measured taste canvas, taste.md and a proof screen.
+// better-extract-taste: a URL → its measured taste as a SKILL.md, tokens (CSS, Tailwind, JSON), taste.md and a canvas.
 //
 //   better-extract-taste <url>                    capture one site into taste/<slug>/ (same as capture)
 //   better-extract-taste capture <ref...> [--weights 70,30] [--out taste/<slug>] [--name "Name"]
@@ -654,6 +654,7 @@ try {
 } catch (e) {
   // a site that cannot be reached says so in one line, not a Playwright call log
   const net = String(e.message).match(/net::(ERR_[A-Z_]+)[^\n]*?at (\S+)/)
+  if (process.env.TASTE_DEBUG) console.error(e.stack)
   console.error(net ? `Could not open ${net[2]} (${net[1]}). Check the address and your connection.` : e.message.split('\nCall log:')[0])
   process.exit(1)
 }
