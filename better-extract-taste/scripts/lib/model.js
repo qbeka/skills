@@ -289,11 +289,13 @@ function motionOf(cap) {
   // moments: the strongest measured moves, kept whole even when they are too big or too bold for an entrance token
   const human = (p) => (p.els || []).every((e) => !/^(g|path|rect|circle|ellipse|line|polyline|polygon|use|mask|clippath|tspan)$/i.test(e.tag || '')) && !(p.els || []).some((e) => /cookie|consent|privacy prefer/i.test(e.text || ''))
   const bold = (p) => (p.props.s ? Math.abs(1 - p.props.s[0]) * 2 : 0) + (p.props.tx ? Math.abs(p.props.tx[1] - p.props.tx[0]) / 200 : 0) + (p.props.ty ? Math.abs(p.props.ty[1] - p.props.ty[0]) / 120 : 0) + (overshoots(p.easing) ? 1 : 0)
+  // a 3px nudge with nothing else changing is a hover settling, not a move anyone remembers
+  const felt = (p) => Object.keys(p.props).some((c) => !/^t[xy]$/.test(c)) || Math.max(...['tx', 'ty'].map((c) => (p.props[c] ? Math.abs(p.props[c][1] - p.props[c][0]) : 0))) >= 8
   const seen = new Set()
   const enter0 = [...load, ...reveal].sort((a, b) => (b.exact - a.exact) * 0.5 + b.score * (b.members > 1 ? 2 : 1) - a.score * (a.members > 1 ? 2 : 1))[0]
   const moments = [...(m.load || []), ...(m.reveal || [])]
     // the entrance token already carries a plain fade or rise; a moment must add something it does not
-    .filter((p) => p && (p !== enter0 || bold(p) > 0.5) && p.dom && p.duration >= 150 && human(p) && !(p.els || []).every((e) => /^(canvas|video|iframe)$/i.test(e.tag || '')) && !(p.props.o && p.props.o[0] > p.props.o[1]))
+    .filter((p) => p && (p !== enter0 || bold(p) > 0.5) && p.dom && p.duration >= 150 && human(p) && felt(p) && !(p.els || []).every((e) => /^(canvas|video|iframe)$/i.test(e.tag || '')) && !(p.props.o && p.props.o[0] > p.props.o[1]))
     .map((p) => ({ p, rank: (p.score || 1) * (1 + bold(p)) }))
     .sort((a, b) => b.rank - a.rank)
     .filter(({ p }) => { const k = sig(p); if (seen.has(k)) return false; seen.add(k); return true })
