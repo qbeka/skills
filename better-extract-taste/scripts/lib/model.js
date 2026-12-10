@@ -70,6 +70,9 @@ function urlPalette(cap) {
   fills.forEach((f) => push(f, (f.n / totalFill) * 20, 'fills'))
   ;(d.svgFill || []).forEach((f) => push(col(f.v), Math.min(4, f.n / 2000), 'icons, illustration'))
   inks.forEach((f) => push(f, Math.min(4, f.n / 400), f !== ink && isLink(f) ? 'links' : 'text'))
+  // link colours and coloured borders are CSS choices too: they let a red the page paints on links, fills and rings count as one
+  ;(d.linkInk || []).forEach((l) => push(col(l.v), Math.min(2, l.n / 400), 'links'))
+  ;(d.lines || []).forEach((l) => push(col(String(l.v).split('|')[1]), Math.min(1, l.n / 400), 'borders'))
   // a canvas or video that fills the first screen is the site's own art (a drawn hero), not a client's photo
   // (a <video> is footage, often a reel of client work, so only a drawn <canvas> hero counts)
   const art = (d.drawn || 0) >= 40 && (cap.motion?.media || []).some((v) => v.tag === 'canvas' && v.y < (d.vh || 900))
@@ -89,6 +92,13 @@ function urlPalette(cap) {
   // a quiet page's one blue link colour outranks a navy sampled from its app icon
   for (const a of accents) if ([...a.roles].filter((r) => !/imagery|hero art/.test(r)).length >= 2 && chroma(a.rgb) >= 0.08) { a.w = Math.max(a.w, 0.7) + 1; a.where = [...a.roles].find((r) => !/imagery|hero art/.test(r)) }
   accents.sort((a, b) => b.w - a.w)
+  // a drawn hero's colour is sampled from moving pixels; when the CSS paints the same hue in two roles, that is its exact value
+  const hue = (c) => { const [, a, b] = oklab(c.rgb); return Math.atan2(b, a) }
+  const top0 = accents[0]
+  if (top0 && /imagery|hero art/.test(top0.where)) {
+    const css = accents.find((a) => a !== top0 && [...a.roles].filter((r) => !/imagery|hero art/.test(r)).length >= 2 && chroma(a.rgb) >= 0.08 && Math.abs(Math.atan2(Math.sin(hue(a) - hue(top0)), Math.cos(hue(a) - hue(top0)))) < 0.5)
+    if (css) { Object.assign(top0, { rgb: css.rgb, hex: css.hex, css: css.css, a: css.a }); accents.splice(accents.indexOf(css), 1) }
+  }
   const out = []
   // one colour, one role; except the ink, which a page may share with its band (black text, black sections)
   const add = (c, role, where) => { if (c && c.rgb && !out.some((o) => o.css === c.css && role !== 'ink')) out.push({ hex: c.hex, css: c.css, a: c.a, rgb: c.rgb, role, where }) }
