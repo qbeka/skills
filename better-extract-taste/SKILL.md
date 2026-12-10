@@ -43,7 +43,7 @@ Look at `capture/<ref>/page-1.jpg` (and `page-2..4`, `moment-*.jpg` when they ma
 - Copy: five lines (headline, title, sentence, action, label) in the taste's voice, never a source's words.
 - Name it by feel in the `# Taste · ` heading, never by a source; check carries the name everywhere. Added tokens starting accent, tone, ink, surface, band, line or ground join the palette.
 
-**b. Signature** in `index.html`, between the "your pieces" markers (keep `id="signature"`, `data-col="4"`, up to `data-w="960"`; preview with `?solo=signature`): the moment people remember, rebuilt in code with the tokens, using a Moment when there is one. Never their photos, logo, name or copy; pictures are drawn. Moving parts use measured timing and `prefers-reduced-motion`; decoration that bleeds off the edge is `aria-hidden`. More pieces: `<template id data-name data-w data-col>`, `<style>` with `:host`, `<script>taste.setup('id', root => …)</script>` after the template.
+**b. Signature** in `index.html`, between the "your pieces" markers (keep `id="signature"`, `data-col="4"`, up to `data-w="960"`; preview with `?solo=signature`): the moment people remember, rebuilt in code with the tokens, using a Moment when one is memorable. Never their photos, logo, name or copy; pictures are drawn. Moving parts use measured timing and `prefers-reduced-motion`; decoration that bleeds off the edge is `aria-hidden`. More pieces: `<template id data-name data-w data-col>`, `<style>` with `:host`, `<script>taste.setup('id', root => …)</script>` after the template.
 
 **c. proof.html**: one original 1440×900 screen the sources lack (settings, dashboard, onboarding), built from taste.md alone; a subagent given only taste.md is the strongest test when you can spawn one. Copy taste.md's current `:root` and `Load:` link in; replace the body.
 
@@ -61,7 +61,7 @@ It rebuilds pieces and exports from taste.md, then fails on:
 - proof and Signature: rasters over 32×32 or mosaics; a patch matching a source screenshot (0.3 to 3×); a shape cut to its logo
 - proof: wider than 1440px or cutting a card; over 1.5% of the page off the tokens (0.3% saturated); off-token text colours, control fills, faces or radii
 
-Lines under `Fix:` fail; `Notes` only advise. Then look at `check/sheet.png` (sources beside the proof), `check/proof.png` and `check/canvas.png`: check cannot see wrapping, overflow inside 1440px or odd glyphs. Fix largest type, ink, spacing, corners, motion, in that order. Stop when the proof could pass for a page of the source (or the blend).
+Lines under `Fix:` fail; `Notes` only advise. Then look at `check/sheet.png` (sources beside the proof), `check/proof.png`, `signature.png` and `canvas.png`: check cannot see wrapping, overflow inside 1440px or odd glyphs. Fix largest type, ink, spacing, corners, motion, in that order. Stop when the proof could pass for a page of the source (or the blend).
 
 ## 4. Report
 

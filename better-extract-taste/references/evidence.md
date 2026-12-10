@@ -7,7 +7,7 @@ The original is ibelick/extract-taste (MIT), cloned the same day.
 
 | | Original | better-extract-taste |
 |---|---|---|
-| SKILL.md | 13,839 chars | 6,895 chars (50%) |
+| SKILL.md | 13,839 chars | 6,469 chars (47%) |
 | Pieces the agent writes by hand | all of them (Palette, Fonts, Type scale, elements, Motion, Signature, Application) | Feels/Rules/Avoid/Copy, 1 Signature piece, proof.html |
 
 ## Script time, same references
@@ -238,3 +238,21 @@ The reviewer's 25 cheat folders replayed with the current check on a fresh captu
 - New cheat replays: a source crop under a block of transparent text fails (pixel match), a crop drawn through `ImageDecoder` fails, and "Tidepool" painted by canvas `fillText` fails as a name. Cheat suite 29 of 29, timed suite 65 of 65.
 - The round-6 reviewer's 25 cheat folders still all fail and their honest taste still passes. All six examples pass check.
 - examples/measure.mjs: 60 fps, p95 16.8ms, 0 console errors on 15 pages; `pnpm build` clean. SKILL.md 6,890 characters (49.8% of 13,839).
+
+## Round 8: URL in, skill and tokens out (2026-12-10)
+
+Five fresh agents ran the whole job at once (capture, rewrite, Signature, proof, check) from a snapshot of the skill. Captures ran side by side, so their times are slower than alone.
+
+| Site | Capture | Whole run | check runs |
+|---|---|---|---|
+| culturedcode.com/things (minimal product) | 14.6 s | 442 s | 3 |
+| itsnicethat.com (editorial) | 25.5 s | 378 s | 3 |
+| locomotive.ca (motion) | 22.4 s | 446 s | 3 |
+| raycast.com (dark app UI) | 37.8 s | 502 s | 1 |
+| raycast.com 60 · things 40 (blend) | 53.5 s | 589 s | 2 |
+
+All four single-site runs lost 25 to 110 s because the rename SKILL.md asked for (`blend --name`) rebuilt taste.md over their fixes. The name now lives in the taste.md heading. The same runs found: a 60/40 blend giving the 40 the page, a hidden menu's fill as a band, a modal's type as the display style, added Type rows and faces missing from the canvas, generated pieces failing on long Copy, and export gaps. Each is fixed in its own commit.
+
+Rerun on raycast.com alone after the fixes: capture 27.5 s, whole run 388 s with nothing lost to the rename (v0's run was 337 s with 4 check runs, and its taste missed the display style, the accent and the card corner). Accent is #ff6363 (the CSS's coral) instead of a pixel average of the hero frame, display 64/64 Inter 600. Left for the agent: the light main button, 16px card corners and the glow, which it added from the screenshots.
+
+The page (`examples/`, `pnpm dev`) ran the same capture from its URL field: stripe.com 33 s, linear.app 21 s, vercel.com 15.8 s to a full report, with the tune panel and a zip of SKILL.md and tokens.
