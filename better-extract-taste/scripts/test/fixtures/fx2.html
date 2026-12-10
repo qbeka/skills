@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- Our own test page (CC0): a curtain in two panels that part sideways, and pictures that trail the pointer. -->
+<html><head><meta charset="utf-8"><title>Two panels</title>
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #fff; color: #111; }
+  main { height: 2400px; padding: 120px 80px; }
+  h1 { font-size: 64px; margin: 0; }
+  /* two black halves leave at 900ms, sliding apart over 700ms */
+  .half { position: fixed; top: 0; bottom: 0; width: 50%; background: #000; z-index: 10; transition: transform 700ms cubic-bezier(0.7, 0, 0.3, 1); }
+  .l { left: 0; } .r { right: 0; }
+  body.open .l { transform: translateX(-100%); } body.open .r { transform: translateX(100%); }
+  .pic { position: fixed; width: 120px; height: 90px; background: #e5484d url("data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==") center/cover; pointer-events: none; transition: opacity 400ms linear; }
+</style></head>
+<body>
+<div class="half l"></div><div class="half r"></div>
+<main><h1>Panels part</h1><p>Pictures follow the pointer and fade.</p></main>
+<script>
+  setTimeout(() => document.body.classList.add('open'), 900)
+  // every 90px of pointer travel drops a picture that fades out after 500ms
+  let lx = -999, ly = -999
+  addEventListener('mousemove', (e) => {
+    if (Math.hypot(e.clientX - lx, e.clientY - ly) < 90) return
+    lx = e.clientX; ly = e.clientY
+    const p = document.createElement('div'); p.className = 'pic'
+    p.style.left = e.clientX - 60 + 'px'; p.style.top = e.clientY - 45 + 'px'
+    document.body.append(p)
+    setTimeout(() => { p.style.opacity = '0' }, 500)
+    setTimeout(() => p.remove(), 1000)
+  })
+</script>
+</body></html>

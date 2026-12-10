@@ -175,14 +175,32 @@ export function INIT() {
       }
       if (d < 3) for (const c of el.children) q.push([c, d + 1])
     }
+    // a curtain in two (or more) panels: opaque fixed or absolute siblings, none covering alone, that together fill the screen
+    const big = []
+    for (const el of b.querySelectorAll('*')) {
+      if (big.length > 40) break
+      const cs = getComputedStyle(el)
+      if (!/fixed|absolute/.test(cs.position) || !opaque(cs) || +cs.opacity < 0.5 || cs.display === 'none' || cs.visibility === 'hidden') continue
+      const r = el.getBoundingClientRect(), a = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0))
+      if (a >= vw * vh * 0.3 && a < vw * vh * 0.92) big.push({ el, r, a })
+    }
+    for (const x of big) {
+      const sib = big.filter((y) => y.el.parentElement === x.el.parentElement)
+      if (sib.length < 2 || sib.reduce((s2, y) => s2 + y.a, 0) < vw * vh * 0.9) continue
+      const L = Math.min(...sib.map((y) => y.r.left)), R = Math.max(...sib.map((y) => y.r.right)), T2 = Math.min(...sib.map((y) => y.r.top)), B2 = Math.max(...sib.map((y) => y.r.bottom))
+      if (!covers({ left: L, right: R, top: T2, bottom: B2 }, vw, vh)) continue
+      const side = sib.every((y) => y.r.height >= vh * 0.9) ? 'side by side' : 'stacked'
+      // (tracked by one panel: their parent is often the page itself, which holds everything else that moves)
+      return { el: x.el, fillEl: x.el, fill: getComputedStyle(x.el).backgroundColor, split: { n: sib.length, side } }
+    }
     return null
   }
-  const coverKey = (el) => {
+  const coverKey = (el, share = 0.5) => {
     if (!el.isConnected) return null
     const cs = getComputedStyle(el), r = el.getBoundingClientRect()
     let op = 1
     for (let a = el; a && a !== document.documentElement; a = a.parentElement) op *= +getComputedStyle(a).opacity
-    return { k: [+op.toFixed(3), cs.transform, cs.clipPath, Math.round(r.top), Math.round(r.left), cs.visibility, cs.display].join('|'), on: cs.display !== 'none' && cs.visibility !== 'hidden' && op > 0.05 && Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) * Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) > innerWidth * innerHeight * 0.5 && !/inset\(\s*(50|100)%|circle\(0/.test(cs.clipPath) }
+    return { k: [+op.toFixed(3), cs.transform, cs.clipPath, Math.round(r.top), Math.round(r.left), cs.visibility, cs.display].join('|'), on: cs.display !== 'none' && cs.visibility !== 'hidden' && op > 0.05 && Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) * Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) > innerWidth * innerHeight * share && !/inset\(\s*(50|100)%|circle\(0/.test(cs.clipPath) }
   }
   const coverTick = () => {
     const t = now()
@@ -197,7 +215,8 @@ export function INIT() {
     }
     const c = T.cover
     if (c.done) return
-    const st = coverKey(c.fillEl)
+    // one panel of a split curtain is on while it still fills most of its own half
+    const st = coverKey(c.fillEl, c.split ? 0.5 / c.split.n * 0.8 : 0.5)
     const k = st ? st.k : 'gone'
     if (k !== c.k) { if (c.s.length < 800) c.s.push([Math.round(t), k]); c.k = k }
     if (st && st.on) c.gone = null
@@ -615,7 +634,7 @@ export function EXPORT() {
     if (!desc[id] && el && el.getBoundingClientRect) { const r = el.getBoundingClientRect(); desc[id] = { tag: el.tagName.toLowerCase(), x: Math.round(r.x), y: Math.round(r.y + scrollY), w: Math.round(r.width), h: Math.round(r.height), fs: parseFloat(getComputedStyle(el).fontSize), text: '' } }
   }
   const anims = T.anims.slice(0, 600).map((a) => (cov && cov.contains(T.els[a.el]) ? { ...a, cover: true } : a))
-  const cover = T.cover ? { el: T.cover.id, fill: T.cover.fill, t0: Math.round(T.cover.t0), gone: T.cover.gone == null ? null : Math.round(T.cover.gone), s: T.cover.s, text: (T.cover.el.textContent || '').trim().length } : null
+  const cover = T.cover ? { el: T.cover.id, fill: T.cover.fill, split: T.cover.split || null, t0: Math.round(T.cover.t0), gone: T.cover.gone == null ? null : Math.round(T.cover.gone), s: T.cover.s, text: (T.cover.el.textContent || '').trim().length } : null
   return { anims, tracks: tracks.slice(0, 700), desc, texts, cover }
 }
 
@@ -692,6 +711,70 @@ export function BLENDS() {
 }
 
 /** small layers that might follow the pointer: fixed (or absolute at the root) and under 240px, plus any whose style changes once the pointer moves */
+/** An image trail: pictures that appear where the pointer passes and fade behind it. Watches the page's small media
+ * (and any added while the pointer sweeps) for ones that turn visible near the pointer. */
+/** A page transition: before following one internal link, record what covers the screen each frame, any view-transition
+ * animations, and when the address changes. The page's script swaps the page in place, so this window survives. */
+export function PT_ON() {
+  const T = window.__taste, vw = innerWidth, vh = innerHeight
+  const link = [...document.querySelectorAll('a[href]')].find((a) => {
+    const u = new URL(a.href, location.href), r = a.getBoundingClientRect()
+    return u.origin === location.origin && u.pathname !== location.pathname && !u.hash && !a.target && !/\.(pdf|zip|jpe?g|png|mp4)$/i.test(u.pathname) && r.width > 0 && r.top >= 0 && r.bottom <= vh && getComputedStyle(a).visibility !== 'hidden'
+  })
+  if (!link) return null
+  const href = location.href, rec = { t0: null, url: null, cover: [], vt: [], ch: [], k: null }
+  const f = (t) => {
+    if (rec.t0 == null) return
+    if (!rec.url && location.href !== href) rec.url = Math.round(t - rec.t0)
+    // something fixed covering most of the screen: an overlay that wipes between pages
+    let c = null
+    for (const el of document.elementsFromPoint(vw / 2, vh / 2).slice(0, 4)) {
+      const cs = getComputedStyle(el), r = el.getBoundingClientRect()
+      if (!/fixed|absolute/.test(cs.position) || el === document.body) continue
+      const a = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0))
+      if (a >= vw * vh * 0.6 && !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor)) { c = cs.backgroundColor; break }
+    }
+    if (c) rec.cover.push([Math.round(t - rec.t0), c])
+    // the swapped containers themselves: when they start and stop changing is the transition's span
+    const k = [...document.querySelectorAll('[data-barba="container"],[data-load="container"],[data-router-view],[data-taxi-view],[data-swup],#swup,main')].slice(0, 4).map((el) => { const cs = getComputedStyle(el), r = el.getBoundingClientRect(); return [(+cs.opacity).toFixed(2), cs.transform, cs.clipPath, Math.round(r.top), Math.round(r.left)].join('|') }).join('~') + '#' + document.querySelectorAll('[data-barba="container"],[data-load="container"],[data-router-view],[data-taxi-view]').length
+    if (k !== rec.k) { if (rec.k != null && rec.ch.length < 400) rec.ch.push(Math.round(t - rec.t0)); rec.k = k }
+    try { for (const an of document.getAnimations()) { const ps = an.effect?.pseudoElement || ''; if (/view-transition/.test(ps) && rec.vt.length < 20 && !an.__seen) { an.__seen = 1; const tm = an.effect.getTiming(); rec.vt.push({ ps, duration: Math.round(+tm.duration || 0), easing: tm.easing, delay: Math.round(tm.delay || 0) }) } } } catch {}
+  }
+  T.ticks.add(f)
+  T.pt = { rec, f }
+  const r = link.getBoundingClientRect()
+  return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }
+}
+export function PT_GO() { const T = window.__taste; if (T.pt) T.pt.rec.t0 = T.now() }
+export function PT_OFF() { const T = window.__taste; if (!T.pt) return null; T.ticks.delete(T.pt.f); const r = T.pt.rec; T.pt = null; return r }
+
+export function TRAIL_ON() {
+  const T = window.__taste
+  const media = (el) => el.nodeType === 1 && (/^(IMG|PICTURE|VIDEO|CANVAS)$/.test(el.tagName) || /url\(/.test(getComputedStyle(el).backgroundImage))
+  const vis = (el) => { if (!el.isConnected) return false; const r = el.getBoundingClientRect(); if (r.width < 24 || r.bottom < 0 || r.top > innerHeight) return false; let op = 1; for (let a = el; a && a !== document.documentElement; a = a.parentElement) { const cs = getComputedStyle(a); if (cs.display === 'none' || cs.visibility === 'hidden') return false; op *= +cs.opacity } return op > 0.15 }
+  const els = new Map()
+  for (const el of document.body.querySelectorAll('img, picture, video, canvas, [style*="url("]')) { if (els.size > 80) break; const r = el.getBoundingClientRect(); if (r.width <= 640) els.set(el, { on: vis(el), t: [] }) }
+  const mo = new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) { if (els.size > 160) return; const all = n.nodeType === 1 ? [n, ...n.querySelectorAll('img, picture, video, canvas')] : []; for (const el of all) if (media(el) && !els.has(el)) els.set(el, { on: false, t: [], added: true }) } })
+  mo.observe(document.body, { subtree: true, childList: true })
+  const f = (t) => { for (const [el, e] of els) { const v = vis(el); if (v !== e.on) { e.on = v; const r = el.getBoundingClientRect(); e.t.push([Math.round(t), v ? 1 : 0, Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2), Math.round(r.width), Math.round(r.height), T.mx ?? -1, T.my ?? -1]) } } }
+  T.ticks.add(f)
+  T.trail = { els, f, mo }
+}
+export function TRAIL_OFF() {
+  const T = window.__taste, c = T.trail
+  if (!c) return null
+  T.ticks.delete(c.f); c.mo.disconnect(); T.trail = null
+  // each picture that came on near the pointer, and how long it stayed
+  const out = []
+  for (const [, e] of c.els) for (let i = 0; i < e.t.length; i++) {
+    const [t, on, x, y, w, h, mx, my] = e.t[i]
+    if (!on || mx < 0 || Math.hypot(x - mx, y - my) > Math.max(220, w)) continue
+    const off = e.t.slice(i + 1).find((q) => !q[1])
+    out.push({ t, w, h, life: off ? off[0] - t : null, added: !!e.added })
+  }
+  return out.slice(0, 60)
+}
+
 export function CURSOR_ON() {
   const T = window.__taste
   const els = []

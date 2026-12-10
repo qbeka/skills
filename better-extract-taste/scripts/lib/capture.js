@@ -2,10 +2,10 @@
 import { mkdirSync, writeFileSync, readFileSync, copyFileSync, existsSync, readdirSync, rmSync, linkSync } from 'node:fs'
 import { join, extname, basename } from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { INIT, CONSENT, STILL, UNROLL, SCAN, TARGETS, SNAP, DIGEST, EXPORT, SMOOTHLIB, WHEEL, BLENDS, CURSOR_ON, CURSOR_OFF, HOVERS, HOV_ON, HOV_MARK, HOV_END, PROFILE, RESP, FOCUSED, FIELD, SCHEME } from './inpage.js'
+import { INIT, CONSENT, STILL, UNROLL, SCAN, TARGETS, SNAP, DIGEST, EXPORT, SMOOTHLIB, WHEEL, BLENDS, CURSOR_ON, CURSOR_OFF, TRAIL_ON, TRAIL_OFF, PT_ON, PT_GO, PT_OFF, HOVERS, HOV_ON, HOV_MARK, HOV_END, PROFILE, RESP, FOCUSED, FIELD, SCHEME } from './inpage.js'
 import { parse, light, dist } from './color.js'
 import { analyse } from './motion.js'
-import { smoothOf, cursorOf, textFxOf, introOf, hoverFxOf, hoverSummary, blendOf } from './motionx.js'
+import { smoothOf, cursorOf, trailOf, pageTOf, textFxOf, introOf, hoverFxOf, hoverSummary, blendOf } from './motionx.js'
 import { kmeans, hex } from './color.js'
 import { momentTiming, host } from './render.js'
 import { fitSpan } from './fit.js'
@@ -275,7 +275,7 @@ export async function captureUrl(browser, ref, dir, log) {
 
   dbg('pages done')
   // hover and press on the first screen's actions
-  await page.evaluate(() => { scrollTo(0, 0); addEventListener('click', (e) => e.preventDefault(), true) })
+  await page.evaluate(() => { scrollTo(0, 0); const h = (e) => e.preventDefault(); (window.__taste.__noClick ||= []).push(h); addEventListener('click', h, true) })
   await sleep(250)
   const media = await page.evaluate(MEDIA).catch(() => [])
   // the styles are read before any hover or press can open a menu, a dialog or a new page
@@ -351,10 +351,38 @@ export async function captureUrl(browser, ref, dir, log) {
     cursorRec = await page.evaluate(CURSOR_OFF)
     await page.mouse.move(2, 2)
   } catch (e) { dbg('cursor failed: ' + e.message) }
+  // an image trail: the pointer sweeps across the first screen and pictures that appear near it, then fade, are counted
+  let trailRec = null
+  try {
+    await page.evaluate(TRAIL_ON)
+    await page.mouse.move(260, 420)
+    await page.mouse.move(1180, 470, { steps: 18 })
+    await sleep(140)
+    await page.mouse.move(300, 380, { steps: 18 })
+    await sleep(700)
+    trailRec = await page.evaluate(TRAIL_OFF)
+    await page.mouse.move(2, 2)
+  } catch (e) { dbg('trail failed: ' + e.message) }
+  dbg('trail done')
   dbg('cursor done')
   const raw = await page.evaluate(EXPORT)
   // keyboard focus, a field's focus and the other colour scheme: after EXPORT, so none of it reads as motion
   const after = prof ? await afterExport(page, prof, dir).catch((e) => { dbg('after export failed: ' + e.message); return {} }) : {}
+  // a page-transition router: follow one internal link and time what happens; a full reload loses the window and says nothing
+  let ptRec = null
+  if (lib?.router) {
+    try {
+      const at = await page.evaluate(PT_ON)
+      if (at) {
+        await page.evaluate(() => { const T = window.__taste; for (const h of T.__noClick || []) removeEventListener('click', h, true) })
+        await page.evaluate(PT_GO)
+        await page.mouse.click(at.x, at.y)
+        await sleep(2200)
+        ptRec = await page.evaluate(PT_OFF).catch(() => ({ reload: true }))
+      }
+    } catch (e) { dbg('page transition failed: ' + e.message) }
+    dbg('page transition done')
+  }
   await ctx.close().catch(() => {})
 
   const win = { scroll1, scroll2: [scan.pass2.t0, scan.pass2.t1], hover: [...hover.map((h) => ({ i: h.i, el: h.el, t0: h.t0, t1: h.t1 })), ...hxWin], stops: scan.stops, vw: 1440 }
@@ -366,10 +394,12 @@ export async function captureUrl(browser, ref, dir, log) {
     motion.text = textFxOf(raw.texts, win)
     motion.hoverFx = hoverSummary(hoverFx.map(({ kind, h }) => hoverFxOf(h, kind, raw.anims)))
     motion.cursor = cursorOf(cursorRec)
+    motion.trail = trailOf(trailRec)
     motion.blend = blendOf(blends)
     motion.router = lib?.router || null
+    motion.pageT = pageTOf(ptRec)
   } catch (e) { dbg('motion extras failed: ' + e.stack) }
-  writeFileSync(join(dir, 'raw.json'), JSON.stringify({ raw: { ...raw, tracks: raw.tracks.slice(0, 200) }, scan: { ...scan, sections: scan.sections.slice(0, 10) }, probes: { wheel, lib, blends, cursor: cursorRec, hoverFx } }))
+  writeFileSync(join(dir, 'raw.json'), JSON.stringify({ raw: { ...raw, tracks: raw.tracks.slice(0, 200) }, scan: { ...scan, sections: scan.sections.slice(0, 10) }, probes: { wheel, lib, blends, cursor: cursorRec, trail: trailRec, pageT: ptRec, hoverFx } }))
 
   dbg('analysed')
   // pictures: palette shares from pixels, ambient motion and a loop of the load-in

@@ -173,6 +173,8 @@ export function introOf(cover, anims, texts, vh = 900) {
     if (pts.length >= 5) { const f = fitCurve([{ t: startLeave, p: 0 }, ...pts], { t0: startLeave }); leave = { ...leave, duration: Math.round(f.duration / 10) * 10, easing: { css: f.css, rmse: r3(f.rmse) } } } else leave.duration = Math.round(cover.gone - startLeave)
   }
   if (/slides/.test(how)) leave.px = Math.round(Math.abs(/up|down/.test(how) ? L.top - first.top : L.left - first.left))
+  // a curtain in panels parts: the tracked panel's slide is one half of it
+  if (cover.split && /slides/.test(how)) leave.how = `splits into ${cover.split.n} panels that part ${cover.split.side === 'side by side' ? 'sideways' : 'up and down'}, each`
   const inner = (anims || []).filter((a) => a.cover && a.el !== cover.el && a.duration >= 80 && a.iterations !== Infinity).map((a) => {
     const kf = a.keyframes || [], A = kf[0] || {}, B = kf.at(-1) || {}
     const ca = channels(A.opacity ?? 1, A.transform), cb = channels(B.opacity ?? 1, B.transform)
@@ -185,7 +187,7 @@ export function introOf(cover, anims, texts, vh = 900) {
   }).filter((a) => Object.keys(a.props).length).filter((a, i, all) => all.findIndex((b) => b.name === a.name && b.duration === a.duration) === i).slice(0, 3)
   const tx = (texts || []).filter((x) => x.cover && x.n >= 2 && KIND(x) !== 'swap')
   const text = tx.length ? (() => { const st = tx.map(textStep); return { kind: KIND(tx[0]), els: tx.length, steps: Math.round(median(st.map((x) => x.steps))), duration: Math.round(median(st.map((x) => x.duration))), interval: Math.round(median(st.map((x) => x.interval))) } })() : null
-  return { fill: cover.fill, shown: Math.round(cover.t0), total: Math.round(cover.gone), hold: Math.round(startLeave - cover.t0), leave, inner, text, words: cover.text > 0 }
+  return { fill: cover.fill, split: cover.split || null, shown: Math.round(cover.t0), total: Math.round(cover.gone), hold: Math.round(startLeave - cover.t0), leave, inner, text, words: cover.text > 0 }
 }
 
 /** the easing an animation record ran on: the keyframe curve when every interval shares it, else the effect's */
@@ -329,4 +331,27 @@ export function hoverSummary(list) {
     out.push({ ...fx, sig, kinds: [fx.kind], n: 1 })
   }
   return out.filter((x) => x.slot || x.text || x.moves).slice(0, 4).map(({ sig, ...x }) => x)
+}
+
+/** An image trail from TRAIL_OFF: 3 or more pictures came on near the sweeping pointer. Their size and how long each stays. */
+export function trailOf(rec) {
+  const on = (rec || []).filter((x) => x.w >= 24)
+  if (on.length < 3) return null
+  const life = on.map((x) => x.life).filter((x) => x != null)
+  return { n: on.length, w: Math.round(median(on.map((x) => x.w))), h: Math.round(median(on.map((x) => x.h))), life: life.length >= 2 ? Math.round(median(life) / 10) * 10 : null, added: on.filter((x) => x.added).length }
+}
+
+/** A page transition from PT_OFF: view-transition animations (exact), or an overlay that covered the screen between pages. */
+export function pageTOf(rec) {
+  if (!rec) return null
+  if (rec.reload) return { reload: true }
+  const vt = (rec.vt || []).filter((a) => a.duration > 0)
+  if (vt.length) { const a = vt.sort((x, y) => y.duration + y.delay - x.duration - x.delay)[0]; return { vt: true, duration: a.duration + a.delay, easing: a.easing, n: vt.length } }
+  const c = rec.cover || []
+  if (c.length >= 2) return { cover: c[0][1], from: c[0][0], to: c.at(-1)[0], url: rec.url }
+  // the containers moved (old page out, new page in): the span from the first change to the last
+  const ch = (rec.ch || []).filter((t) => t > 0 && t < 2100)
+  if (ch.length >= 3) return { span: true, from: ch[0], to: ch.at(-1) }
+  // otherwise the moment the page changed: the containers' last change, else the address (pushState comes first, so it says little)
+  return ch.length ? { swap: true, url: ch.at(-1) } : rec.url != null ? { swap: true, url: rec.url } : null
 }

@@ -373,7 +373,7 @@ function motionOf(cap) {
     eases: tr.slice(0, 6),
     moves: m.counts?.exact || 0,
     // measured by their own probes (motionx.js): smooth scroll, intro, text effects, hover effects, cursor, blend, bars, marquees
-    smooth: m.smooth || null, intro: m.intro || null, text: m.text || [], hoverFx: m.hoverFx || [], cursor: m.cursor || null, blend: m.blend || [], router: m.router || null, header: m.header || null, marquee: m.marquee || [],
+    smooth: m.smooth || null, intro: m.intro || null, text: m.text || [], hoverFx: m.hoverFx || [], cursor: m.cursor || null, trail: m.trail || null, pageT: m.pageT || null, blend: m.blend || [], router: m.router || null, header: m.header || null, marquee: m.marquee || [],
   }
 }
 
@@ -607,7 +607,7 @@ export function blend(refs, weights) {
   const shapeRef = by('shape'), moRef = by('motion'), scRef = by('scroll'), measRef = by('measure'), denRef = by('density')
   const mo = moRef?.motion, sc = scRef?.motion
   const motion = mo || sc ? {
-    ...(mo ? { enter: enterTok(mo.enter), alt: mo.alt, hover: mo.hover, press: mo.press, load: mo.load, reveal: mo.reveal, hoverMoves: mo.hoverMoves, moments: mo.moments || [], loops: mo.loops || [], ambient: mo.ambient, from: hostOf(moRef.ref), intro: mo.intro, text: mo.text, hoverFx: mo.hoverFx, cursor: mo.cursor, blend: mo.blend, router: mo.router, header: mo.header, marquee: mo.marquee } : { moments: [] }),
+    ...(mo ? { enter: enterTok(mo.enter), alt: mo.alt, hover: mo.hover, press: mo.press, load: mo.load, reveal: mo.reveal, hoverMoves: mo.hoverMoves, moments: mo.moments || [], loops: mo.loops || [], ambient: mo.ambient, from: hostOf(moRef.ref), intro: mo.intro, text: mo.text, hoverFx: mo.hoverFx, cursor: mo.cursor, trail: mo.trail, pageT: mo.pageT, blend: mo.blend, router: mo.router, header: mo.header, marquee: mo.marquee } : { moments: [] }),
     smooth: sc?.smooth || mo?.smooth || null,
     // canvas and video scenes are named whoever owns motion: the motion ref's, and the scroll ref's when it is another
     media: [...(mo?.media || []).map((v) => ({ ...v, from: hostOf(moRef.ref) })), ...(scRef && scRef !== moRef ? (sc?.media || []).map((v) => ({ ...v, from: hostOf(scRef.ref) })) : [])].slice(0, 4),
@@ -627,7 +627,7 @@ export function blend(refs, weights) {
 const ROLE_ORDER = ['display', 'heading', 'body', 'accent-face', 'small', 'label', 'mono']
 
 /** per ref, its tokens grouped by facet: the canvas slider swaps these whole */
-export const MOTION_TOK = /^--taste-(hover|ease|spring|enter|stagger|rise|moment-\d|scroll-lerp|scroll|intro-in|intro-out|slot|slot-in|slot-out|shuffle|shuffle-steps|scramble|cursor-lerp|blend|marquee-speed|bar)$/
+export const MOTION_TOK = /^--taste-(hover|ease|spring|enter|stagger|rise|moment-\d|scroll-lerp|scroll|intro-in|intro-out|slot|slot-in|slot-out|shuffle|shuffle-steps|scramble|cursor-lerp|trail-life|page|blend|marquee-speed|bar)$/
 export const FACET_OF = (k) => /^--taste-(ground|surface|surface-2|band|line|tone(-\d)?)$/.test(k) ? 'structure' : /^--taste-ink(-soft)?$/.test(k) ? 'ink' : /^--taste-accent(-2)?$/.test(k) ? 'accent' : /^--taste-display$/.test(k) ? 'display' : /^--taste-(sans|mono|features|accent-face)$/.test(k) ? 'body' : /^--taste-(radius|radius-card|shadow)$/.test(k) ? 'shape' : MOTION_TOK.test(k) ? 'motion' : /^--taste-measure$/.test(k) ? 'measure' : /^--taste-(section|gap)$/.test(k) ? 'density' : null
 export function facetVars(derived) {
   return derived.map((r) => {
@@ -702,6 +702,9 @@ export function motionXTokens(m, ff = () => '') {
   if (sh) { v.push(['--taste-shuffle', `${sh.text.duration}ms`, `letters shuffle on hover, ${sh.text.interval}ms a step`]); v.push(['--taste-shuffle-steps', String(sh.text.steps), 'shuffle steps']) }
   const sc = (m.text || []).find((x) => x.kind === 'scramble') || (m.intro?.text?.kind === 'scramble' ? m.intro.text : null)
   if (sc) v.push(['--taste-scramble', `${sc.duration}ms`, `text scrambles in ${sc.steps} steps${sc.trigger ? ' on ' + sc.trigger : m.intro?.text === sc ? ' in the intro' : ''}`])
+  if (m.pageT?.vt) v.push(['--taste-page', `${m.pageT.duration}ms ${m.pageT.easing}`, 'page transition, view transitions (exact)'])
+  else if (m.pageT?.cover || m.pageT?.span) v.push(['--taste-page', `${m.pageT.to - m.pageT.from}ms`, 'page transition, from frames'])
+  if (m.trail?.life) v.push(['--taste-trail-life', m.trail.life + 'ms', `cursor image trail, ${m.trail.n} pictures`])
   if (m.cursor && !m.cursor.lagless) v.push(['--taste-cursor-lerp', String(m.cursor.lerp), `cursor follower, half the gap every ${m.cursor.halfLife}ms, settles in ${m.cursor.settle}ms`])
   if (m.blend?.[0]) v.push(['--taste-blend', m.blend[0].mode, `mix-blend-mode on the ${m.blend[0].roles.join(' and ')}`])
   if (m.marquee?.[0]) v.push(['--taste-marquee-speed', String(m.marquee[0].speed), `marquee px per second, ${m.marquee[0].dir}ward`])
