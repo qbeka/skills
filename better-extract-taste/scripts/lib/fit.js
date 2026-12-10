@@ -90,7 +90,7 @@ const r2 = (v) => Math.round(v * 100) / 100
  * @param {{t:number,p:number}[]} pts t in ms (any origin), p progress 0..1 (may overshoot)
  * @returns {{kind:'bezier'|'spring', css:string, bezier?:number[], stiffness?:number, damping?:number, start:number, duration:number, rmse:number, overshoot:number, n:number}}
  */
-export function fitCurve(pts) {
+export function fitCurve(pts, opts = {}) {
   pts = [...pts].sort((a, b) => a.t - b.t)
   const moving = pts.filter((q) => q.p > 0.01 && q.p < 0.99)
   const first = pts.find((q) => q.p > 0.01) ?? pts[0]
@@ -103,15 +103,18 @@ export function fitCurve(pts) {
 
   // bezier: x1, y1, x2, y2, start, duration
   let best = null
+  // a known start (the input that set it off) leaves only the curve and its duration to find
+  const fixed = Number.isFinite(opts.t0)
   for (const st of STARTS) {
-    const r = minimise(([x1, y1, x2, y2, t0, T]) => {
+    const r = minimise((v) => {
+      const [x1, y1, x2, y2] = v, t0 = fixed ? opts.t0 : v[4], T = fixed ? v[4] : v[5]
       if (x1 < 0 || x1 > 1 || x2 < 0 || x2 > 1 || y1 < -1 || y1 > 2.5 || y2 < -1 || y2 > 2.5 || T < frame) return 1e9
       const f = bezier(x1, y1, x2, y2)
-      return err((t) => f((t - t0) / T)) + Math.abs(t0 - t0g) * 1e-5
-    }, [...st, t0g, Tg], [0.1, 0.1, 0.1, 0.1, frame / 2, Tg * 0.1])
+      return err((t) => f((t - t0) / T)) + (fixed ? 0 : Math.abs(t0 - t0g) * 1e-5)
+    }, fixed ? [...st, Math.max(frame * 2, last.t - opts.t0)] : [...st, t0g, Tg], fixed ? [0.1, 0.1, 0.1, 0.1, Math.max(frame * 2, last.t - opts.t0) * 0.1] : [0.1, 0.1, 0.1, 0.1, frame / 2, Tg * 0.1])
     if (!best || r.f < best.f) best = r
   }
-  const [x1, y1, x2, y2, t0, T] = best.x
+  const [x1, y1, x2, y2] = best.x, t0 = fixed ? opts.t0 : best.x[4], T = fixed ? best.x[4] : best.x[5]
   const bez = { kind: 'bezier', bezier: [x1, y1, x2, y2].map(r2), css: `cubic-bezier(${[x1, y1, x2, y2].map(r2).join(', ')})`, start: t0, duration: T, rmse: best.f, overshoot, n: moving.length }
 
   if (overshoot < 0.015) return bez
@@ -155,4 +158,22 @@ export function easingFn(css) {
     return (x) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [a, va] = pts[i - 1], [b, vb] = pts[i]; return b === a ? vb : va + ((vb - va) * (x - a)) / (b - a) } return pts.at(-1)[1] }
   }
   return (x) => x
+}
+
+/** the cubic-bezier nearest to samples [x 0..1, progress] on a fixed span: a grid, then a finer grid around the best */
+export function fitSpan(pts) {
+  const err = (c) => { const f = bezier(...c); return Math.sqrt(pts.reduce((s, [x, p]) => s + (f(x) - p) ** 2, 0) / pts.length) }
+  let best = null
+  const grid = (cs) => { for (const c of cs) { const e = err(c); if (!best || e < best.e) best = { c, e } } }
+  const G = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], Y = [-0.2, 0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4]
+  const all = []
+  for (const x1 of G) for (const y1 of Y) for (const x2 of G) for (const y2 of Y) all.push([x1, y1, x2, y2])
+  grid(all)
+  for (let step = 0.05; step >= 0.0125; step /= 2) {
+    const [a, b, c, d] = best.c, near = []
+    for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const k of [-1, 0, 1]) for (const l of [-1, 0, 1]) near.push([Math.min(1, Math.max(0, a + i * step)), b + j * step, Math.min(1, Math.max(0, c + k * step)), d + l * step])
+    grid(near)
+  }
+  const r = (v) => Math.round(v * 100) / 100
+  return { css: `cubic-bezier(${best.c.map(r).join(', ')})`, rmse: +best.e.toFixed(3) }
 }

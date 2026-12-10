@@ -322,7 +322,9 @@ function momentName(p) {
   if (pr.o && !parts.length) parts.push(pr.o[0] > pr.o[1] ? 'fades out' : 'fades in')
   const over = overshoots(p.easing)
   const what = p.split ? `${p.members} ${p.masked ? 'masked ' : ''}${p.split === 'letters' ? 'letters' : p.split}` : p.members > 1 ? `${p.members} items` : ''
-  return `${what ? what + ' ' : ''}${parts.join(', ') || 'moves'}${over ? ', overshooting' : ''}${p.members > 1 && p.stagger ? `, ${p.stagger}ms apart` : ''}`
+  // many pieces rise, one rises
+  const verbs = (x) => (p.members > 1 ? x.replace(/\b(scales|slides|rises|drops|unblurs|fades)\b/g, (v) => v.slice(0, -1)) : x)
+  return `${what ? what + ' ' : ''}${verbs(parts.join(', ')) || 'moves'}${over ? ', overshooting' : ''}${p.members > 1 && p.stagger ? `, ${p.stagger}ms apart` : ''}`
 }
 
 /** motion tokens + moments for one URL capture */
@@ -604,7 +606,7 @@ export function blend(refs, weights) {
   const mo = moRef?.motion, sc = scRef?.motion
   const motion = mo || sc ? {
     ...(mo ? { enter: enterTok(mo.enter), alt: mo.alt, hover: mo.hover, press: mo.press, load: mo.load, reveal: mo.reveal, hoverMoves: mo.hoverMoves, moments: mo.moments || [], loops: mo.loops || [], ambient: mo.ambient, from: hostOf(moRef.ref), intro: mo.intro, text: mo.text, hoverFx: mo.hoverFx, cursor: mo.cursor, blend: mo.blend, router: mo.router, header: mo.header, marquee: mo.marquee } : { moments: [] }),
-    smooth: sc?.smooth || null,
+    smooth: sc?.smooth || mo?.smooth || null,
     // canvas and video scenes are named whoever owns motion: the motion ref's, and the scroll ref's when it is another
     media: [...(mo?.media || []).map((v) => ({ ...v, from: hostOf(moRef.ref) })), ...(scRef && scRef !== moRef ? (sc?.media || []).map((v) => ({ ...v, from: hostOf(scRef.ref) })) : [])].slice(0, 4),
     scrub: sc?.scrub || [], pins: (sc?.pins || []).filter((p) => !p.track), scrollFrom: scRef ? hostOf(scRef.ref) : null,

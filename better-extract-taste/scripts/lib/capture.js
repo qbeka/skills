@@ -7,7 +7,7 @@ import { analyse } from './motion.js'
 import { smoothOf, cursorOf, textFxOf, introOf, hoverFxOf, hoverSummary, blendOf } from './motionx.js'
 import { kmeans, hex } from './color.js'
 import { momentTiming, host } from './render.js'
-import { bezier } from './fit.js'
+import { fitSpan } from './fit.js'
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const IMG = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif' }
@@ -79,24 +79,6 @@ function MEDIA() {
     out.push({ tag: el.tagName.toLowerCase(), x: Math.round(r.left), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height), pinned })
   }
   return out.slice(0, 6)
-}
-
-/** the cubic-bezier nearest to samples [x 0..1, progress] on a fixed span: a grid, then a finer grid around the best */
-function fitSpan(pts) {
-  const err = (c) => { const f = bezier(...c); return Math.sqrt(pts.reduce((s, [x, p]) => s + (f(x) - p) ** 2, 0) / pts.length) }
-  let best = null
-  const grid = (cs) => { for (const c of cs) { const e = err(c); if (!best || e < best.e) best = { c, e } } }
-  const G = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], Y = [-0.2, 0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4]
-  const all = []
-  for (const x1 of G) for (const y1 of Y) for (const x2 of G) for (const y2 of Y) all.push([x1, y1, x2, y2])
-  grid(all)
-  for (let step = 0.05; step >= 0.0125; step /= 2) {
-    const [a, b, c, d] = best.c, near = []
-    for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const k of [-1, 0, 1]) for (const l of [-1, 0, 1]) near.push([Math.min(1, Math.max(0, a + i * step)), b + j * step, Math.min(1, Math.max(0, c + k * step)), d + l * step])
-    grid(near)
-  }
-  const r = (v) => Math.round(v * 100) / 100
-  return { css: `cubic-bezier(${best.c.map(r).join(', ')})`, rmse: +best.e.toFixed(3) }
 }
 
 /**
@@ -322,6 +304,8 @@ export async function captureUrl(browser, ref, dir, log) {
   const hx = await page.evaluate(HOVERS).catch(() => [])
   const hoverFx = [], hxWin = []
   for (const [i, tg] of hx.entries()) {
+    // a slow page keeps to its first few: capture stays near half a minute
+    if (i >= 3 && Date.now() - t0 > 30000) break
     try {
       const want = Math.max(0, tg.y - 300)
       const sy = await page.evaluate((y) => { if (Math.abs(scrollY - y) > 200 || y === 0) scrollTo(0, y); return scrollY }, want)
@@ -329,10 +313,10 @@ export async function captureUrl(browser, ref, dir, log) {
       const on = await page.evaluate(HOV_ON, i)
       if (!on) continue
       await page.mouse.move(on.x, on.y, { steps: 2 })
-      await sleep(520)
+      await sleep(480)
       const off = await page.evaluate(HOV_MARK)
       await page.mouse.move(off.x, off.y, { steps: 2 })
-      await sleep(300)
+      await sleep(260)
       const h = await page.evaluate(HOV_END)
       if (!h) continue
       hxWin.push({ i: 100 + i, el: h.ids[0], t0: h.t0, t1: h.t1 })
@@ -350,9 +334,9 @@ export async function captureUrl(browser, ref, dir, log) {
     if (n >= 0) {
       await sleep(50)
       await page.mouse.move(1080, 560)
-      await sleep(650)
+      await sleep(560)
       await page.mouse.move(520, 300)
-      await sleep(650)
+      await sleep(520)
       cursorRec = await page.evaluate(CURSOR_OFF)
     }
     await page.mouse.move(2, 2)

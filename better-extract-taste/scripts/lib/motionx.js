@@ -15,8 +15,10 @@ export function decay(pts) {
   let sxy = 0, sxx = 0, syy = 0
   for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2 }
   if (!sxx || !syy) return null
-  const k = sxy / sxx
-  return { lambda: -k, r2: (sxy * sxy) / (sxx * syy), n }
+  // the rate: the median slope over spans of four frames, so one late frame or a pixel of rounding does not tilt it
+  const sl = []
+  for (let i = 0; i + 4 < n; i++) if (xs[i + 4] > xs[i]) sl.push((ys[i] - ys[i + 4]) / (xs[i + 4] - xs[i]))
+  return { lambda: sl.length >= 3 ? median(sl) : -sxy / sxx, r2: (sxy * sxy) / (sxx * syy), n }
 }
 
 /**
@@ -44,13 +46,14 @@ export function smoothOf(lib, rec, wheelPx = 360) {
   // landed within 120ms: the browser's own scroll
   if (t90 != null && t90 < 120 && !named) return null
   if (t90 != null && t90 < 120) return { lib: named, measured: true, native: true, travel: Math.round(D) }
-  const dec = decay(pts.filter((q) => q.t > 0 && 1 - q.p < 0.9 && Math.abs(1 - q.p) * Math.abs(D) >= 1.5).map((q) => [q.t, 1 - q.p]))
+  const dec = decay(pts.filter((q) => q.t > 0 && 1 - q.p < 0.9 && Math.abs(1 - q.p) * Math.abs(D) >= Math.max(3, Math.abs(D) * 0.02)).map((q) => [q.t, 1 - q.p]))
   const out = { lib: named || 'custom', measured: true, travel: Math.round(D), wheel: wheelPx, follows, t90: Math.round(t90 ?? t99), settle: Math.round(t99) }
   if (dec && dec.r2 > 0.97 && dec.lambda > 0) {
     // Lenis' lerp: the share of the gap closed per 60fps frame, as its damp() writes it
     return { ...out, kind: 'lerp', lerp: r3((dec.lambda * 1000) / 60), halfLife: Math.round(Math.log(2) / dec.lambda), r2: r3(dec.r2) }
   }
-  const f = fitCurve(pts.filter((q) => q.t >= -20).map((q) => ({ t: q.t, p: q.p })))
+  // a duration scroller starts on the wheel: the curve and its length are fitted from there
+  const f = fitCurve(pts.filter((q) => q.t >= 0), { t0: 0 })
   return { ...out, kind: 'duration', duration: Math.round(f.duration / 10) * 10, easing: { css: f.css, rmse: r3(f.rmse) } }
 }
 
@@ -69,10 +72,17 @@ export function cursorOf(rec) {
     const cx = 3 + e * 2, cy = cx + 1
     const fits = []
     let lagless = 0
+    let off = null
     jumps.forEach((j, n) => {
       const end = (jumps[n + 1] ?? s.length) - 1
-      const a = s[j - 1], z = s[end]
-      if (a[cx] == null || z[cx] == null || end - j < 8) return
+      const a = s[j - 1], last = s[end]
+      if (a[cx] == null || last[cx] == null || end - j < 8) return
+      // where it is heading: where it came to rest, or (still moving when the window closed) the pointer plus the offset it
+      // kept last time; a slow lerp has not landed after half a second
+      const prev = s[end - 2]
+      const rest = prev && prev[cx] != null && Math.hypot(last[cx] - prev[cx], last[cy] - prev[cy]) < 0.6
+      const z = rest ? last : (() => { const o = off || [0, 0], q = [...last]; q[cx] = last[1] + o[0]; q[cy] = last[2] + o[1]; return q })()
+      if (rest) off = [last[cx] - last[1], last[cy] - last[2]]
       const M = [s[j][1] - a[1], s[j][2] - a[2]], E = [z[cx] - a[cx], z[cy] - a[cy]]
       const m = Math.hypot(...M), d = Math.hypot(...E)
       if (d < m * 0.75 || d > m * 1.3 || (M[0] * E[0] + M[1] * E[1]) / (m * d) < 0.95) return
@@ -83,19 +93,20 @@ export function cursorOf(rec) {
       for (let i = j; i <= end; i++) { const g = Math.hypot(z[cx] - s[i][cx], z[cy] - s[i][cy]); if (g <= d * 0.9 && g >= 1.5) pts.push([s[i][0] - s[j][0], g]) }
       const dec = decay(pts)
       const settle = (() => { for (let i = j; i <= end; i++) if (Math.hypot(z[cx] - s[i][cx], z[cy] - s[i][cy]) < 1) return s[i][0] - s[j][0]; return s[end][0] - s[j][0] })()
-      if (dec && dec.lambda > 0) fits.push({ ...dec, settle, offset: [Math.round(z[cx] - s[end][1]), Math.round(z[cy] - s[end][2])] })
+      if (dec && dec.lambda > 0) fits.push({ ...dec, settle: rest ? settle : null, offset: [Math.round(z[cx] - s[end][1]), Math.round(z[cy] - s[end][2])] })
     })
-    const c = fits.length ? { el: e, lambda: median(fits.map((f) => f.lambda)), r2: median(fits.map((f) => f.r2)), settle: median(fits.map((f) => f.settle)), offset: fits[0].offset, n: fits.length } : lagless ? { el: e, lagless: true, n: lagless } : null
+    const c = fits.length ? { el: e, lambda: median(fits.map((f) => f.lambda)), r2: median(fits.map((f) => f.r2)), settle: fits.some((f) => f.settle != null) ? median(fits.filter((f) => f.settle != null).map((f) => f.settle)) : null, offset: fits[0].offset, n: fits.length } : lagless ? { el: e, lagless: true, n: lagless } : null
     if (!c) return
-    const size = el.w * el.h
-    if (!best || c.n > best.n || (c.n === best.n && !c.lagless && (best.lagless || size > best.size))) best = { ...c, size }
+    // among layers that follow alike, the one that blends or ignores the pointer and has a drawn size is the cursor
+    const score = c.n * 10 + (c.lagless ? 0 : 5) + (el.blend !== 'normal' ? 3 : 0) + (el.pe === 'none' ? 1 : 0) + (el.w * el.h > 0 && el.w <= 160 ? 2 : 0)
+    if (!best || score > best.score) best = { ...c, score }
   })
   if (!best) return null
   const el = rec.els[best.el]
-  const base = { w: el.w, h: el.h, tag: el.tag, blend: el.blend !== 'normal' ? el.blend : null }
+  const base = { w: el.w <= 240 ? el.w : 0, h: el.h <= 240 ? el.h : 0, tag: el.tag, blend: el.blend !== 'normal' ? el.blend : null }
   if (best.lagless) return { ...base, lagless: true }
   // the share of the gap closed per 60fps frame (pos += (target − pos)·lerp)
-  return { ...base, lerp: r3(1 - Math.exp(-best.lambda * (1000 / 60))), halfLife: Math.round(Math.log(2) / best.lambda), settle: Math.round(best.settle), r2: r3(best.r2), offset: best.offset }
+  return { ...base, lerp: r3(1 - Math.exp(-best.lambda * (1000 / 60))), halfLife: Math.round(Math.log(2) / best.lambda), settle: best.settle == null ? Math.round(Math.log(500) / best.lambda) : Math.round(best.settle), r2: r3(best.r2), offset: best.offset }
 }
 
 const KIND = (sh) => (sh.prefix ? 'type' : (sh.scrambled || sh.symbols || sh.anagram) && sh.sameLen ? (sh.restored || sh.anagram ? 'shuffle' : 'scramble') : sh.scrambled || sh.symbols ? 'scramble' : 'swap')
@@ -142,8 +153,11 @@ export function introOf(cover, anims, texts, vh = 900) {
   if (!first) return null
   const moved = s.find((q) => q.v && (Math.abs(q.v.op - first.op) > 0.02 || Math.abs(q.v.top - first.top) > 2 || Math.abs(q.v.left - first.left) > 2 || q.v.clip !== first.clip || Math.abs(q.v.c.s - first.c.s) > 0.01))
   const lastOn = [...s].reverse().find((q) => q.v && q.t < cover.gone) || s[0]
-  const startLeave = moved ? moved.t : cover.gone
-  const end = s.find((q) => q.t >= cover.gone)?.v
+  // the leave starts at the last still sample; it ends where the curtain's samples stop (it is tracked past the moment it
+  // stops covering), or at its last state before it was taken away
+  const iMoved = moved ? s.indexOf(moved) : -1
+  const startLeave = moved ? s[Math.max(0, iMoved - 1)].t < moved.t - 40 ? moved.t - 17 : s[Math.max(0, iMoved - 1)].t : cover.gone
+  const end = [...s].reverse().find((q) => q.v)?.v
   const L = end || lastOn.v
   const how = !moved ? 'cut' : Math.abs(L.top - first.top) > vh * 0.3 ? (L.top < first.top ? 'slides up' : 'slides down') : Math.abs(L.left - first.left) > 200 ? (L.left < first.left ? 'slides left' : 'slides right') : L.clip !== first.clip && L.clip !== 'none' ? 'wipes' : L.op < first.op - 0.3 || (end == null && lastOn.v.op < first.op) ? 'fades' : end && end.disp === 'none' ? 'cut' : 'fades'
   const own = (anims || []).filter((a) => a.cover && a.el === cover.el && Math.abs(((a.st ?? a.t) + (a.delay || 0)) - startLeave) < 300 && a.keyframes?.some((k) => k.opacity != null || k.transform != null || k.clipPath != null))
@@ -154,8 +168,8 @@ export function introOf(cover, anims, texts, vh = 900) {
   } else if (moved) {
     // fitted from the curtain's own samples: opacity for a fade, its top or left for a slide
     const ch = how === 'fades' ? (v) => v.op : /up|down/.test(how) ? (v) => v.top : /left|right/.test(how) ? (v) => v.left : null
-    const pts = ch ? s.filter((q) => q.v && q.t >= startLeave - 40 && q.t <= cover.gone + 40).map((q) => ({ t: q.t, p: (ch(q.v) - ch(first)) / ((ch(L) - ch(first)) || 1) })) : []
-    if (pts.length >= 5) { const f = fitCurve(pts); leave = { ...leave, duration: Math.round(f.duration / 10) * 10, easing: { css: f.css, rmse: r3(f.rmse) } } } else leave.duration = Math.round(cover.gone - startLeave)
+    const pts = ch ? s.filter((q) => q.v && q.t >= startLeave).map((q) => ({ t: q.t, p: (ch(q.v) - ch(first)) / ((ch(L) - ch(first)) || 1) })) : []
+    if (pts.length >= 5) { const f = fitCurve([{ t: startLeave, p: 0 }, ...pts], { t0: startLeave }); leave = { ...leave, duration: Math.round(f.duration / 10) * 10, easing: { css: f.css, rmse: r3(f.rmse) } } } else leave.duration = Math.round(cover.gone - startLeave)
   }
   if (/slides/.test(how)) leave.px = Math.round(Math.abs(/up|down/.test(how) ? L.top - first.top : L.left - first.left))
   const inner = (anims || []).filter((a) => a.cover && a.el !== cover.el && a.duration >= 80 && a.iterations !== Infinity).map((a) => {
