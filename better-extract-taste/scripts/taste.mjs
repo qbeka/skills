@@ -162,7 +162,7 @@ async function check() {
   const root = rootFromMd(md)
   const vars = [...root.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()])
   if (vars.length < 4) problems.push('taste.md: the :root block needs at least 4 values.')
-  if (md.length > 5000) notes.push(`taste.md is ${md.length} characters; keep it compact.`)
+  if (md.length > 6500) notes.push(`taste.md is ${md.length} characters; keep it compact.`)
   // pieces and proof
   const html = readFileSync(join(dir, 'index.html'), 'utf8')
   const sig = html.match(/<template id="signature"[^>]*data-name="([^"]*)"[^>]*>([\s\S]*?)<\/template>/)
