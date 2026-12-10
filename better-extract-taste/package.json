@@ -1,0 +1,12 @@
+{
+  "name": "better-extract-taste",
+  "version": "0.2.0",
+  "description": "Drop a URL, get that site's taste back: measured tokens, type, motion and a SKILL.md an agent can build from.",
+  "type": "module",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/qbeka/skills.git", "directory": "better-extract-taste" },
+  "bin": { "better-extract-taste": "scripts/taste.mjs" },
+  "files": ["SKILL.md", "scripts/taste.mjs", "scripts/lib", "scripts/canvas", "references", "README.md"],
+  "engines": { "node": ">=18" },
+  "dependencies": { "playwright-core": "^1.57.0" }
+}
