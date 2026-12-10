@@ -78,7 +78,11 @@ function urlPalette(cap) {
   const accents = []
   for (const c of pool.sort((a, b) => b.w - a.w)) {
     const m = accents.find((a) => dist(a.rgb, c.rgb) < 0.07)
-    if (m) { m.w += c.w; m.roles.add(c.where) }
+    if (m) {
+      m.w += c.w; m.roles.add(c.where)
+      // a colour the CSS paints names the accent over a pixel average of the art beside it (#ff6363 links, not #df5965 sampled)
+      if (/imagery|hero art/.test(m.where) && !/imagery|hero art/.test(c.where) && c.css) Object.assign(m, { rgb: c.rgb, hex: c.hex, css: c.css, a: c.a })
+    }
     else accents.push({ ...c, roles: new Set([c.where]) })
   }
   // a colour the CSS paints in two roles (links and a button fill) is a choice, however few pixels it covers:
