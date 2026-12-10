@@ -82,7 +82,8 @@ async function open(dir: string, push = false) {
   const md = await fetch(dir + 'taste.md').then((r) => (r.ok ? r.text() : ''))
   if (!md) { status.hidden = false; status.innerHTML = `<p class="err">No taste at ${esc(dir)}</p>`; return }
   const json = await fetch(dir + 'taste.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)
-  const head = (f: string) => fetch(dir + f, { method: 'HEAD' }).then((r) => r.ok && /html/.test(r.headers.get('content-type') || '')).catch(() => false)
+  // a link only to pages that exist and are built (a fresh capture's proof is still a stub)
+  const head = (f: string) => fetch(dir + f).then(async (r) => r.ok && /html/.test(r.headers.get('content-type') || '') && !/data-taste-stub|your pieces: kept[\s\S]*id="signature" data-name="TODO/.test(await r.text())).catch(() => false)
   const refs = (json?.refs || []) as any[]
   const from = refs.map((r) => hostOf(r.ref) + (refs.length > 1 ? ` ${r.w}%` : '')).join(' + ')
   const [canvas, proof] = await Promise.all([head('index.html'), head('proof.html')])
