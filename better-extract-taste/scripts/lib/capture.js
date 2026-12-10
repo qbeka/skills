@@ -172,6 +172,28 @@ async function mediaMotion(ctx, frames, media, vh = 900) {
   return out
 }
 
+const WALL = /just a moment|checking (your|if the site connection is) (browser|secure)|verify (that )?you are (a )?human|are you (a )?(robot|human)|press (&|and) hold|access (is )?(temporarily )?(denied|restricted|blocked)|unusual (traffic|activity)|captcha|attention required|request (was )?blocked|you have been blocked|pardon our interruption|security check|bot detection/i
+/** The page the browser landed on is the site: not a bot check, an HTTP error or an empty shell. A bot check that clears on
+ * its own (some do in a few seconds) is waited out; a page that draws late gets 8 s more. Anything else stops the capture
+ * with what happened and what to try. */
+async function gate(page, ref, resp) {
+  const host = (() => { try { return new URL(ref).hostname.replace(/^www\./, '') } catch { return ref } })()
+  const look = () => page.evaluate(() => {
+    const b = document.body, text = (b?.innerText || '').replace(/\s+/g, ' ').trim()
+    return { title: document.title, text: text.slice(0, 600), n: text.length, media: b ? b.querySelectorAll('img, svg, video, canvas, picture').length : 0 }
+  }).catch(() => ({ title: '', text: '', n: 0, media: 0 }))
+  const walled = (x) => x.n < 2500 && WALL.test(x.title + ' ' + x.text)
+  let x = await look()
+  for (let t = Date.now(); (walled(x) || (x.n < 20 && x.media < 2)) && Date.now() - t < 8000; ) { await sleep(500); x = await look() }
+  // the cause on the first line, what to do on the second (the page shows them apart)
+  const tryNext = '\nNext: try another page of the site, try again later or from another network (a home connection often passes), or measure a screenshot or screen recording of it instead: better-extract-taste capture shot.png'
+  if (walled(x)) { const said = (x.text.match(WALL) || [x.title])[0]; throw new Error(`${host} showed a bot check instead of the site ("${said}"), so nothing was measured.${tryNext}`) }
+  const st = resp?.status?.() || 0
+  if (st === 404 || st === 410) throw new Error(`${host} has no page at that address (${st}).\nNext: check the address, or start from the homepage.`)
+  if (st >= 400 && x.n < 2500) throw new Error(`${host} answered ${st}${st === 403 || st === 429 ? ' (it refused an automated browser)' : ' (a server error)'}, so nothing was measured.${tryNext}`)
+  if (x.n < 20 && x.media < 2) throw new Error(`${host} loaded but drew nothing in 8 s (an app behind a login, or a page that renders only for some browsers).\nNext: try its public homepage or a marketing page, or measure a screenshot or screen recording of it instead: better-extract-taste capture shot.png`)
+}
+
 export async function captureUrl(browser, ref, dir, log) {
   const url = /^(https?|file):/i.test(ref) ? ref : 'https://' + ref
   const t0 = Date.now()
@@ -187,10 +209,13 @@ export async function captureUrl(browser, ref, dir, log) {
   cdp.on('Page.screencastFrame', (f) => { frames.push({ data: f.data, ts: f.metadata.timestamp, sy: Math.round(f.metadata.scrollOffsetY || 0) }); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}) })
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 70, maxWidth: 1440, maxHeight: 900, everyNthFrame: 1 })
   const nav = Date.now()
-  try { await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }) } catch (e) { if (!/Timeout/.test(e.message)) throw e }
+  let resp = null
+  try { resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }) } catch (e) { if (!/Timeout/.test(e.message)) throw e; throw new Error(`${ref} did not answer within 30 s.\nNext: check the address and try again in a minute, or measure a screenshot or screen recording of it instead: better-extract-taste capture shot.png`) }
   // the load event can wait on a slow video or tracker for many seconds: 5 s past DOMContentLoaded is enough to start
   await Promise.race([page.waitForLoadState('load').catch(() => {}), sleep(5000)])
   await Promise.race([page.evaluate(() => document.fonts.ready.then(() => 1)).catch(() => {}), sleep(3000)])
+  // a bot check, an error page or a page that never draws: say so and stop, rather than measure the wrong page
+  await gate(page, ref, resp)
   const loadStart = Date.now()
   await sleep(900)
   while (Date.now() - loadStart < 4500) { if (await page.evaluate(STILL, 260).catch(() => true)) break; await sleep(120) }

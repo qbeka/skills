@@ -332,8 +332,8 @@ export async function SCAN({ cap, jump, step }) {
     for (const el of document.body.querySelectorAll('*')) {
       if (T.cands.size >= 900 || n > 400) break
       if (T.cands.has(el) || /^(SCRIPT|STYLE|svg|path|g|LINK|META|BR)$/i.test(el.tagName)) continue
-      const r = el.getBoundingClientRect()
-      if (r.bottom < -vh || r.top > 2 * vh || r.width < 8 || r.height < 8) continue
+      const r = el.getBoundingClientRect?.()
+      if (!r || r.bottom < -vh || r.top > 2 * vh || r.width < 8 || r.height < 8) continue
       if (moving(el)) { T.cands.add(el); n++ }
     }
   }
