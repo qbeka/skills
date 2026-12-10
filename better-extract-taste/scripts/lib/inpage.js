@@ -816,3 +816,428 @@ export function HOV_END() {
   T.hov = null
   return out
 }
+
+/**
+ * The fuller profile, read once the page has settled: type detail (weights, features, optical size, measure, heading rhythm),
+ * colour roles and contrast pairs, gradients, scheme rules, breakpoints, section rhythm and density, the component inventory,
+ * icons, image treatment and accessibility counts. Styles and counts; the only words that leave are short action labels and a
+ * few headings (kept as reference, never built from). `sheets` holds the text of stylesheets the page cannot read itself.
+ */
+export function PROFILE(sheets = []) {
+  const __c = document.createElement('canvas'); __c.width = __c.height = 1; const __x = __c.getContext('2d', { willReadFrequently: true }); const __m = new Map()
+  const rgb = (v) => { if (!v || v === 'none' || v === 'transparent') return v; if (/^rgba?\(/.test(v) && !/[a-z]+\(.*[a-z]+\(/.test(v)) return v; if (__m.has(v)) return __m.get(v); __x.clearRect(0, 0, 1, 1); __x.fillStyle = '#000'; __x.fillStyle = v; __x.fillRect(0, 0, 1, 1); const d = __x.getImageData(0, 0, 1, 1).data; const o = d[3] === 255 ? 'rgb(' + d[0] + ', ' + d[1] + ', ' + d[2] + ')' : d[3] === 0 ? 'rgba(0, 0, 0, 0)' : 'rgba(' + d[0] + ', ' + d[1] + ', ' + d[2] + ', ' + +(d[3] / 255).toFixed(2) + ')'; __m.set(v, o); return o }
+  const fixAll = (str) => (str && /(lab|lch|oklab|oklch|color)\(/.test(str) ? str.replace(/(?:ok)?(?:lab|lch)\([^)]*\)|color\([^)]*\)/g, (m) => rgb(m)) : str)
+  // any CSS colour (a var() already resolved, a name, hsl) → rgb()/rgba(), or '' when it is not a colour
+  const anyCol = (v) => { v = String(v || '').trim(); if (!v || /^(inherit|initial|unset|currentcolor|none)$/i.test(v) || /var\(|url\(|gradient/.test(v)) return ''; if (!CSS.supports('color', v)) return ''; return rgb(v) }
+  const vw = innerWidth, vh = innerHeight
+  const tally = () => new Map()
+  const add = (m, k, w = 1, extra) => { if (k == null || k === '') return; const e = m.get(k) || { n: 0, extra }; e.n += w; m.set(k, e) }
+  const top = (m, n) => [...m].sort((a, b) => b[1].n - a[1].n).slice(0, n).map(([k, v]) => ({ v: k, n: Math.round(v.n), ...(v.extra || {}) }))
+  const clear = (c) => !c || /rgba\(0, 0, 0, 0\)|transparent/.test(c)
+  const P = (s) => { const m = String(s || '').match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[\s,/]+/).filter(Boolean).map(parseFloat); return [v[0], v[1], v[2], v[3] ?? 1] }
+  const cssOf = (c) => (c[3] >= 0.995 ? 'rgb(' + c.slice(0, 3).map(Math.round).join(', ') + ')' : 'rgba(' + c.slice(0, 3).map(Math.round).join(', ') + ', ' + +c[3].toFixed(2) + ')')
+  const mix = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat(1)
+  const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+  const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2])
+  const ratio = (a, b) => { const [p, q] = [lum(a), lum(b)].sort((x, y) => y - x); return (p + 0.05) / (q + 0.05) }
+  const median = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1] }
+  const fam0 = (cs) => cs.fontFamily.split(',')[0].replace(/["']/g, '').trim()
+  const seen = (cs) => cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0
+  const meas = document.createElement('canvas').getContext('2d')
+
+  // what is behind an element: an opaque colour, or null when a picture or gradient is (contrast unknown there)
+  const bgMemo = new Map(), opMemo = new Map()
+  const bgOf = (el) => {
+    if (!el || el.nodeType !== 1) return [255, 255, 255, 1]
+    if (bgMemo.has(el)) return bgMemo.get(el)
+    const cs = getComputedStyle(el)
+    let out
+    if (cs.backgroundImage !== 'none' && /url\(|gradient/.test(cs.backgroundImage)) out = null
+    else {
+      const b = P(fixAll(cs.backgroundColor)), under = el === document.documentElement ? [255, 255, 255, 1] : bgOf(el.parentElement)
+      out = !b || b[3] === 0 ? under : b[3] >= 0.995 ? b : under ? mix(b, under) : null
+    }
+    bgMemo.set(el, out)
+    return out
+  }
+  const opOf = (el) => { if (!el || el.nodeType !== 1 || el === document.documentElement) return 1; if (opMemo.has(el)) return opMemo.get(el); const o = +getComputedStyle(el).opacity * opOf(el.parentElement); opMemo.set(el, o); return o }
+  // pictures, videos and canvases: text over them has no known background
+  const mediaR = [...document.querySelectorAll('img, video, canvas, picture, iframe')].map((m) => { const r = m.getBoundingClientRect(); return r.width > 40 && r.height > 40 ? [r.left, r.top + scrollY, r.right, r.bottom + scrollY] : null }).filter(Boolean).slice(0, 400)
+  const overMedia = (r) => { const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2 + scrollY; return mediaR.some(([a, b, c, d]) => cx > a && cx < c && cy > b && cy < d) }
+
+  const weights = tally(), feats = tally(), styleN = tally(), opsz = tally(), fvs = tally(), measure = tally(), pairs = tally(), fails = tally(), grads = tally(), inlineLinks = tally()
+  const btns = tally(), inputs = tally(), cards = tally(), tags = tally(), disabled = tally(), inset = tally(), contain = tally(), iconSize = tally(), iconKind = tally(), iconFam = tally(), iconStroke = tally()
+  const imgRatio = tally(), imgFit = tally(), imgFx = tally()
+  let textChars = 0, failChars = 0, unknownChars = 0, masks = 0, gradText = 0
+  const ctas = [], rhythm = {}
+  const H = (t) => (rhythm[t] = rhythm[t] || { size: [], above: [], below: [], n: 0 })
+  const visKid = (el) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.height > 0 && r.width > 0 && seen(cs) && !/absolute|fixed/.test(cs.position) }
+  const sib = (el, dir) => { for (let a = el; a && a !== document.body; a = a.parentElement) { let s = a[dir]; while (s && !visKid(s)) s = s[dir]; if (s) return s; const p = a.parentElement; if (!p || [...p.children].filter(visKid).length > 1) return null } return null }
+  let inputN = 0
+
+  for (const el of document.body.querySelectorAll('*')) {
+    const cs = getComputedStyle(el)
+    if (!seen(cs)) continue
+    const r = el.getBoundingClientRect()
+    if (r.width < 1 || r.height < 1) continue
+    const tag = el.tagName.toLowerCase()
+    if (el instanceof SVGElement) {
+      if (tag !== 'svg' || el.parentElement?.closest('svg')) continue
+      // icons: a small, near-square drawing
+      if (r.width < 8 || r.width > 48 || r.height < 8 || r.height > 48 || r.width / r.height > 1.6 || r.height / r.width > 1.6) continue
+      const shapes = [...el.querySelectorAll('path, circle, rect, line, polyline, polygon, ellipse')].slice(0, 6)
+      if (!shapes.length && !el.querySelector('use')) continue
+      const sc = shapes.map((s) => getComputedStyle(s))
+      const stroked = sc.filter((s) => s.stroke !== 'none' && !clear(s.stroke) && parseFloat(s.strokeWidth) > 0 && (s.fill === 'none' || clear(s.fill))).length
+      add(iconKind, sc.length ? (stroked >= sc.length / 2 ? 'stroke' : 'fill') : 'sprite', 1)
+      add(iconSize, Math.round(r.width), 1)
+      const vb = el.getAttribute('viewBox') || '', vbw = parseFloat(vb.split(/[\s,]+/)[2]) || r.width
+      if (stroked) add(iconStroke, +(parseFloat(sc.find((s) => s.stroke !== 'none').strokeWidth)).toFixed(2) + '|' + vbw, 1)
+      const cls = (typeof el.className === 'string' ? el.className : el.className?.baseVal || '') + ' ' + (el.parentElement?.className || '')
+      const fam = /\blucide\b/.test(cls) ? 'lucide' : /\bfeather\b/.test(cls) ? 'feather' : /tabler/.test(cls) ? 'tabler' : /\bfa-|svg-inline--fa/.test(cls) || el.hasAttribute('data-prefix') ? 'font awesome' : /\bbi\b|bi-/.test(cls) && vbw === 16 ? 'bootstrap icons' : el.getAttribute('data-slot') === 'icon' ? 'heroicons' : /\bph\b|phosphor/.test(cls) || vb === '0 0 256 256' ? 'phosphor' : vb === '0 0 15 15' ? 'radix' : /material|mdi/.test(cls) ? 'material' : vb === '0 0 24 24' && stroked && el.getAttribute('stroke-width') === '1.5' ? 'heroicons' : ''
+      add(iconFam, fam || 'custom', 1, { vb })
+      continue
+    }
+    // icon fonts
+    if (/material (symbols|icons)|font ?awesome|icomoon|icons?$/i.test(fam0(cs)) && (el.textContent || '').trim().length < 30 && r.width <= 48) { add(iconFam, /material/i.test(fam0(cs)) ? 'material (font)' : /awesome/i.test(fam0(cs)) ? 'font awesome (font)' : 'icon font', 1); add(iconKind, 'font', 1); add(iconSize, Math.round(parseFloat(cs.fontSize)), 1); continue }
+
+    let own = ''
+    for (const n of el.childNodes) if (n.nodeType === 3) own += n.textContent
+    own = own.replace(/\s+/g, ' ').trim()
+    if (own && (Math.min(r.right, vw) - Math.max(r.left, 0)) < r.width * 0.5) own = ''
+    if (own && (r.width < 4 || r.height < 4)) own = ''
+    const fs = parseFloat(cs.fontSize), w = +cs.fontWeight, fam = fam0(cs)
+    if (own) {
+      const n = own.length
+      textChars += n
+      add(weights, fam + '|' + w, n)
+      const sk = fam + '|' + Math.round(fs * 10) / 10 + '|' + w
+      add(styleN, sk, n)
+      const f = [cs.fontFeatureSettings !== 'normal' && cs.fontFeatureSettings, cs.fontVariantNumeric !== 'normal' && cs.fontVariantNumeric, cs.fontVariantLigatures !== 'normal' && 'ligatures ' + cs.fontVariantLigatures, cs.fontVariantCaps !== 'normal' && cs.fontVariantCaps, cs.fontKerning === 'none' && 'kerning off'].filter(Boolean).join('; ')
+      if (f) add(feats, sk + '|' + f, n)
+      if (cs.fontOpticalSizing === 'none') add(opsz, fam + '|none', n)
+      if (cs.fontVariationSettings && cs.fontVariationSettings !== 'normal') add(fvs, fam + '|' + cs.fontVariationSettings, n, { size: fs })
+      // measure: a paragraph that wraps, in characters of its own text
+      if (n >= 80 && fs >= 12 && fs <= 24 && /^(p|li|dd|blockquote|div|span|figcaption|td)$/.test(tag) && !/^inline$/.test(cs.display)) {
+        const lh = cs.lineHeight === 'normal' ? fs * 1.2 : parseFloat(cs.lineHeight)
+        if (r.height / lh >= 2.6) {
+          const cw = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+          meas.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+          const s = own.slice(0, 400), avg = meas.measureText(s).width / s.length
+          if (avg > 0) add(measure, Math.round(cw / avg / 2) * 2, n, { px: Math.round(cw), fs })
+        }
+      }
+      // contrast: the text colour, faded by its ancestors, on what is behind it
+      const c = P(fixAll(cs.color))
+      if (c && c[3] > 0) {
+        const bg = overMedia(r) ? null : bgOf(el)
+        if (!bg) unknownChars += n
+        else {
+          const fg = mix([c[0], c[1], c[2], c[3] * opOf(el)], bg)
+          const large = fs >= 24 || (fs >= 18.66 && w >= 700)
+          const q = +ratio(fg, bg).toFixed(2)
+          const k = cssOf(fg) + '|' + cssOf(bg) + '|' + (large ? 'L' : 'N')
+          add(pairs, k, n, { ratio: q, large, size: fs })
+          if (q < (large ? 3 : 4.5)) { failChars += n; add(fails, k, n, { ratio: q, large, size: fs, tag }) }
+        }
+      } else if (/text/.test(cs.webkitBackgroundClip || cs.backgroundClip || '')) gradText += n
+      // links inside running text
+      if (tag !== 'a' && el.querySelector(':scope > a')) for (const a of el.querySelectorAll(':scope > a')) { if (a.closest('nav, header, footer')) continue; const ac = getComputedStyle(a); add(inlineLinks, fixAll(ac.color) + '|' + ac.textDecorationLine + '|' + ac.textDecorationThickness + '|' + ac.textUnderlineOffset + '|' + ac.fontWeight, 1) }
+    }
+    if (/text/.test(cs.webkitBackgroundClip || cs.backgroundClip || '') && cs.backgroundImage.includes('gradient')) add(grads, fixAll(cs.backgroundImage).slice(0, 400), (el.textContent || '').length, { where: 'text' })
+    else if (cs.backgroundImage.includes('gradient')) {
+      const control = /^(button|a|input)$/.test(tag) && r.height < 72
+      const where = control ? 'controls' : r.width >= vw * 0.9 && r.height >= 200 ? 'sections' : /absolute|fixed/.test(cs.position) && el.parentElement && r.width >= el.parentElement.getBoundingClientRect().width * 0.9 ? 'overlays' : r.width >= 120 && r.height >= 80 && r.width < vw * 0.7 ? 'cards' : 'details'
+      add(grads, fixAll(cs.backgroundImage).slice(0, 400), (Math.min(r.width, vw) * Math.min(r.height, 3000)) / 1000, { where })
+    }
+    if (/gradient/.test(cs.maskImage || cs.webkitMaskImage || '')) masks++
+
+    // components
+    const txt = (el.textContent || '').trim().replace(/\s+/g, ' ')
+    const boxed = !clear(cs.backgroundColor) || (parseFloat(cs.borderTopWidth) > 0 && !clear(cs.borderTopColor) && cs.borderTopStyle !== 'none') || (cs.boxShadow !== 'none' && !/^rgba\(0, 0, 0, 0\)/.test(cs.boxShadow))
+    const isCtl = /^(button|a)$/.test(tag) || el.getAttribute('role') === 'button' || (tag === 'input' && /^(submit|button)$/.test(el.type))
+    const radius = (v) => (parseFloat(v) >= r.height / 2 - 0.5 ? 'pill' : Math.round(parseFloat(v)) + 'px')
+    if (isCtl && boxed && r.height >= 20 && r.height <= 80 && r.width >= 24 && txt.length && txt.length <= 40) {
+      add(btns, [fixAll(cs.backgroundColor), fixAll(cs.color), parseFloat(cs.borderTopWidth) > 0 ? cs.borderTopWidth + ' ' + fixAll(cs.borderTopColor) : 'none', radius(cs.borderTopLeftRadius), Math.round(r.height), Math.round(fs), cs.fontWeight].join('|'), 1)
+    }
+    if (isCtl && txt && txt.length <= 40 && txt.split(' ').length <= 6 && r.height <= 80 && ctas.length < 60 && !ctas.some((x) => x.t === txt) && (boxed || el.closest('header, nav'))) ctas.push({ t: txt, boxed, nav: !!el.closest('header, nav, footer'), arrow: /[→›»↗➔]$|^[←‹«]/.test(txt) || !!el.querySelector('svg') })
+    if ((tag === 'input' && !/^(hidden|checkbox|radio|submit|button|range|color|file|image|reset)$/.test(el.type)) || tag === 'textarea' || tag === 'select') {
+      if (inputN < 3) el.setAttribute('data-taste-input', String(inputN++))
+      add(inputs, [Math.round(r.height), radius(cs.borderTopLeftRadius), parseFloat(cs.borderTopWidth) > 0 ? cs.borderTopWidth + ' ' + fixAll(cs.borderTopColor) : 'none', fixAll(cs.backgroundColor), Math.round(fs)].join('|'), 1, { tag })
+    }
+    const mediaBox = /^(img|video|picture|canvas|iframe|figure)$/.test(tag) || /url\(/.test(cs.backgroundImage)
+    if (boxed && !isCtl && !mediaBox && r.width >= 120 && r.width < vw * 0.7 && r.height >= 80 && r.height < 900) add(cards, [fixAll(cs.backgroundColor), parseFloat(cs.borderTopWidth) > 0 ? cs.borderTopWidth + ' ' + fixAll(cs.borderTopColor) : 'none', radius(cs.borderTopLeftRadius), cs.boxShadow === 'none' ? 'none' : 'shadow', Math.round(parseFloat(cs.paddingTop))].join('|'), 1)
+    if (own && own.length <= 24 && r.height >= 14 && r.height <= 32 && r.width < 240 && parseFloat(cs.paddingLeft) >= 4 && (!clear(cs.backgroundColor) || (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none')) && tag !== 'button' && tag !== 'input') add(tags, [fixAll(cs.backgroundColor), fixAll(cs.color), radius(cs.borderTopLeftRadius), Math.round(fs), cs.textTransform === 'uppercase' ? 'caps' : ''].join('|'), 1)
+    if (el.matches(':disabled, [aria-disabled="true"]')) add(disabled, [cs.opacity, fixAll(cs.color), fixAll(cs.backgroundColor), cs.cursor].join('|'), 1, { tag })
+    // content containers: a set max-width and the padding at its sides
+    if (cs.maxWidth !== 'none' && !cs.maxWidth.includes('%') && r.width >= vw * 0.5 && r.width < vw - 1) add(contain, Math.round(parseFloat(cs.maxWidth)) + '|' + Math.round(parseFloat(cs.paddingLeft)), 1)
+    // the side inset: where content blocks start inside full-width parents
+    if (r.left > 0 && r.left < vw * 0.25 && r.width >= vw * 0.3 && r.width < vw - 1 && txt.length > 20 && el.parentElement && el.parentElement.getBoundingClientRect().width >= vw * 0.95) add(inset, Math.round(r.left), 1, { w: Math.round(r.width) })
+  }
+
+  // headings: their size and the space above and below, per level
+  for (const h of document.querySelectorAll('h1, h2, h3, h4')) {
+    const cs = getComputedStyle(h), r = h.getBoundingClientRect()
+    if (!seen(cs) || r.height < 4) continue
+    const e = H(h.tagName.toLowerCase()); e.n++
+    if (e.size.length > 60) continue
+    e.size.push(parseFloat(cs.fontSize))
+    const p = sib(h, 'previousElementSibling'), n = sib(h, 'nextElementSibling')
+    if (p) { const v = r.top - p.getBoundingClientRect().bottom; if (v >= 0 && v < 400) e.above.push(Math.round(v)) }
+    if (n) { const v = n.getBoundingClientRect().top - r.bottom; if (v >= 0 && v < 400) e.below.push(Math.round(v)) }
+  }
+
+  // images: shape, crop, corners, filters and overlays
+  let imgs = 0, alt = { n: 0, text: 0, empty: 0, missing: 0 }, overlays = 0, cropped = 0
+  const ASPECTS = [[1, '1:1'], [4 / 3, '4:3'], [3 / 2, '3:2'], [16 / 9, '16:9'], [2, '2:1'], [21 / 9, '21:9'], [3 / 4, '3:4'], [2 / 3, '2:3'], [9 / 16, '9:16'], [4 / 5, '4:5'], [5 / 4, '5:4']]
+  for (const im of document.querySelectorAll('img, video, picture > img, [role=img]')) {
+    const cs = getComputedStyle(im), r = im.getBoundingClientRect()
+    if (!seen(cs) || r.width < 2) continue
+    if (im.tagName === 'IMG' && r.width >= 24 && r.height >= 24) { alt.n++; const a = im.getAttribute('alt'); if (a == null) alt.missing++; else if (!a.trim()) alt.empty++; else alt.text++ }
+    if (r.width < 120 || r.height < 80) continue
+    imgs++
+    const q = r.width / r.height, best = ASPECTS.reduce((b, x) => (Math.abs(Math.log(q / x[0])) < Math.abs(Math.log(q / b[0])) ? x : b))
+    add(imgRatio, Math.abs(Math.log(q / best[0])) < 0.06 ? best[1] : q > 2.6 ? 'panorama' : 'free', 1)
+    add(imgFit, cs.objectFit || 'fill', 1)
+    const nat = im.naturalWidth ? im.naturalWidth / im.naturalHeight : im.videoWidth ? im.videoWidth / im.videoHeight : 0
+    if (nat && /cover/.test(cs.objectFit) && Math.abs(Math.log(nat / q)) > 0.05) cropped++
+    if (/grayscale/.test(cs.filter)) add(imgFx, 'greyscale', 1)
+    if (/sepia|hue-rotate|url\(/.test(cs.filter) || /multiply|screen|color|luminosity|overlay/.test(cs.mixBlendMode)) add(imgFx, 'duotone or blend', 1)
+    if (/blur\(/.test(cs.filter)) add(imgFx, 'blurred', 1)
+    if (/saturate|contrast|brightness/.test(cs.filter)) add(imgFx, 'graded', 1)
+    // an overlay: a positioned sibling or pseudo-element over most of the picture, tinted or graded
+    let found = false
+    for (let a = im.parentElement, k = 0; a && k < 2 && !found; a = a.parentElement, k++) {
+      for (const ps of ['::before', '::after']) { const pc = getComputedStyle(a, ps); if (pc.content !== 'none' && /absolute|fixed/.test(pc.position) && (pc.backgroundImage.includes('gradient') || (P(fixAll(pc.backgroundColor))?.[3] || 0) > 0.05)) found = true }
+      for (const s of a.children) {
+        if (s === im || s.contains(im)) continue
+        const sc = getComputedStyle(s), sr = s.getBoundingClientRect()
+        if (!/absolute|fixed/.test(sc.position) || sr.width < r.width * 0.8 || sr.height < r.height * 0.8) continue
+        const b = P(fixAll(sc.backgroundColor))
+        if (sc.backgroundImage.includes('gradient') || (b && b[3] > 0.05 && b[3] < 0.95)) { found = true; break }
+      }
+    }
+    if (found) overlays++
+  }
+  const grain = !!document.querySelector('feTurbulence') || [...document.querySelectorAll('body *')].slice(0, 4000).some((el) => /noise|grain|texture|paper/i.test(getComputedStyle(el).backgroundImage))
+
+  // layout: sections down the page, from the first wrapper that holds more than one tall child
+  let root = document.querySelector('main') || document.body
+  for (let k = 0; k < 6; k++) { const kids = [...root.children].filter((c) => c.getBoundingClientRect().height >= 120 && seen(getComputedStyle(c))); if (kids.length === 1) root = kids[0]; else break }
+  const tall = (c) => { const r = c.getBoundingClientRect(); return r.height >= 120 && r.width >= vw * 0.6 && seen(getComputedStyle(c)) }
+  let secEls = [...root.children].filter(tall)
+  // a wrapper taller than three screens that holds several tall blocks is not a section: its blocks are
+  for (let k = 0; k < 3; k++) secEls = secEls.flatMap((c) => { const kids = [...c.children].filter(tall); return c.getBoundingClientRect().height > vh * 3 && kids.length >= 2 ? kids : [c] })
+  secEls = secEls.slice(0, 40)
+  const ground = bgOf(document.body)
+  const sections = secEls.map((s) => { const cs = getComputedStyle(s), r = s.getBoundingClientRect(), b = P(fixAll(cs.backgroundColor)); return { h: Math.round(r.height), pt: Math.round(parseFloat(cs.paddingTop)), pb: Math.round(parseFloat(cs.paddingBottom)), band: !!(b && b[3] > 0.5 && ground && Math.abs(lum(b) - lum(ground)) > 0.02) || /url\(|gradient/.test(cs.backgroundImage) } })
+  // density over the first three screens: cells covered by text lines and by pictures
+  const CW = 12, cols = Math.ceil(vw / CW), rows = Math.ceil((Math.min(3 * vh, document.documentElement.scrollHeight)) / CW), txtC = new Uint8Array(cols * rows), medC = new Uint8Array(cols * rows)
+  const mark = (arr, x0, y0, x1, y1) => { for (let y = Math.max(0, Math.floor(y0 / CW)); y < Math.min(rows, Math.ceil(y1 / CW)); y++) for (let x = Math.max(0, Math.floor(x0 / CW)); x < Math.min(cols, Math.ceil(x1 / CW)); x++) arr[y * cols + x] = 1 }
+  { const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n, k = 0; while ((n = tw.nextNode()) && k++ < 6000) { if (!n.textContent.trim()) continue; const pe = n.parentElement; if (!pe || !seen(getComputedStyle(pe))) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const b of rg.getClientRects()) if (b.width > 0 && b.top + scrollY < rows * CW) mark(txtC, b.left, b.top + scrollY, b.right, b.bottom + scrollY) } }
+  for (const m of document.querySelectorAll('img, video, canvas, picture, iframe, svg')) { if (m.parentElement?.closest('svg')) continue; const r = m.getBoundingClientRect(); if (r.width >= 64 && r.height >= 64 && seen(getComputedStyle(m))) mark(medC, r.left, r.top + scrollY, r.right, r.bottom + scrollY) }
+  let tC = 0, mC = 0; for (let i = 0; i < txtC.length; i++) { if (medC[i]) mC++; else if (txtC[i]) tC++ }
+
+  // stylesheets: breakpoints, scheme rules, reduced motion, selection and focus rules, semantic colour names
+  const bps = tally(), semNames = new Set(), darkVars = new Set(), lightVars = new Set(), toggles = tally(), focusRules = tally()
+  let darkRules = 0, lightRules = 0, rmRules = 0, hoverMq = 0, containerRules = 0, unreadable = 0, selection = null
+  const SEM = /(success|positive|valid|warning|warn|caution|danger|error|destructive|critical|negative|invalid|info|notice)/i
+  const TOG = /(?:^|[\s,>(])(?:html|:root|body)?(\.dark(?:-mode|-theme)?\b|\.theme-dark\b|\[data-(?:theme|mode|color-scheme|color-mode|appearance)[\^*~|$]?=["']?dark["']?\])/i
+  const TOGL = /(?:^|[\s,>(])(?:html|:root|body)?(\.light(?:-mode|-theme)?\b|\.theme-light\b|\[data-(?:theme|mode|color-scheme|color-mode|appearance)[\^*~|$]?=["']?light["']?\])/i
+  const walk = (list, ctx) => { for (const r of list) {
+    if (r.type === 4 || r.constructor.name === 'CSSMediaRule') {
+      const c = r.conditionText || r.media?.mediaText || ''
+      for (const m of c.matchAll(/(min|max)-width\s*:\s*([\d.]+)(px|em|rem)/g)) add(bps, Math.round(parseFloat(m[2]) * (m[3] === 'px' ? 1 : 16)) + '|' + m[1], 1)
+      for (const m of c.matchAll(/width\s*(<=?|>=?)\s*([\d.]+)(px|em|rem)/g)) add(bps, Math.round(parseFloat(m[2]) * (m[3] === 'px' ? 1 : 16)) + '|' + (m[1][0] === '>' ? 'min' : 'max'), 1)
+      const dark = /prefers-color-scheme\s*:\s*dark/.test(c), light = /prefers-color-scheme\s*:\s*light/.test(c)
+      if (/prefers-reduced-motion/.test(c)) rmRules += r.cssRules.length || 1
+      if (/\(hover\s*:\s*hover\)/.test(c)) hoverMq++
+      walk(r.cssRules, dark ? 'dark' : light ? 'light' : ctx)
+      continue
+    }
+    if (r.constructor.name === 'CSSContainerRule') containerRules++
+    if (r.selectorText) {
+      const sel = r.selectorText
+      const tog = sel.match(TOG), togl = sel.match(TOGL)
+      if (ctx === 'dark') darkRules++
+      if (ctx === 'light') lightRules++
+      if (tog) add(toggles, tog[1].replace(/["']/g, ''), 1)
+      if (togl) add(toggles, togl[1].replace(/["']/g, '') + '|light', 1)
+      for (const p of r.style) if (p.startsWith('--')) {
+        if (SEM.test(p) && semNames.size < 200) semNames.add(p)
+        if ((ctx === 'dark' || tog) && darkVars.size < 400) darkVars.add(p)
+        if ((ctx === 'light' || togl) && lightVars.size < 400) lightVars.add(p)
+      }
+      if (/::selection/.test(sel) && !selection) { const b = r.style.getPropertyValue('background-color') || r.style.getPropertyValue('background'), c = r.style.getPropertyValue('color'); if (b || c) selection = { bg: b.trim(), color: c.trim() } }
+      if (/:focus(-visible)?\b/.test(sel)) { const o = r.style.getPropertyValue('outline'), ow = r.style.getPropertyValue('outline-width'), bs = r.style.getPropertyValue('box-shadow'); if (o || ow || bs) add(focusRules, /focus-visible/.test(sel) ? 'focus-visible' : 'focus', 1) }
+    }
+    if (r.cssRules && !(r.type === 4)) walk(r.cssRules, ctx)
+  } }
+  for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules } catch { unreadable++; continue } walk(rules, null) }
+  for (const text of sheets) { try { const s = new CSSStyleSheet(); s.replaceSync(text); walk(s.cssRules, null); unreadable = Math.max(0, unreadable - 1) } catch {} }
+  const rootCs = getComputedStyle(document.documentElement), bodyCs = getComputedStyle(document.body)
+  const semantic = [...semNames].map((n) => ({ name: n, v: anyCol(rootCs.getPropertyValue(n) || bodyCs.getPropertyValue(n)) })).filter((x) => x.v)
+  // ::selection: the page's own rule, its var() resolved on a probe
+  if (selection) { const pr = document.createElement('i'); document.body.append(pr); const res = (v) => { if (!v) return ''; pr.style.color = ''; pr.style.color = v.replace(/\s*!important/, ''); return pr.style.color ? rgb(getComputedStyle(pr).color) : '' }; selection = { bg: res(selection.bg), color: res(selection.color) }; pr.remove() }
+  const reducedJs = [...document.scripts].some((s) => !s.src && /prefers-reduced-motion/.test(s.textContent || ''))
+
+  // the top bar: how it sits, how tall, what it is made of
+  const hdr = document.querySelector('header, [role=banner]') || [...document.querySelectorAll('body > *, body > * > *')].find((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return /fixed|sticky/.test(c.position) && r.top <= 1 && r.width >= vw * 0.9 && r.height <= 140 })
+  let nav = null
+  if (hdr) {
+    // the bar itself is the first fixed or sticky box at the top (a header element can be a static wrapper around it)
+    let bar = hdr
+    for (const e of [hdr, ...hdr.querySelectorAll('*')].slice(0, 60)) { const c = getComputedStyle(e), r = e.getBoundingClientRect(); if (/fixed|sticky/.test(c.position) && r.width >= vw * 0.5 && r.height <= 160) { bar = e; break } }
+    const c = getComputedStyle(bar), r = bar.getBoundingClientRect()
+    const links = [...hdr.querySelectorAll('a[href], button')].filter((a) => { const q = a.getBoundingClientRect(); return q.width > 0 && q.height > 0 && q.top < 200 && seen(getComputedStyle(a)) }).length
+    nav = { pos: c.position, h: Math.round(r.height), bg: fixAll(c.backgroundColor), blur: c.backdropFilter !== 'none' ? c.backdropFilter : '', line: parseFloat(c.borderBottomWidth) > 0 ? c.borderBottomWidth + ' ' + fixAll(c.borderBottomColor) : '', shadow: c.boxShadow !== 'none', links }
+  }
+  // tabs: the selected tab against the others
+  let tabs = null
+  const tl = [...document.querySelectorAll('[role=tablist]')].filter((x) => x.getBoundingClientRect().width > 0)
+  if (tl.length) {
+    const on = tl[0].querySelector('[role=tab][aria-selected=true]'), off = tl[0].querySelector('[role=tab]:not([aria-selected=true])')
+    const diff = {}
+    if (on && off) { const a = getComputedStyle(on), b = getComputedStyle(off); for (const k of ['color', 'backgroundColor', 'borderBottomColor', 'borderBottomWidth', 'fontWeight', 'boxShadow']) if (a[k] !== b[k]) diff[k] = fixAll(a[k]) }
+    tabs = { n: tl.length, tabs: tl.reduce((s, x) => s + x.querySelectorAll('[role=tab]').length, 0), selected: diff }
+  }
+  const lists = [...document.querySelectorAll('ul, ol')].filter((l) => !l.closest('nav, header, footer') && [...l.children].filter((li) => li.tagName === 'LI' && li.getBoundingClientRect().height > 0).length >= 3)
+  const listInfo = { n: lists.length, bullets: lists.filter((l) => getComputedStyle(l.querySelector('li')).listStyleType !== 'none').length, ruled: lists.filter((l) => parseFloat(getComputedStyle(l.querySelector('li')).borderBottomWidth) > 0 || parseFloat(getComputedStyle(l.querySelector('li')).borderTopWidth) > 0).length }
+  const links = [...document.querySelectorAll('a[href]')].filter((a) => a.getBoundingClientRect().width > 0).length
+
+  // accessibility: landmarks, heading order, language
+  const lm = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.getBoundingClientRect().height > 0 || e.tagName === 'MAIN').length
+  const landmarks = { header: lm('header, [role=banner]'), nav: lm('nav, [role=navigation]'), main: lm('main, [role=main]'), footer: lm('footer, [role=contentinfo]'), aside: lm('aside, [role=complementary]'), search: lm('search, [role=search]') }
+  const levels = [...document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role=heading]')].filter((h) => seen(getComputedStyle(h)) && h.getBoundingClientRect().height > 0).map((h) => +(h.getAttribute('aria-level') || h.tagName.slice(1)) || 2)
+  let skips = 0; for (let i = 1; i < levels.length; i++) if (levels[i] > levels[i - 1] + 1) skips++
+  const heads = [...document.querySelectorAll('h1, h2')].filter((h) => seen(getComputedStyle(h)) && h.getBoundingClientRect().height > 0).map((h) => ({ l: +h.tagName[1], t: (h.innerText || '').trim().replace(/\s+/g, ' ') })).filter((h) => h.t.length >= 3 && h.t.length <= 90).slice(0, 12)
+
+  const rh = Object.fromEntries(Object.entries(rhythm).map(([k, e]) => [k, { n: e.n, size: median(e.size), above: median(e.above), below: median(e.below), m: Math.min(e.above.length, e.below.length) }]))
+  return {
+    type: { weights: top(weights, 16), feats: top(feats, 20), styleN: top(styleN, 40), opsz: top(opsz, 4), fvs: top(fvs, 6), measure: top(measure, 8), rhythm: rh },
+    colour: { pairs: top(pairs, 30), fails: top(fails, 8), textChars, failChars, unknownChars, gradients: top(grads, 8), gradText, masks, semantic: semantic.slice(0, 60), inlineLinks: top(inlineLinks, 4), selection },
+    scheme: { declared: rootCs.colorScheme, darkRules, lightRules, darkVars: darkVars.size, lightVars: lightVars.size, toggles: top(toggles, 4) },
+    layout: { inset: top(inset, 4), contain: top(contain, 4), sections, density: { text: +(tC / txtC.length).toFixed(3), media: +(mC / medC.length).toFixed(3) }, bps: top(bps, 24), containerRules, hoverMq },
+    comp: { btns: top(btns, 8), inputs: top(inputs, 4), cards: top(cards, 5), tags: top(tags, 4), disabled: top(disabled, 3), nav, tabs, lists: listInfo, links, ctas },
+    icons: { kind: top(iconKind, 4), size: top(iconSize, 5), stroke: top(iconStroke, 4), fam: top(iconFam, 6) },
+    images: { n: imgs, ratio: top(imgRatio, 5), fit: top(imgFit, 3), fx: top(imgFx, 4), overlays, cropped, grain },
+    access: { alt, landmarks, levels: levels.slice(0, 60), skips, h1: levels.filter((l) => l === 1).length, lang: document.documentElement.lang || '', reducedCss: rmRules, reducedJs, focusRules: top(focusRules, 2) },
+    heads, unreadable,
+  }
+}
+
+/** At one width: the type scale, how many columns things sit in, whether the nav collapses, overflow and tap targets. */
+export function RESP() {
+  const vw = innerWidth, vh = innerHeight
+  const seen = (cs) => cs.display !== 'none' && cs.visibility !== 'hidden'
+  const sizes = new Map(), cols = new Map(), lefts = new Map()
+  const add = (m, k, w = 1) => m.set(k, (m.get(k) || 0) + w)
+  const hdr = document.querySelector('header, [role=banner]')
+  for (const el of document.body.querySelectorAll('*')) {
+    const cs = getComputedStyle(el)
+    if (!seen(cs)) continue
+    const r = el.getBoundingClientRect()
+    if (r.width < 1 || r.height < 1) continue
+    let own = ''
+    for (const n of el.childNodes) if (n.nodeType === 3) own += n.textContent
+    own = own.replace(/\s+/g, ' ').trim()
+    if (own && r.width >= 4 && (Math.min(r.right, vw) - Math.max(r.left, 0)) >= r.width * 0.5) { add(sizes, Math.round(parseFloat(cs.fontSize) * 10) / 10 + '|' + (r.top + scrollY < vh ? 1 : 0), own.length); if (r.left >= 4 && r.left <= 64 && own.length >= 20) add(lefts, Math.round(r.left), own.length) }
+    if (r.width < vw * 0.5) continue
+    const kids = [...el.children].filter((c) => { const b = c.getBoundingClientRect(); return b.width >= 100 && b.height >= 80 && seen(getComputedStyle(c)) })
+    if (kids.length < 2) continue
+    // columns are equal items side by side (a sidebar beside its content is not a two-column grid)
+    if (/grid|flex/.test(cs.display) && !/column/.test(cs.flexDirection)) { const t0 = kids[0].getBoundingClientRect().top, row = kids.filter((c) => Math.abs(c.getBoundingClientRect().top - t0) < 4); const ws = row.map((c) => c.getBoundingClientRect().width); if (row.length >= 2 && Math.max(...ws) / Math.min(...ws) < 1.15) add(cols, row.length) }
+  }
+  const S = [...sizes].map(([k, n]) => { const [s, f] = k.split('|'); return { s: +s, f: +f, n } })
+  const body = S.filter((x) => x.s >= 12 && x.s <= 22).reduce((m, x) => { m.set(x.s, (m.get(x.s) || 0) + x.n); return m }, new Map())
+  const bodyS = [...body].sort((a, b) => b[1] - a[1])[0]?.[0] || null
+  const display = S.filter((x) => x.f && x.n >= 4).sort((a, b) => b.s - a.s)[0]?.s || null
+  const hs = (sel) => { const v = [...document.querySelectorAll(sel)].filter((h) => h.getBoundingClientRect().height > 0).map((h) => parseFloat(getComputedStyle(h).fontSize)).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : null }
+  const C = [...cols].filter(([k]) => k >= 2).sort((a, b) => b[1] - a[1] || b[0] - a[0])
+  // the nav: links that show in the top bar, and a menu button (one that says it opens something, or is named for a menu)
+  let links = 0, menu = false
+  const bar = hdr || [...document.querySelectorAll('body *')].slice(0, 400).find((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return /fixed|sticky/.test(c.position) && r.top <= 1 && r.width >= vw * 0.9 && r.height <= 140 })
+  if (bar) {
+    for (const a of bar.querySelectorAll('a[href], button, [role=button]')) {
+      const r = a.getBoundingClientRect(), cs = getComputedStyle(a)
+      if (r.width < 1 || r.height < 1 || r.top > 160 || r.right <= 0 || r.left >= vw || !seen(cs) || +cs.opacity === 0) continue
+      const label = [a.getAttribute('aria-label'), a.id, typeof a.className === 'string' ? a.className : ''].join(' ')
+      if (a.hasAttribute('aria-expanded') && /menu|nav|burger|hamburger|toggle|open/i.test(label + ' ' + (a.getAttribute('aria-controls') || '')) || /burger|hamburger|menu-?toggle|nav-?toggle|mobile-?menu/i.test(label)) menu = true
+      else if (a.tagName === 'A') links++
+    }
+  }
+  // tap targets: controls a finger presses (links inside running text are exempt, as WCAG 2.5.8 allows)
+  let n = 0, u24 = 0, u44 = 0
+  for (const a of [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, [role=button], [role=tab], [role=link]')].slice(0, 800)) {
+    const r = a.getBoundingClientRect(), cs = getComputedStyle(a)
+    if (r.width < 1 || r.height < 1 || !seen(cs) || +cs.opacity === 0 || r.right <= 0 || r.left >= vw) continue
+    const p = a.parentElement
+    if (a.tagName === 'A' && p && [...p.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim().length > 12)) continue
+    n++
+    if (Math.min(r.width, r.height) < 24) u24++
+    if (Math.min(r.width, r.height) < 44) u44++
+  }
+  const pads = [...document.querySelectorAll('body *')].slice(0, 3000).map((e) => { const r = e.getBoundingClientRect(); if (r.width < vw * 0.9 || r.height < 160) return null; const p = parseFloat(getComputedStyle(e).paddingTop); return p >= 24 ? p : null }).filter(Boolean).sort((a, b) => a - b)
+  return { vw, display, body: bodyS, h1: hs('h1'), h2: hs('h2'), cols: C.length ? C[0][0] : 1, maxCols: C.length ? Math.max(...C.map(([k]) => k)) : 1, links, menu, overflow: document.documentElement.scrollWidth > vw + 2, tap: { n, u24, u44 }, gutter: [...lefts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null, pad: pads.length ? Math.round(pads[pads.length >> 1]) : null, height: document.documentElement.scrollHeight }
+}
+
+/** The element keyboard focus is on, its focused style against its resting one. Called after each Tab. */
+export function FOCUSED() {
+  const __c = document.createElement('canvas'); __c.width = __c.height = 1; const __x = __c.getContext('2d', { willReadFrequently: true }); const rgb = (v) => { if (!v || v === 'none' || v === 'transparent') return v; if (/^rgba?\(/.test(v) && !/[a-z]+\(.*[a-z]+\(/.test(v)) return v; __x.clearRect(0, 0, 1, 1); __x.fillStyle = '#000'; __x.fillStyle = v; __x.fillRect(0, 0, 1, 1); const d = __x.getImageData(0, 0, 1, 1).data; return d[3] === 255 ? 'rgb(' + d[0] + ', ' + d[1] + ', ' + d[2] + ')' : d[3] === 0 ? 'rgba(0, 0, 0, 0)' : 'rgba(' + d[0] + ', ' + d[1] + ', ' + d[2] + ', ' + +(d[3] / 255).toFixed(2) + ')' }; const fixAll = (str) => (str && /(lab|lch|oklab|oklch|color)\(/.test(str) ? str.replace(/(?:ok)?(?:lab|lch)\([^)]*\)|color\([^)]*\)/g, (m) => rgb(m)) : str)
+  const el = document.activeElement
+  if (!el || el === document.body || el === document.documentElement) return null
+  const pick = (cs) => ({ outline: cs.outlineStyle === 'none' || parseFloat(cs.outlineWidth) === 0 ? 'none' : `${cs.outlineWidth} ${cs.outlineStyle} ${fixAll(cs.outlineColor)}`, offset: cs.outlineOffset, shadow: fixAll(cs.boxShadow), bg: fixAll(cs.backgroundColor), color: fixAll(cs.color), deco: cs.textDecorationLine, border: fixAll(cs.borderTopColor) })
+  const on = pick(getComputedStyle(el))
+  const r = el.getBoundingClientRect()
+  el.blur()
+  const off = pick(getComputedStyle(el))
+  el.focus({ preventScroll: true })
+  const skip = el.tagName === 'A' && /^#/.test(el.getAttribute('href') || '') && /skip/i.test(el.textContent || '')
+  const changed = Object.keys(on).filter((k) => on[k] !== off[k])
+  return { tag: el.tagName.toLowerCase(), on, changed, visible: on.outline !== 'none' || changed.some((k) => k !== 'offset'), skip, w: Math.round(r.width), h: Math.round(r.height) }
+}
+
+/** A text field's focus style against its rest (the first field PROFILE marked). */
+export function FIELD() {
+  const __c = document.createElement('canvas'); __c.width = __c.height = 1; const __x = __c.getContext('2d', { willReadFrequently: true }); const rgb = (v) => { if (!v || v === 'none' || v === 'transparent') return v; if (/^rgba?\(/.test(v) && !/[a-z]+\(.*[a-z]+\(/.test(v)) return v; __x.clearRect(0, 0, 1, 1); __x.fillStyle = '#000'; __x.fillStyle = v; __x.fillRect(0, 0, 1, 1); const d = __x.getImageData(0, 0, 1, 1).data; return d[3] === 255 ? 'rgb(' + d[0] + ', ' + d[1] + ', ' + d[2] + ')' : d[3] === 0 ? 'rgba(0, 0, 0, 0)' : 'rgba(' + d[0] + ', ' + d[1] + ', ' + d[2] + ', ' + +(d[3] / 255).toFixed(2) + ')' }; const fixAll = (str) => (str && /(lab|lch|oklab|oklch|color)\(/.test(str) ? str.replace(/(?:ok)?(?:lab|lch)\([^)]*\)|color\([^)]*\)/g, (m) => rgb(m)) : str)
+  const el = document.querySelector('[data-taste-input="0"]')
+  if (!el) return null
+  const pick = (cs) => ({ outline: cs.outlineStyle === 'none' || parseFloat(cs.outlineWidth) === 0 ? 'none' : `${cs.outlineWidth} ${cs.outlineStyle} ${fixAll(cs.outlineColor)}`, shadow: fixAll(cs.boxShadow), border: `${cs.borderTopWidth} ${fixAll(cs.borderTopColor)}`, bg: fixAll(cs.backgroundColor) })
+  const off = pick(getComputedStyle(el))
+  el.focus({ preventScroll: true })
+  const on = pick(getComputedStyle(el))
+  el.blur()
+  const ph = fixAll(getComputedStyle(el, '::placeholder').color)
+  return { on, off, changed: Object.keys(on).filter((k) => on[k] !== off[k]), placeholder: ph }
+}
+
+/** The first screen's colours as they render now: the ground, text, fills and lines (read once per colour scheme). */
+export function SCHEME() {
+  const __c = document.createElement('canvas'); __c.width = __c.height = 1; const __x = __c.getContext('2d', { willReadFrequently: true }); const rgb = (v) => { if (!v || v === 'none' || v === 'transparent') return v; if (/^rgba?\(/.test(v) && !/[a-z]+\(.*[a-z]+\(/.test(v)) return v; __x.clearRect(0, 0, 1, 1); __x.fillStyle = '#000'; __x.fillStyle = v; __x.fillRect(0, 0, 1, 1); const d = __x.getImageData(0, 0, 1, 1).data; return d[3] === 255 ? 'rgb(' + d[0] + ', ' + d[1] + ', ' + d[2] + ')' : d[3] === 0 ? 'rgba(0, 0, 0, 0)' : 'rgba(' + d[0] + ', ' + d[1] + ', ' + d[2] + ', ' + +(d[3] / 255).toFixed(2) + ')' }; const fixAll = (str) => (str && /(lab|lch|oklab|oklch|color)\(/.test(str) ? str.replace(/(?:ok)?(?:lab|lch)\([^)]*\)|color\([^)]*\)/g, (m) => rgb(m)) : str)
+  const vw = innerWidth, vh = innerHeight
+  const ink = new Map(), fill = new Map(), line = new Map()
+  const add = (m, k, w) => m.set(k, (m.get(k) || 0) + w)
+  const clear = (c) => !c || /rgba\(0, 0, 0, 0\)|transparent/.test(c)
+  for (const el of document.body.querySelectorAll('*')) {
+    const r = el.getBoundingClientRect()
+    if (r.bottom < 0 || r.top > vh * 2 || r.width < 1 || r.height < 1) continue
+    const cs = getComputedStyle(el)
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue
+    let own = ''
+    for (const n of el.childNodes) if (n.nodeType === 3) own += n.textContent
+    own = own.trim()
+    if (own) add(ink, fixAll(cs.color), own.length)
+    if (!clear(cs.backgroundColor)) add(fill, fixAll(cs.backgroundColor), Math.min(r.width, vw) * Math.min(r.height, vh) / 1000)
+    if (parseFloat(cs.borderTopWidth) > 0 && !clear(cs.borderTopColor) && cs.borderTopStyle !== 'none') add(line, fixAll(cs.borderTopColor), 1)
+  }
+  const de = getComputedStyle(document.documentElement), b = getComputedStyle(document.body)
+  const top = (m, n) => [...m].sort((a, b) => b[1] - a[1]).slice(0, n).map(([v, n]) => ({ v, n: Math.round(n) }))
+  // the ground is what a person sees behind things: at a grid of points, the first opaque fill under the pointer
+  const pts = new Map()
+  for (let gx = 0; gx < 8; gx++) for (let gy = 0; gy < 5; gy++) {
+    const x = (gx + 0.5) * vw / 8, y = (gy + 0.5) * vh / 5
+    for (const e of document.elementsFromPoint(x, y)) { const c = getComputedStyle(e); if (/url\(|gradient/.test(c.backgroundImage) || /^(IMG|VIDEO|CANVAS)$/.test(e.tagName)) break; const v = fixAll(c.backgroundColor); const a = (v.match(/rgba\([^)]*,\s*([\d.]+)\)/) || [, 1])[1]; if (!clear(v) && +a > 0.6) { add(pts, v, 1); break } }
+  }
+  const seenG = top(pts, 1)[0]
+  return { ground: seenG && seenG.n >= 8 ? seenG.v : fixAll(clear(b.backgroundColor) ? (clear(de.backgroundColor) ? 'rgb(255, 255, 255)' : de.backgroundColor) : b.backgroundColor), ink: top(ink, 6), fill: top(fill, 8), line: top(line, 4) }
+}

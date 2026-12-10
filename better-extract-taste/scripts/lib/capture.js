@@ -2,7 +2,8 @@
 import { mkdirSync, writeFileSync, readFileSync, copyFileSync, existsSync, readdirSync, rmSync, linkSync } from 'node:fs'
 import { join, extname, basename } from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { INIT, CONSENT, STILL, UNROLL, SCAN, TARGETS, SNAP, DIGEST, EXPORT, SMOOTHLIB, WHEEL, BLENDS, CURSOR_ON, CURSOR_OFF, HOVERS, HOV_ON, HOV_MARK, HOV_END } from './inpage.js'
+import { INIT, CONSENT, STILL, UNROLL, SCAN, TARGETS, SNAP, DIGEST, EXPORT, SMOOTHLIB, WHEEL, BLENDS, CURSOR_ON, CURSOR_OFF, HOVERS, HOV_ON, HOV_MARK, HOV_END, PROFILE, RESP, FOCUSED, FIELD, SCHEME } from './inpage.js'
+import { parse, light, dist } from './color.js'
 import { analyse } from './motion.js'
 import { smoothOf, cursorOf, textFxOf, introOf, hoverFxOf, hoverSummary, blendOf } from './motionx.js'
 import { kmeans, hex } from './color.js'
@@ -219,6 +220,8 @@ export async function captureUrl(browser, ref, dir, log) {
     return out.slice(0, 4)
   }).catch((e) => { dbg('marks failed: ' + e.message); return [] })
   writeFileSync(join(dir, 'source.png'), source)
+  // stylesheets the page cannot read (another origin): fetched outside the page, so breakpoints and scheme rules are not missed
+  const sheetsP = foreignSheets(page, ctx).catch(() => [])
   await sleep(Math.max(0, 1600 - (Date.now() - loadStart - 900)))
   // keep filming through the scroll scan (every 2nd frame, smaller) so moments can be shown beside their source
   // the blank white frames before first paint go: a film (and its first clip) never opens on a flash
@@ -281,6 +284,9 @@ export async function captureUrl(browser, ref, dir, log) {
   const lib = await page.evaluate(SMOOTHLIB).catch(() => null)
   const blends = await page.evaluate(BLENDS).catch(() => [])
   dbg('blends done')
+  const prof = await page.evaluate(PROFILE, await sheetsP).catch((e) => { dbg('profile failed: ' + e.message); return null })
+  const at1440 = await page.evaluate(RESP).catch(() => null)
+  dbg('profile done')
   ctx.on('page', (p) => p.close().catch(() => {}))
   const targets = await page.evaluate(TARGETS).catch(() => [])
   const hover = []
@@ -347,6 +353,10 @@ export async function captureUrl(browser, ref, dir, log) {
   } catch (e) { dbg('cursor failed: ' + e.message) }
   dbg('cursor done')
   const raw = await page.evaluate(EXPORT)
+  // the same page at phone and tablet widths, in their own contexts while this one finishes (motion is already recorded)
+  const widthsP = captureWidths(browser, url, dir, dbg)
+  // keyboard focus, a field's focus and the other colour scheme: after EXPORT, so none of it reads as motion
+  const after = prof ? await afterExport(page, prof).catch((e) => { dbg('after export failed: ' + e.message); return {} }) : {}
   await ctx.close().catch(() => {})
 
   const win = { scroll1, scroll2: [scan.pass2.t0, scan.pass2.t1], hover: [...hover.map((h) => ({ i: h.i, el: h.el, t0: h.t0, t1: h.t1 })), ...hxWin], stops: scan.stops, vw: 1440 }
@@ -407,6 +417,9 @@ export async function captureUrl(browser, ref, dir, log) {
   }
   await actx.close()
   dbg('video done')
+  const widths = await widthsP
+  dbg('widths done')
+  const profile = prof ? { ...prof, ...after, widths: [...widths, at1440 && { ...at1440, shot: 'source.png' }].filter(Boolean) } : null
   return {
     ref, kind: 'url', url, title: digest.title, size: [1440, 900], digest, motion, hover, errors: errors.slice(0, 5),
     pixels: { page: kmeans(pagePx.filter((_, i) => !blank.includes(i + 1)).flatMap((p) => p.px), 12).map((c) => ({ hex: hex(c.rgb), share: +c.share.toFixed(4) })), first: kmeans(srcPx.px, 10).map((c) => ({ hex: hex(c.rgb), share: +c.share.toFixed(4) })) },
@@ -417,8 +430,81 @@ export async function captureUrl(browser, ref, dir, log) {
     // film: where the film sits on the page, [from s, to s, scrollY] runs read from each frame's own scroll offset
     shots: { source: 'source.png', video, pages: pages.map((_, i) => `page-${i + 1}.jpg`), film: video ? frames.reduce((a, f) => { const t = +(f.ts - frames[0].ts).toFixed(2), l = a.at(-1); if (l && Math.abs(l[2] - f.sy) <= 2) l[1] = t; else { if (l) l[1] = t; a.push([t, t, f.sy]) } return a }, []).filter((r) => r[1] - r[0] >= 0.05).slice(0, 200) : null },
     timing: { load: loadMs, total: Date.now() - t0, scanned: scan.height, page: scan.full, ...(inner ? { container: inner.el } : {}) },
-    text, marks, textBoxes, ...(blank.length ? { blank } : {}),
+    text, marks, textBoxes, ...(blank.length ? { blank } : {}), profile,
   }
+}
+
+/** the text of up to 8 stylesheets the page may not read (cross-origin), fetched by the context's own request client */
+async function foreignSheets(page, ctx) {
+  const hrefs = await page.evaluate(() => [...document.styleSheets].filter((s) => { try { void s.cssRules; return false } catch { return !!s.href } }).map((s) => s.href).slice(0, 8))
+  const out = await Promise.all(hrefs.map((h) => ctx.request.get(h, { timeout: 4000 }).then(async (r) => (r.ok() ? (await r.text()).slice(0, 3e6) : '')).catch(() => '')))
+  return out.filter(Boolean)
+}
+
+const lightOf = (c) => { const p = parse(c); return p ? light(p) : 1 }
+/** focus rings by keyboard, a field's focus, and the other colour scheme when the CSS has one */
+async function afterExport(page, prof) {
+  await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation-play-state: paused !important; }' }).catch(() => {})
+  await page.evaluate(() => { scrollTo(0, 0); document.activeElement?.blur?.() })
+  const focus = []
+  for (let i = 0; i < 5; i++) {
+    await page.keyboard.press('Tab')
+    await sleep(60)
+    const f = await page.evaluate(FOCUSED).catch(() => null)
+    if (f) focus.push(f)
+  }
+  const field = await page.evaluate(FIELD).catch(() => null)
+  // the other scheme: a prefers-color-scheme rule first, then a class or attribute toggle the CSS names
+  const base = await page.evaluate(SCHEME)
+  const dark0 = lightOf(base.ground) < 0.5, want = dark0 ? 'light' : 'dark'
+  const differs = (s) => { const a = parse(s.ground), b = parse(base.ground), i = parse(s.ink[0]?.v), j = parse(base.ink[0]?.v); return (a && b && dist(a, b) > 0.05) || (i && j && dist(i, j) > 0.1) }
+  let alt = null, via = ''
+  if ((want === 'dark' ? prof.scheme.darkRules : prof.scheme.lightRules) > 0) {
+    await page.emulateMedia({ colorScheme: want }).catch(() => {})
+    await sleep(250)
+    const s = await page.evaluate(SCHEME).catch(() => null)
+    if (s && differs(s)) { alt = s; via = 'prefers-color-scheme' }
+    else await page.emulateMedia({ colorScheme: dark0 ? 'dark' : 'light' }).catch(() => {})
+  }
+  const tg = !alt && prof.scheme.toggles.find((t) => (want === 'light') === /\|light$/.test(t.v))
+  if (tg) {
+    const sel = tg.v.replace(/\|light$/, '')
+    await page.evaluate(({ sel, want }) => {
+      const cls = sel.match(/^\.([\w-]+)/)?.[1], at = sel.match(/^\[([\w-]+)[^=]*=([\w-]+)\]/)
+      for (const el of [document.documentElement, document.body]) {
+        if (cls) { const other = want === 'dark' ? /(^|-)light($|-)/ : /(^|-)dark($|-)/; for (const c of [...el.classList]) if (other.test(c)) el.classList.remove(c); el.classList.add(cls) }
+        if (at) el.setAttribute(at[1], at[2])
+      }
+    }, { sel, want }).catch(() => {})
+    await sleep(200)
+    const s = await page.evaluate(SCHEME).catch(() => null)
+    if (s && differs(s)) { alt = s; via = sel }
+  }
+  return { focus, field, schemes: { base, from: dark0 ? 'dark' : 'light', alt, via } }
+}
+
+const PHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'
+/** phone (390) and tablet (768) widths: RESP and a first-screen shot each, in parallel, about 6 s in all */
+async function captureWidths(browser, url, dir, dbg) {
+  const one = async (w, h, phone) => {
+    const t0 = Date.now()
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: phone, hasTouch: phone, locale: 'en-US', userAgent: phone ? PHONE_UA : 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36' })
+    try {
+      await ctx.route(/\.(mp4|webm|mov|m3u8|m4s)(\?|$)/i, (r) => r.abort()).catch(() => {})
+      const page = await ctx.newPage()
+      try { await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 }) } catch (e) { if (!/Timeout/.test(e.message)) throw e }
+      await Promise.race([page.waitForLoadState('load').catch(() => {}), sleep(5000)])
+      await Promise.race([page.evaluate(() => document.fonts.ready.then(() => 1)).catch(() => {}), sleep(1500)])
+      await sleep(700)
+      if (await page.evaluate(CONSENT).catch(() => '')) await sleep(300)
+      const r = await page.evaluate(RESP)
+      const name = `w${w}.jpg`
+      writeFileSync(join(dir, name), await page.screenshot({ type: 'jpeg', quality: 72 }))
+      dbg(`width ${w} took ${Date.now() - t0}ms`)
+      return { ...r, shot: name }
+    } catch (e) { return { vw: w, error: String(e.message).slice(0, 120) } } finally { await ctx.close().catch(() => {}) }
+  }
+  return Promise.all([one(390, 844, true), one(768, 1024, false)])
 }
 
 export async function captureImage(browser, file, dir) {
