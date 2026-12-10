@@ -109,7 +109,8 @@ export function toTailwind(md, from) {
 export function toSkill(md, from) {
   const t = parseTaste(md, from)
   const slug = slugOf(t.name)
-  const desc = `Build UI in the ${t.name} taste (${t.from}${t.feels ? ': ' + t.feels.replace(/["\n]/g, '') : ''}). Use for any page, component, screen or restyle that should look and move like it: hold its tokens, type scale, rules and motion.`
+  // the description is what an agent matches on: the taste's own name and feel, not the site it came from
+  const desc = `Build UI in the ${t.name} taste${t.feels ? ' (' + t.feels.replace(/["\n]/g, '').replace(/[.!\s]+$/, '') + ')' : ''}. Use for any page, component, screen or restyle that should look and move like it: hold its tokens, type scale, rules and motion.`
   const body = md
     .replace(/^# Taste · .+\n.+\n/, '')
     // sections still waiting for an agent (TODO) are left out: the skill carries only what was measured or written
@@ -123,11 +124,11 @@ description: "${desc.replace(/"/g, "'")}"
 
 # ${t.name}
 
-Measured from ${t.from}. Before writing UI:
+Measured from ${t.from}${/\bfrom [AB]\b/.test(md) ? ' ("from A" marks the first of these, "from B" the second)' : ''}. Before writing UI:
 1. Paste tokens.css (or the :root block below and its Load link) into the global stylesheet, or use tailwind.config.js.
 2. Set every text style from the Type table, every colour from a token, every duration and curve from Motion.
 3. Hold each Rule and Avoid. Where this file is silent, choose the plainer option that keeps its numbers.
-4. Never bring in the source's name, words, logo or pictures.
+4. Never bring in a source's name, words, logo or pictures.
 ${body.replace(/\n{3,}/g, '\n\n')}`
 }
 
