@@ -304,7 +304,7 @@ function motionOf(cap) {
     hoverMoves: moves.slice(0, 4),
     scrub: (m.scrub || []).slice(0, 3), pins: (m.pins || []).slice(0, 2), ambient: cap.ambient, media: (m.media || []).slice(0, 3),
     // infinite CSS loops, then moves nobody triggered (tickers, carousels on a timer): loops, never Enter or a moment
-    loops: [...(m.loops || []), ...(m.cycles || []).map((p) => ({ name: momentName(p), duration: p.duration, easing: compactEase(p.easing.css), dom: p.dom, props: p.props, ambient: true }))].slice(0, 3),
+    loops: [...(m.loops || []), ...(m.cycles || []).map((p) => ({ name: momentName(p), duration: p.duration, easing: compactEase(p.easing.css), dom: p.dom, props: p.props, ambient: true }))].filter((l, i, a) => a.findIndex((x) => x.name === l.name && x.duration === l.duration && x.easing === l.easing && x.dom === l.dom) === i).slice(0, 3),
     eases: tr.slice(0, 6),
     moves: m.counts?.exact || 0,
   }
