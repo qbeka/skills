@@ -7,7 +7,7 @@ The original is ibelick/extract-taste (MIT), cloned the same day.
 
 | | Original | better-extract-taste |
 |---|---|---|
-| SKILL.md | 13,839 chars | 6,469 chars (47%) |
+| SKILL.md | 13,839 chars | 6,461 chars (47%) |
 | Pieces the agent writes by hand | all of them (Palette, Fonts, Type scale, elements, Motion, Signature, Application) | Feels/Rules/Avoid/Copy, 1 Signature piece, proof.html |
 
 ## Script time, same references
