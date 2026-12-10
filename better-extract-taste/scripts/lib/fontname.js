@@ -22,8 +22,10 @@ function nameTable(t) {
   return found[16] || found[1] || null
 }
 
-/** a family name, not a copyright line, foundry credit or licence note that a subsetter left in the name slot */
-export const familyLike = (s) => !!s && s.trim().length >= 2 && s.length <= 40 && !/copyright|©|\(c\)|foundry|reserved|licen[cs]e|trademark|https?:|www\.|\.com\b/i.test(s) && /^[\p{L}\p{N} ._'&+-]+$/u.test(s.trim())
+/** a family name, not a copyright line, foundry credit or licence note that a subsetter left in the name slot,
+ *  nor the scrambled string an obfuscated web font carries ("Stouawxlkxpxuzlkldekjtmjnzc": a long consonant run, few vowels) */
+const scrambled = (s) => s.split(/[\s._-]+/).some((w) => w.length >= 10 && /[b-df-hj-np-tv-xz]{5,}/i.test(w) && (w.match(/[aeiouy]/gi) || []).length / w.length < 0.2)
+export const familyLike = (s) => !!s && s.trim().length >= 2 && s.length <= 40 && !/copyright|©|\(c\)|foundry|reserved|licen[cs]e|trademark|https?:|www\.|\.com\b/i.test(s) && /^[\p{L}\p{N} ._'&+-]+$/u.test(s.trim()) && !scrambled(s)
 
 export function fontName(buf) {
   const sig = buf.toString('latin1', 0, 4)

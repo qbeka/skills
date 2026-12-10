@@ -38,6 +38,9 @@ test('a copyright line in the family slot is not a family name', () => {
   assert.equal(fontName(sfnt([[1, 'All rights reserved']])), null)
   assert.equal(fontName(sfnt([[16, 'Copyright 2020 Foundry'], [1, 'Sohne']])), 'Sohne')
   assert.equal(fontName(sfnt([[1, 'Newsreader']])), 'Newsreader')
+  // an obfuscated web font scrambles its name table; the CSS family is the better name
+  assert.equal(fontName(sfnt([[1, 'Stouawxlkxpxuzlkldekjtmjnzc']])), null)
+  assert.equal(fontName(sfnt([[1, 'Knightsbridge Grotesk']])), 'Knightsbridge Grotesk')
 })
 
 // Round 5 review: a canvas cannot draw -apple-system, so the probe measured the default serif and the token read "Inter", Georgia, serif
