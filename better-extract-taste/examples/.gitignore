@@ -1,2 +1,4 @@
 node_modules/
 dist/
+# live captures from the page: someone else's site, never committed
+runs/
