@@ -85,6 +85,8 @@ export default {
         "enter": "700ms"
       },
       "transitionTimingFunction": {
+        "moment-1": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "moment-2": "cubic-bezier(0.25, 0.1, 0.25, 1)",
         "DEFAULT": "ease",
         "enter": "cubic-bezier(0.455, 0.03, 0.515, 0.955)"
       }

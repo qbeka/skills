@@ -1,6 +1,6 @@
 ---
 name: harbour-light-taste
-description: "Build UI in the harbour light taste (site: clean white pages, serif headlines and cards that land with a small bounce). Use for any page, component, screen or restyle that should look and move like it: hold its tokens, type scale, rules and motion."
+description: "Build UI in the harbour light taste (clean white pages, serif headlines and cards that land with a small bounce). Use for any page, component, screen or restyle that should look and move like it: hold its tokens, type scale, rules and motion."
 ---
 
 # harbour light
@@ -9,7 +9,7 @@ Measured from site. Before writing UI:
 1. Paste tokens.css (or the :root block below and its Load link) into the global stylesheet, or use tailwind.config.js.
 2. Set every text style from the Type table, every colour from a token, every duration and curve from Motion.
 3. Hold each Rule and Avoid. Where this file is silent, choose the plainer option that keeps its numbers.
-4. Never bring in the source's name, words, logo or pictures.
+4. Never bring in a source's name, words, logo or pictures.
 
 Feels: clean white pages, serif headlines and cards that land with a small bounce
 

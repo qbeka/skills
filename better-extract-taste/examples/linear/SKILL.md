@@ -1,6 +1,6 @@
 ---
 name: midnight-ledger-taste
-description: "Build UI in the midnight ledger taste (linear.app: precise and nocturnal; near-black ground, two inks, light-lifted panels and motion that settles rather than bounces). Use for any page, component, screen or restyle that should look and move like it: hold its tokens, type scale, rules and motion."
+description: "Build UI in the midnight ledger taste (precise and nocturnal; near-black ground, two inks, light-lifted panels and motion that settles rather than bounces). Use for any page, component, screen or restyle that should look and move like it: hold its tokens, type scale, rules and motion."
 ---
 
 # midnight ledger
@@ -9,7 +9,7 @@ Measured from linear.app. Before writing UI:
 1. Paste tokens.css (or the :root block below and its Load link) into the global stylesheet, or use tailwind.config.js.
 2. Set every text style from the Type table, every colour from a token, every duration and curve from Motion.
 3. Hold each Rule and Avoid. Where this file is silent, choose the plainer option that keeps its numbers.
-4. Never bring in the source's name, words, logo or pictures.
+4. Never bring in a source's name, words, logo or pictures.
 
 Feels: precise and nocturnal; near-black ground, two inks, light-lifted panels and motion that settles rather than bounces
 
