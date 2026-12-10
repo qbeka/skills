@@ -348,7 +348,7 @@ export function DIGEST() {
       const frame = r.height > r.width * 1.15 && rad > 40
       const control = /^(button|a|input|select|textarea)$/.test(tag) || el.getAttribute('role') === 'button'
       const boxed = !clear(cs.backgroundColor) || (parseFloat(cs.borderTopWidth) > 0 && !clear(cs.borderTopColor)) || (cs.boxShadow !== 'none' && !/^rgba\(0, 0, 0, 0\)/.test(cs.boxShadow))
-      const role = media || frame ? null : control && r.height < 64 && r.width > 12 && (boxed || rad > 0) ? 'control' : boxed && r.width >= 120 && r.width < vw * 0.7 && r.height >= 80 && r.height < 900 ? 'card' : null
+      const role = media || frame ? null : control && r.height < 64 && r.width > 12 && (boxed || rad > 0) ? 'control' : boxed && r.width >= 120 && r.width < vw * 0.7 && r.height >= 80 && r.height < 900 ? 'card' : boxed && rad > 0 && r.width >= vw * 0.7 && r.width < vw - 16 && r.height >= 200 ? 'panel' : null
       if (role && (rad > 0 || role === 'card' || boxed)) add(radius, role + '|' + cs.borderTopLeftRadius, 1, { tag, h: Math.round(r.height), role })
     }
     if (cs.boxShadow !== 'none' && !/^(rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, )?)+$/.test(fixAll(cs.boxShadow).replace(/rgba\(0, 0, 0, 0\)[^,]*0px 0px 0px 0px/g, 'rgba(0, 0, 0, 0) 0px 0px 0px 0px'))) add(shadow, fixAll(cs.boxShadow).split(/,(?![^(]*\))/).filter((x) => !/rgba\(0, 0, 0, 0\)/.test(x)).join(',').trim(), 1, { tag: el.tagName.toLowerCase() })

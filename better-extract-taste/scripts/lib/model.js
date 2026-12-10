@@ -267,7 +267,7 @@ export async function resolveFonts(d, type) {
 }
 
 function shapeOf(d, hover = []) {
-  const rad = (d.radius || []).map((r) => ({ v: parseFloat(String(r.v).split('|').pop()) > 900 ? 999 : Math.round(parseFloat(String(r.v).split('|').pop())), n: r.n, tag: r.tag, h: r.h, role: r.role }))
+  const rad = (d.radius || []).map((r) => ({ v: parseFloat(String(r.v).split('|').pop()) > 900 ? 999 : Math.round(parseFloat(String(r.v).split('|').pop())), n: r.n, tag: r.tag, h: r.h, role: r.role, pct: /%/.test(String(r.v)) }))
   const roles = rad.some((r) => r.role)
   // a control whose corner is half its height or more is a pill, whatever the number
   const ctl = rad.filter((r) => (roles ? r.role === 'control' : /^(button|a|input|select|textarea)$/.test(r.tag) && r.h < 64)).map((r) => ({ ...r, v: r.h && r.v >= r.h / 2 - 0.5 ? 999 : r.v }))
@@ -278,7 +278,12 @@ function shapeOf(d, hover = []) {
   const control = seen.length ? { v: seen[0], n: seen.length } : sum(ctl)[0]
   // a card corner is one that 3 or more cards share (a lone rounded box is a mockup or a one-off)
   // a rounded card that 3 or more share beats square wrappers (full-width sections count as boxes too, and say nothing about cards)
-  const cards = roles ? sum(rad.filter((r) => r.role === 'card' && r.v !== 999)).filter((c) => c.n >= 3) : []
+  // (two big rounded panels count as much as three small cards: a page of two navy panels on white has rounded cards)
+  const big = new Set(rad.filter((r) => r.role === 'card' && !r.pct && r.h >= 300 && r.n >= 2 && r.v > 0 && r.v !== 999).map((r) => r.v))
+  const cards = roles ? sum(rad.filter((r) => r.role === 'card' && !r.pct && r.v !== 999)).filter((c) => c.n >= 3 || big.has(c.v)) : []
+  // wide rounded panels inset from the edge (a white page of navy panels) give the card corner when no rounded card does
+  const panels = sum(rad.filter((r) => r.role === 'panel' && !r.pct && r.v > 0 && r.v !== 999))
+  if (roles && panels[0] && !cards.some((c) => c.v > 0)) cards.unshift(panels[0])
   const card = roles ? cards.find((c) => c.v > 0) || cards[0]
     : rad.filter((r) => r.v !== 999 && r.v !== control?.v && (r.h >= 80 || /^(div|section|article|li)$/.test(r.tag))).sort((a, b) => b.n - a.n)[0]
   const pill = sum(ctl).some((r) => r.v === 999 && r.n >= 2)
