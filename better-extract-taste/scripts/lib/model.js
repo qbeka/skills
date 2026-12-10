@@ -1,5 +1,6 @@
 import { remoteFontName } from './fontname.js'
 import { assign, owned, FACETS } from './assign.js'
+import { profileOf } from './profile.js'
 // capture.json → one ref's taste (palette by role, type, fonts, shape, space, motion), then blend refs by weight.
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -455,7 +456,8 @@ export async function derive(cap) {
   const shape = shapeOf(cap.digest, cap.hover)
   const type = typeOf(cap.digest)
   const fonts = await resolveFonts(cap.digest, type)
-  return { ref: cap.ref, kind: 'url', title: cap.title, size: cap.size, ...pal, type, fonts, shape, space: spaceOf(cap.digest), motion: motionOf(cap), controls: controlsOf(cap), look: lookOf(cap, pal, shape) }
+  const space = spaceOf(cap.digest), controls = controlsOf(cap)
+  return { ref: cap.ref, kind: 'url', title: cap.title, size: cap.size, ...pal, type, fonts, shape, space, motion: motionOf(cap), controls, look: lookOf(cap, pal, shape), profile: profileOf(cap, { palette: pal.palette, type, fonts, shape, space, controls }) }
 }
 
 /** a measured entrance as the token shape the renderer uses */
@@ -618,6 +620,8 @@ export function blend(refs, weights) {
     refs: order.map((o) => ({ ref: o.r.ref, kind: o.r.kind, nameHash: namesOf(o.r).filter((w) => !hostWords(o.r.ref).includes(w.toLowerCase())).map(nameHash), w: Math.round(o.w * 100), i: o.i, size: o.r.size, ground: o.r.ground, dark: o.r.dark, slug: o.r.slug, shots: o.r.shots, videoStart: o.r.videoStart ?? null, s: o.s, L: o.L })),
     lead: lead.ref, dark: lead.dark, blendMap, owner, diff: d, shared: FACETS.filter((f) => owner[f] != null && !own.includes(f)), palette, type, fonts,
     shape: shapeRef?.shape || null, space, motion, controls: ctrlRef?.controls || [], imagery: lead.imagery, look: lead.look || null,
+    // the fuller profile describes one page whole: the structure ref's
+    profile: lead.profile || null, profileFrom: lead.profile ? refs.indexOf(lead) : null,
   }
 }
 const ROLE_ORDER = ['display', 'heading', 'body', 'accent-face', 'small', 'label', 'mono']

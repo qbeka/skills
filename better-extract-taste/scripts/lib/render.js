@@ -6,6 +6,7 @@ import { tokens, shadowNote } from './model.js'
 import { assign } from './assign.js'
 import { easingFn } from './fit.js'
 import { parse, light, contrast, over, oklab } from './color.js'
+import { profileMd } from './profile.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -56,18 +57,20 @@ export function tasteMd(t, name, keep = {}) {
   // Feels, Rules and Avoid start as drafts written from the numbers; the agent checks them against the screenshots
   const dr = multi ? {} : drafts(t)
   keep = { ...keep, feels: keep.feels || dr.feels, rules: keep.rules || dr.rules, avoid: keep.avoid || dr.avoid }
+  // the fuller profile: signature moves up top (kept once written), the measured detail after Look
+  const prof = profileMd(t, keep.signature, multi && t.profileFrom != null ? letter(t, t.profileFrom) : '')
   return `# Taste · ${name}
 ${srcs} · captured ${localDate()}
 ${map ? `\nBlend map: ${map}\n` : ''}
 Feels: ${keep.feels || TODO + ' one line, plain words'}
-
+${prof.top}
 ## Tokens
 \`\`\`css
 :root {
 ${css}
 }
 \`\`\`
-${type ? `\n## Type\n| role | face | weight | size/line | tracking |\n|---|---|---|---|---|\n${type}\n\nLoad: \`${fontLink({ ...t, facetVars: null }).split('\n').pop()}\`\n` : keep.load ? `\nLoad: \`${keep.load}\`\n` : ''}${shape ? `\n## Shape and space\n${shape}\n` : ''}${look ? `\n## Look\n${look}\n` : ''}${motion ? `\n## Motion\n${motion}\n` : ''}
+${type ? `\n## Type\n| role | face | weight | size/line | tracking |\n|---|---|---|---|---|\n${type}\n\nLoad: \`${fontLink({ ...t, facetVars: null }).split('\n').pop()}\`\n` : keep.load ? `\nLoad: \`${keep.load}\`\n` : ''}${shape ? `\n## Shape and space\n${shape}\n` : ''}${look ? `\n## Look\n${look}\n` : ''}${prof.rest}${motion ? `\n## Motion\n${motion}\n` : ''}
 ## Rules
 ${keep.rules || `- ${TODO} 3 to 6 rules, one line each, each with a number${multi ? '; one per ref at 30% or more saying what it brings' : ''}`}
 
@@ -205,12 +208,14 @@ export function readKeep(md) {
   const feels = (md.match(/^Feels:\s*(.+)$/m) || [])[1]
   const rules = (md.match(/## Rules\n([\s\S]*?)(\n## |\s*$)/) || [])[1]
   const avoid = (md.match(/## Avoid\n([\s\S]*?)(\n## |\s*$)/) || [])[1]
+  // signature moves: the numbered lines, once an agent has kept or rewritten them
+  const sig = ((md.match(/## Signature moves\n([\s\S]*?)(\n## |\s*$)/) || [])[1] || '').split('\n').filter((l) => /^\d+\.\s/.test(l)).join('\n')
   const ok = (s) => (s && !s.includes(TODO) ? s.trim() : undefined)
   const vars = [...rootFromMd(md).matchAll(/^\s*(--[\w-]+):\s*([^;]+);\s*(?:\/\*\s*(.*?)\s*\*\/)?/gm)].map((m) => [m[1], m[2].trim(), m[3]])
   const load = (md.match(/^Load: `(.+)`$/m) || [])[1]
   const copy = {}
   for (const k of COPY_KEYS) { const v = (md.match(new RegExp(`^- ${k}:\\s*(.+)$`, 'm')) || [])[1]; if (v && !v.includes(TODO)) copy[k] = v.trim() }
-  return { feels: ok(feels), rules: ok(rules), avoid: ok(avoid), vars, load, copy }
+  return { feels: ok(feels), rules: ok(rules), avoid: ok(avoid), signature: ok(sig), vars, load, copy }
 }
 
 export function rootFromMd(md) {
