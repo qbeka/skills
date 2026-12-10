@@ -36,7 +36,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 40px 120px; }
 .spin { width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; border: 1.5px solid var(--line-hi); border-top-color: var(--ink); animation: spin 700ms linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.cmd { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 10px; background: var(--sub); }
+.cmd { min-width: 0; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 10px; background: var(--sub); }
 .cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; color: var(--ink); scrollbar-width: none; }
 .cmd button, .tabs .act { flex: none; height: 26px; padding: 0 10px; border-radius: 7px; font-size: 12px; color: var(--soft); box-shadow: inset 0 0 0 1px var(--line-hi); background: #fff; transition: color 120ms; }
 .cmd button:hover, .tabs .act:hover { color: var(--ink); }
@@ -113,7 +113,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 40px 120px; }
 .tabs .act.strong { background: var(--ink); color: #fff; box-shadow: none; }
 .code { margin: 14px 0 0; max-height: 460px; overflow: auto; padding: 18px 20px; border-radius: 12px; background: var(--sub); font-size: 12px; line-height: 19px; white-space: pre; }
 
-.install { margin: 96px auto 0; display: grid; gap: 8px; max-width: 760px; }
+.install { margin: 96px auto 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 760px; }
 .install h2 { margin: 0 0 6px; font-size: 12px; font-weight: 450; color: var(--soft); }
 .report:not([hidden]) ~ .install { margin: 72px 0 0; }
 /* the open panel keeps its own column on wide screens, so it never sits on the report */
