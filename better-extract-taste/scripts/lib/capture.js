@@ -2,8 +2,9 @@
 import { mkdirSync, writeFileSync, readFileSync, copyFileSync, existsSync, readdirSync, rmSync, linkSync } from 'node:fs'
 import { join, extname, basename } from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { INIT, CONSENT, STILL, UNROLL, SCAN, TARGETS, SNAP, DIGEST, EXPORT } from './inpage.js'
+import { INIT, CONSENT, STILL, UNROLL, SCAN, TARGETS, SNAP, DIGEST, EXPORT, SMOOTHLIB, WHEEL, BLENDS, CURSOR_ON, CURSOR_OFF, HOVERS, HOV_ON, HOV_MARK, HOV_END } from './inpage.js'
 import { analyse } from './motion.js'
+import { smoothOf, cursorOf, textFxOf, introOf, hoverFxOf, hoverSummary, blendOf } from './motionx.js'
 import { kmeans, hex } from './color.js'
 import { momentTiming, host } from './render.js'
 import { bezier } from './fit.js'
@@ -124,6 +125,8 @@ async function mediaMotion(ctx, frames, media, vh = 900) {
   for (const m of media) {
     e0 = Date.now()
     if (Date.now() - t0 > 6000) break
+    // a <video> plays its own footage: named, never timed or fitted as a move of the page
+    if (m.tag === 'video') { out.push({ y: m.y, tag: 'video', video: true, measured: false, pinned: m.pinned }); continue }
     let best = null
     for (const run of runs) {
       if (late()) break
@@ -249,6 +252,20 @@ export async function captureUrl(browser, ref, dir, log) {
 
   // scroll passes
   const scroll1 = await page.evaluate(() => window.__taste.now())
+  // smooth scroll: one wheel turn from the top, and where the content goes frame by frame
+  let wheel = null
+  try {
+    await page.evaluate(() => { window.__taste.phase = 'scroll1'; scrollTo(0, 0) })
+    await page.mouse.move(720, 450)
+    const rec = page.evaluate(WHEEL, 1300)
+    await sleep(50)
+    await page.mouse.wheel(0, 360)
+    wheel = await rec
+    await page.mouse.move(2, 2)
+    await page.evaluate(() => scrollTo(0, 0))
+    await sleep(150)
+  } catch (e) { dbg('wheel failed: ' + e.message) }
+  dbg('wheel done')
   const inner = await page.evaluate(UNROLL).catch(() => null)
   if (inner) { log(`${ref}: scrolls inside ${inner.el}, unrolled to ${inner.page}px`); await sleep(200) }
   const scan = await page.evaluate(SCAN, { cap: 9000, jump: 750, step: 80 })
@@ -278,6 +295,8 @@ export async function captureUrl(browser, ref, dir, log) {
   const media = await page.evaluate(MEDIA).catch(() => [])
   // the styles are read before any hover or press can open a menu, a dialog or a new page
   const digest = await page.evaluate(DIGEST)
+  const lib = await page.evaluate(SMOOTHLIB).catch(() => null)
+  const blends = await page.evaluate(BLENDS).catch(() => [])
   ctx.on('page', (p) => p.close().catch(() => {}))
   const targets = await page.evaluate(TARGETS).catch(() => [])
   const hover = []
@@ -298,11 +317,63 @@ export async function captureUrl(browser, ref, dir, log) {
     } catch {}
   }
   dbg('hover done (' + hover.length + ')')
+  // hover effects across the first three screens: nav links, rows, cards, image links. Each in and out, timed apart
+  await page.evaluate(() => { window.__taste.phase = 'hx' }).catch(() => {})
+  const hx = await page.evaluate(HOVERS).catch(() => [])
+  const hoverFx = [], hxWin = []
+  for (const [i, tg] of hx.entries()) {
+    try {
+      const want = Math.max(0, tg.y - 300)
+      const sy = await page.evaluate((y) => { if (Math.abs(scrollY - y) > 200 || y === 0) scrollTo(0, y); return scrollY }, want)
+      await sleep(sy > 0 ? 220 : 60)
+      const on = await page.evaluate(HOV_ON, i)
+      if (!on) continue
+      await page.mouse.move(on.x, on.y, { steps: 2 })
+      await sleep(520)
+      const off = await page.evaluate(HOV_MARK)
+      await page.mouse.move(off.x, off.y, { steps: 2 })
+      await sleep(300)
+      const h = await page.evaluate(HOV_END)
+      if (!h) continue
+      hxWin.push({ i: 100 + i, el: h.ids[0], t0: h.t0, t1: h.t1 })
+      hoverFx.push({ kind: tg.kind, h })
+    } catch (e) { dbg('hx failed: ' + e.message) }
+  }
+  dbg('hover fx done (' + hoverFx.length + ')')
+  // a cursor follower: the pointer jumps twice and anything small that trails it is timed
+  let cursorRec = null
+  try {
+    await page.evaluate(() => scrollTo(0, 0))
+    await page.mouse.move(360, 480)
+    await sleep(160)
+    const n = await page.evaluate(CURSOR_ON)
+    if (n >= 0) {
+      await sleep(50)
+      await page.mouse.move(1080, 560)
+      await sleep(650)
+      await page.mouse.move(520, 300)
+      await sleep(650)
+      cursorRec = await page.evaluate(CURSOR_OFF)
+    }
+    await page.mouse.move(2, 2)
+  } catch (e) { dbg('cursor failed: ' + e.message) }
+  dbg('cursor done')
   const raw = await page.evaluate(EXPORT)
   await ctx.close().catch(() => {})
 
-  const motion = analyse(raw, { scroll1, scroll2: [scan.pass2.t0, scan.pass2.t1], hover: hover.map((h) => ({ i: h.i, el: h.el, t0: h.t0, t1: h.t1 })), stops: scan.stops }, scan.sections)
-  writeFileSync(join(dir, 'raw.json'), JSON.stringify({ raw: { ...raw, tracks: raw.tracks.slice(0, 200) }, scan: { ...scan, sections: scan.sections.slice(0, 10) } }))
+  const win = { scroll1, scroll2: [scan.pass2.t0, scan.pass2.t1], hover: [...hover.map((h) => ({ i: h.i, el: h.el, t0: h.t0, t1: h.t1 })), ...hxWin], stops: scan.stops, vw: 1440 }
+  const motion = analyse(raw, win, scan.sections)
+  // what the moves list cannot name: smooth scroll, the intro, text effects, hover effects inside a box, a cursor, blend modes
+  try {
+    motion.smooth = smoothOf(lib, wheel)
+    motion.intro = introOf(raw.cover, raw.anims, raw.texts, 900)
+    motion.text = textFxOf(raw.texts, win)
+    motion.hoverFx = hoverSummary(hoverFx.map(({ kind, h }) => hoverFxOf(h, kind, raw.anims)))
+    motion.cursor = cursorOf(cursorRec)
+    motion.blend = blendOf(blends)
+    motion.router = lib?.router || null
+  } catch (e) { dbg('motion extras failed: ' + e.stack) }
+  writeFileSync(join(dir, 'raw.json'), JSON.stringify({ raw: { ...raw, tracks: raw.tracks.slice(0, 200) }, scan: { ...scan, sections: scan.sections.slice(0, 10) }, probes: { wheel, lib, blends, cursor: cursorRec, hoverFx } }))
 
   dbg('analysed')
   // pictures: palette shares from pixels, ambient motion and a loop of the load-in

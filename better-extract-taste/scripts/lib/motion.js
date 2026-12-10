@@ -1,5 +1,6 @@
 // Raw motion records → moments: load sequence, scroll-in reveal, hover, scrubs, pins, loops.
 import { fitCurve, easingFn, median } from './fit.js'
+import { marqueeOf } from './motionx.js'
 
 const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d)
 
@@ -108,12 +109,28 @@ function patterns(moves, desc) {
     for (const k of Object.keys(best.props)) pm[k] = [median(ms.map((m) => (m.props[k] || best.props[k])[0])), median(ms.map((m) => (m.props[k] || best.props[k])[1]))].map((v) => round(k, v))
     const area = ms.reduce((s, m) => s + ((desc[m.el]?.w || 100) * (desc[m.el]?.h || 40)) / 1e4, 0)
     return {
+      ...splitOf(ms.map((m) => desc[m.el])),
       members: ms.length, stagger: ms.length >= 3 && st >= 15 && spread < 0.7 ? Math.round(st / 5) * 5 : 0,
       duration: Math.round(median(ms.map((m) => m.duration)) / 10) * 10, easing: best.easing, exact: !!best.exact, dom: best.dom, props: pm,
       start: Math.round(starts[0]), score: ms.length * Math.sqrt(area + 1) * (Math.abs(pm[best.dom]?.[1] - pm[best.dom]?.[0]) / SCALE[best.dom] || 0.5),
       els: ms.slice(0, 12).map((m) => ({ el: m.el, t: Math.round(m.t0 - starts[0]), ...(desc[m.el] ? { tag: desc[m.el].tag, text: desc[m.el].text, x: desc[m.el].x, y: desc[m.el].y, w: desc[m.el].w, h: desc[m.el].h, fs: desc[m.el].fs, img: desc[m.el].img, cx: desc[m.el].cx } : {}) })),
     }
   }).sort((a, b) => b.score - a.score)
+}
+
+/**
+ * Text split into pieces that move one after another: letters, words or lines. Many small inline boxes that share a font size;
+ * masked when each sits in a clipped parent (a line rising out of its own row).
+ */
+export function splitOf(ds) {
+  const d = ds.filter(Boolean)
+  if (d.length < 4 || d.length < ds.length * 0.8) return {}
+  const txt = d.map((x) => (x.text || '').trim())
+  if (txt.filter(Boolean).length < d.length * 0.7) return {}
+  const fs = median(d.map((x) => x.fs || 16)), len = median(txt.map((t) => t.length)), h = median(d.map((x) => x.h || 0)), w = median(d.map((x) => x.w || 0))
+  if (d.some((x) => x.img) || h > fs * 2.6) return {}
+  const split = len <= 2 && w <= fs * 1.4 ? 'letters' : !txt.some((t) => /\s/.test(t)) && len <= 24 && (d.filter((x) => x.inl).length >= d.length * 0.5 || w < fs * 10) ? 'words' : w >= fs * 6 && h <= fs * 2 ? 'lines' : ''
+  return split ? { split, masked: d.filter((x) => x.ov).length >= d.length * 0.6 } : {}
 }
 
 /**
@@ -132,12 +149,13 @@ export function analyse(raw, win, sections = []) {
 
   // sampled moves
   const sampled = []
-  const continuous = new Set()
+  const continuous = new Set(), longRun = new Set()
   for (const tr of raw.tracks) {
     if (desc[tr.el]?.loop) continue
     const ms = movesOf(tr)
     for (const m of ms) {
       const ph = phaseOf(m.t0)
+      if (m.t1 - m.t0 > 2600) longRun.add(tr.el)
       if (ph === 'load' && m.t1 - m.t0 > 2600) { continuous.add(tr.el); continue }
       m.phase = ph
       sampled.push(m)
@@ -145,8 +163,14 @@ export function analyse(raw, win, sections = []) {
   }
   const timeBased = sampled.filter((m) => (m.phase === 'load' || m.phase === 'scroll1' || m.phase === 'hover') && Math.abs(m.sy1 - m.sy0) < 2 && !exactEls.has(m.el) && m.ch.length >= 6 && m.t1 - m.t0 >= 80)
     .map((m) => ({ ...fitMove(m), phase: m.phase })).filter((m) => m.easing.rmse < 0.04 && m.duration >= 80 && m.duration <= 2500)
-  const exactTimed = timed.map((m) => ({ ...m, phase: inHover(m.t0) ? 'hover' : m.phase === 'scroll2' ? 'scroll1' : m.phase }))
-  const all = [...exactTimed.filter((m) => m.dom), ...timeBased]
+  // the hover pass scrolls to its targets: what that scrolling starts is not a hover, a loop or an entrance
+  const exactTimed = timed.map((m) => ({ ...m, phase: inHover(m.t0) ? 'hover' : m.phase === 'scroll2' ? 'scroll1' : m.phase })).filter((m) => m.phase !== 'hx')
+  const all0 = [...exactTimed.filter((m) => m.dom), ...timeBased]
+  // a fixed or sticky bar that moves while the page scrolls (a header that hides going down, a bar that fades in off the top)
+  // answers the scroll: never a loop, never an entrance
+  const byScroll = all0.filter((m) => m.phase !== 'hover' && m.phase !== 'load' && desc[m.el]?.fx && (desc[m.el].y ?? 0) < 200 && (desc[m.el].w ?? 0) > (win.vw || 1440) * 0.5)
+  const all = all0.filter((m) => !byScroll.includes(m))
+  const barEls = new Set(byScroll.map((m) => m.el))
   // ambient: moves nobody triggered. Off screen when they ran (a ticker scrolled past), on a long timer, or the same move again
   // on the same element (a cycle). They are loops, never the entrance and never a moment.
   const stops = win.stops || []
@@ -170,7 +194,7 @@ export function analyse(raw, win, sections = []) {
   // scrubs: values that follow scroll in the fine pass
   const scrub = []
   for (const tr of raw.tracks) {
-    if (revealers.has(tr.el) || continuous.has(tr.el) || desc[tr.el]?.loop) continue
+    if (revealers.has(tr.el) || continuous.has(tr.el) || desc[tr.el]?.loop || barEls.has(tr.el)) continue
     const s = tr.s.filter(([t]) => t >= win.scroll2[0] && t <= win.scroll2[1]).map(([t, sy, k]) => ({ t, sy, c: fromKey(k) }))
     if (s.length < 6) continue
     const a = s[0].c, b = s[s.length - 1].c
@@ -241,9 +265,18 @@ export function analyse(raw, win, sections = []) {
     return { i: h.i, moves: ms.slice(0, 6).map((m) => ({ el: m.el, self: m.el === h.el, duration: m.duration, easing: m.easing, props: m.props, dom: m.dom })), colour: col.slice(0, 4).map((m) => ({ props: m.colour, duration: m.duration, easing: m.easing.css })) }
   })
 
+  const header = byScroll.length ? (() => {
+    const ps = patterns(byScroll, desc)
+    const show = ps.find((p) => (p.props.o && p.props.o[0] < p.props.o[1]) || (p.props.ty && Math.abs(p.props.ty[1]) < Math.abs(p.props.ty[0]))) || ps[0]
+    const hide = ps.find((p) => p !== show && p.dom === show.dom) || null
+    const d = desc[byScroll[0].el] || {}
+    return { dom: show.dom, show: { props: show.props, duration: show.duration, easing: show.easing.css, exact: show.exact }, hide: hide ? { props: hide.props, duration: hide.duration, easing: hide.easing.css } : null, h: d.h, w: d.w, times: byScroll.length }
+  })() : null
+  const marquee = marqueeOf(raw, desc, win.vw || 1440, longRun)
+  const marqueeEls = new Set(raw.anims.filter((a) => a.iterations === Infinity && marquee.some((q) => q.source === 'css' && desc[a.el] && Math.abs(desc[a.el].y - q.y) < 40)).map((a) => a.el))
   return {
-    load: loadP.slice(0, 3), reveal: revealP.slice(0, 4), cycles, scrub: scrubs, pins: pinsOut, hover,
-    loops: loops.filter((m, i, a) => a.findIndex((x) => x.name === m.name && x.duration === m.duration && x.dom === m.dom) === i).slice(0, 6).map((m) => ({ name: m.name, duration: m.duration, easing: m.easing.css, dom: m.dom, props: m.props, ...(desc[m.el] ? { tag: desc[m.el].tag, w: desc[m.el].w, h: desc[m.el].h } : {}) })),
+    load: loadP.slice(0, 3), reveal: revealP.slice(0, 4), cycles, scrub: scrubs, pins: pinsOut, hover, header, marquee,
+    loops: loops.filter((m) => !marqueeEls.has(m.el)).filter((m, i, a) => a.findIndex((x) => x.name === m.name && x.duration === m.duration && x.dom === m.dom) === i).slice(0, 6).map((m) => ({ name: m.name, duration: m.duration, easing: m.easing.css, dom: m.dom, props: m.props, ...(desc[m.el] ? { tag: desc[m.el].tag, w: desc[m.el].w, h: desc[m.el].h } : {}) })),
     counts: { exact: exact.length, sampled: sampled.length, timeBased: timeBased.length, tracks: raw.tracks.length },
   }
 }

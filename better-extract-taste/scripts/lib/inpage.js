@@ -46,6 +46,8 @@ export function INIT() {
       const kfs = ef.getKeyframes().map((k) => {
         const o = { offset: k.computedOffset ?? k.offset, easing: k.easing }
         for (const p of KEEP) if (k[p] != null) o[p] = p === 'transform' ? matrix(k[p]) : k[p]
+        // a percentage moves by the element's own size: kept as written for a marquee's distance
+        if (typeof k.transform === 'string' && /%/.test(k.transform)) o.traw = k.transform
         return o
       })
       if (!kfs.some((k) => Object.keys(k).length > 2)) return
@@ -96,9 +98,110 @@ export function INIT() {
       }
       for (const x of T.extra) { const r = x.el.getBoundingClientRect(); x.s.push([sy, Math.round(r.top), Math.round(r.height)]) }
     }
+    if (T.cover !== undefined) coverTick()
+    for (const f of T.ticks) f(now())
     requestAnimationFrame(tick)
   }
+  T.ticks = new Set()
   requestAnimationFrame(tick)
+
+  // the pointer and the wheel, as the page saw them (cursor followers and smooth scroll are measured against these)
+  addEventListener('mousemove', (e) => { T.mx = e.clientX; T.my = e.clientY; T.mt = now() }, { capture: true, passive: true })
+  addEventListener('wheel', () => { T.wheelT = now() }, { capture: true, passive: true })
+
+  // text that rewrites itself: a scramble or a hover shuffle sets an element's words several times in a row.
+  // Only counts, lengths and shapes ever leave the page (EXPORT, HOV_END); the words stay here.
+  T.texts = []
+  const lastText = new WeakMap()
+  T.prime = (el) => { for (const e of [el, ...el.querySelectorAll('*')].slice(0, 60)) if (e.childElementCount <= 20) lastText.set(e, e.textContent || '') }
+  new MutationObserver((ms) => {
+    if (document.readyState === 'loading' || T.texts.length >= 6000) return
+    const t = now(), done = new Set()
+    for (const m of ms) {
+      const el = m.type === 'characterData' ? m.target.parentElement : m.target
+      if (!el || el.nodeType !== 1 || done.has(el) || el.childElementCount > 20) continue
+      done.add(el)
+      const s = el.textContent || ''
+      if (s.length > 160) continue
+      // the words before this change: the last ones seen, or what the mutation took away
+      const p = lastText.get(el) ?? (m.type === 'characterData' ? m.oldValue : [...m.removedNodes].map((n) => n.textContent || '').join('') || null)
+      lastText.set(el, s)
+      if (p == null || p === s) continue
+      T.texts.push([t, T.id(el), p, s])
+    }
+  }).observe(document, { subtree: true, childList: true, characterData: true, characterDataOldValue: true })
+  /** what a run of texts on one element looks like: [first, ...each change]. Never the words themselves */
+  T.shape = (seq) => {
+    const first = seq[0] || '', last = seq.at(-1) || '', mid = seq.slice(1, -1)
+    const letters = (s) => s.replace(/\s+/g, '')
+    const same = (a, b) => { let n = 0; const A = letters(a), B = letters(b); for (let i = 0; i < Math.min(A.length, B.length); i++) if (A[i] === B[i]) n++; return n / Math.max(1, Math.max(A.length, B.length)) }
+    const inner = seq.slice(1, seq.length - (last === first ? 1 : 0))
+    return {
+      n: seq.length - 1, len: letters(first).length, restored: seq.length > 2 && last === first,
+      // a typewriter grows a prefix of the final words; a scramble keeps the length and changes the letters
+      prefix: inner.length > 1 && inner.every((s) => letters(last).startsWith(letters(s))),
+      sameLen: inner.length > 0 && inner.every((s) => Math.abs(letters(s).length - letters(first).length) <= Math.max(1, letters(first).length * 0.2)),
+      scrambled: inner.length > 0 && inner.filter((s) => same(s, first) < 0.6 && same(s, last) < 0.6).length >= Math.max(1, inner.length * 0.6),
+      symbols: inner.some((s) => /[^\p{L}\p{N}\s.,'’-]/u.test(s)),
+      empty: mid.some((s) => !s.trim()),
+      // the same letters in another order: a shuffle
+      anagram: inner.length > 0 && inner.filter((s) => s !== first && [...letters(s)].sort().join('') === [...letters(first)].sort().join('')).length >= Math.max(1, inner.length * 0.5),
+    }
+  }
+
+  // an intro: a curtain or overlay that covers the first screen while the page loads, then leaves
+  T.cover = null
+  T.coverText = 0
+  const covers = (r, vw, vh, f = 0.04) => r.left <= vw * f && r.top <= vh * f && r.right >= vw * (1 - f) && r.bottom >= vh * (1 - f)
+  const opaque = (cs) => { const m = cs.backgroundColor.match(/rgba?\(([^)]+)\)/); if (!m) return false; const p = m[1].split(/[\s,/]+/).filter(Boolean).map(parseFloat); return (p[3] ?? 1) > 0.9 }
+  let coverLook = 0
+  const findCover = () => {
+    const b = document.body
+    if (!b) return null
+    const vw = innerWidth, vh = innerHeight, q = [...b.children].map((e) => [e, 0])
+    for (let seen = 0; q.length && seen < 400; seen++) {
+      const [el, d] = q.shift()
+      if (/^(script|style|link|meta|noscript|template|svg|video|canvas|img|picture|iframe)$/i.test(el.tagName) || el.hasAttribute('data-taste-consent')) continue
+      const cs = getComputedStyle(el)
+      if (cs.display === 'none' || cs.visibility === 'hidden') continue
+      if (/fixed|absolute/.test(cs.position) && +cs.opacity > 0.5 && covers(el.getBoundingClientRect(), vw, vh)) {
+        // it hides the page: its own fill or a full-size child's, it sits on top, and it is not the page's own wrapper
+        const kid = opaque(cs) ? null : [...el.children].find((c) => { const k = getComputedStyle(c); return opaque(k) && k.display !== 'none' && covers(c.getBoundingClientRect(), vw, vh) })
+        const fillEl = opaque(cs) ? el : kid
+        const top = (cs.zIndex !== 'auto' && +cs.zIndex > 0) || el.contains(document.elementFromPoint(vw / 2, vh / 2))
+        if (fillEl && top && (el.textContent || '').length < 1500 && el.querySelectorAll('a[href]').length < 6) return { el, fillEl, fill: getComputedStyle(fillEl).backgroundColor }
+      }
+      if (d < 3) for (const c of el.children) q.push([c, d + 1])
+    }
+    return null
+  }
+  const coverKey = (el) => {
+    if (!el.isConnected) return null
+    const cs = getComputedStyle(el), r = el.getBoundingClientRect()
+    let op = 1
+    for (let a = el; a && a !== document.documentElement; a = a.parentElement) op *= +getComputedStyle(a).opacity
+    return { k: [+op.toFixed(3), cs.transform, cs.clipPath, Math.round(r.top), Math.round(r.left), cs.visibility, cs.display].join('|'), on: cs.display !== 'none' && cs.visibility !== 'hidden' && op > 0.05 && Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) * Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) > innerWidth * innerHeight * 0.5 && !/inset\(\s*(50|100)%|circle\(0/.test(cs.clipPath) }
+  }
+  const coverTick = () => {
+    const t = now()
+    if (!T.cover) {
+      // looked for in the first 4 s, every few frames
+      if (t > 4000 || ++coverLook % 3) return
+      const c = findCover()
+      if (!c) return
+      T.cover = { ...c, id: T.id(c.el), t0: t, s: [], k: '', gone: null }
+      T.prime(c.el)
+      return
+    }
+    const c = T.cover
+    if (c.done) return
+    const st = coverKey(c.fillEl)
+    const k = st ? st.k : 'gone'
+    if (k !== c.k) { if (c.s.length < 800) c.s.push([Math.round(t), k]); c.k = k }
+    if (st && st.on) c.gone = null
+    else if (c.gone == null) c.gone = t
+    if ((c.gone != null && t - c.gone > 400) || t - c.t0 > 15000) c.done = true
+  }
   // consent banners are hidden the moment they appear, so no frame of the film carries one (CONSENT still answers them later):
   // a fixed or sticky box that talks about cookies or consent and holds an accept, reject or settings button
   const CK = /\b(cookies?|consent|gdpr)\b/i, BTN = /^(accept|allow|agree|got it|ok|okay|reject|decline|deny|manage|settings|preferences|customi[sz]e|only necessary|necessary only|accepter|akzeptieren|aceptar|accetta)/i
@@ -491,7 +594,220 @@ export function EXPORT() {
       bg: (() => { for (let a = el.parentElement; a; a = a.parentElement) { const b = getComputedStyle(a).backgroundColor; if (b && !/rgba\(0, 0, 0, 0\)|transparent/.test(b)) return b } return 'rgb(255, 255, 255)' })(),
       cx: el.children.length >= 2 && el.children.length <= 40 ? [...el.children].slice(0, 40).map((c) => { const q = c.getBoundingClientRect(); return [Math.round(q.left), Math.round(q.width)] }) : null,
       loop: T.loops.has(el), fx: (() => { for (let a = el; a && a !== document.body; a = a.parentElement) if (/fixed|sticky/.test(getComputedStyle(a).position)) return true; return false })(),
+      // inline (a split word or letter), and masked by its parent (a line that rises out of a clipped row)
+      inl: /inline/.test(cs.display), ov: !!p && getComputedStyle(p).overflow !== 'visible',
     }
   }
-  return { anims: T.anims.slice(0, 600), tracks: tracks.slice(0, 700), desc }
+  // text that rewrote itself, in bursts per element (a pause of 600ms ends one): times and shapes, no words
+  const runs = new Map()
+  for (const [t, id, p, s] of T.texts) {
+    const r = runs.get(id), last = r?.at(-1)
+    if (last && t - last.t.at(-1) < 600) { last.t.push(t); last.seq.push(s) } else { const b = { t: [t], seq: [p, s] }; if (r) r.push(b); else runs.set(id, [b]) }
+  }
+  const cov = T.cover && T.cover.el
+  const texts = []
+  for (const [id, bs] of runs) for (const b of bs) {
+    if (texts.length >= 300) break
+    const el = T.els[id]
+    texts.push({ el: id, t0: Math.round(b.t[0]), dur: Math.round(b.t.at(-1) - b.t[0]), times: b.t.slice(0, 40).map((x) => Math.round(x - b.t[0])), ...T.shape(b.seq), cover: !!(cov && el && cov.contains(el)) })
+    if (!desc[id] && el && el.getBoundingClientRect) { const r = el.getBoundingClientRect(); desc[id] = { tag: el.tagName.toLowerCase(), x: Math.round(r.x), y: Math.round(r.y + scrollY), w: Math.round(r.width), h: Math.round(r.height), fs: parseFloat(getComputedStyle(el).fontSize), text: '' } }
+  }
+  const anims = T.anims.slice(0, 600).map((a) => (cov && cov.contains(T.els[a.el]) ? { ...a, cover: true } : a))
+  const cover = T.cover ? { el: T.cover.id, fill: T.cover.fill, t0: Math.round(T.cover.t0), gone: T.cover.gone == null ? null : Math.round(T.cover.gone), s: T.cover.s, text: (T.cover.el.textContent || '').trim().length } : null
+  return { anims, tracks: tracks.slice(0, 700), desc, texts, cover }
+}
+
+/** the smooth-scroll library a page carries, by the names it leaves on window and the root */
+export function SMOOTHLIB() {
+  const de = document.documentElement, w = window
+  const lenis = w.lenisVersion || (w.lenis && w.lenis.version) || (de.classList.contains('lenis') ? '?' : '')
+  const loco4 = !!document.querySelector('[data-scroll-container]') || de.classList.contains('has-scroll-smooth') || de.classList.contains('has-scroll-init')
+  const smoother = !!document.querySelector('#smooth-wrapper #smooth-content') || !!w.ScrollSmoother
+  const dataScroll = document.querySelectorAll('[data-scroll]').length
+  const lib = loco4 ? 'Locomotive Scroll v4' : lenis && dataScroll ? `Locomotive Scroll v5 on Lenis${lenis !== '?' ? ' ' + lenis : ''}` : lenis ? `Lenis${lenis !== '?' ? ' ' + lenis : ''}` : smoother ? 'GSAP ScrollSmoother' : ''
+  // a page-transition router: Barba, Swup, Taxi, Highway, or the browser's own view transitions
+  let vt = false
+  for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules } catch { continue } for (const r of rs) if (/@view-transition|::view-transition/.test(r.cssText.slice(0, 200))) { vt = true; break } if (vt) break }
+  const router = w.barba || document.querySelector('[data-barba="wrapper"],[data-barba-namespace],[data-barba="container"]') ? 'Barba' : w.swup || document.querySelector('#swup,[data-swup]') ? 'Swup' : document.querySelector('[data-taxi],[data-taxi-view]') ? 'Taxi' : document.querySelector('[data-router-wrapper],[data-router-view]') ? 'Highway' : document.querySelector('meta[name="astro-view-transitions-enabled"]') ? 'Astro view transitions' : vt ? 'CSS view transitions' : ''
+  return { lib, router, gsap: !!(w.gsap || w.gsapVersions) }
+}
+
+/**
+ * Where the page's content goes, frame by frame, after one wheel turn the caller sends: window.scrollY and the top of three
+ * content elements (a smooth scroller that moves a transformed wrapper leaves scrollY jumping and the content trailing).
+ */
+export async function WHEEL(max) {
+  const T = window.__taste
+  const vw = innerWidth, vh = innerHeight
+  const pinned = (el) => { for (let a = el; a && a !== document.body; a = a.parentElement) if (/fixed|sticky/.test(getComputedStyle(a).position)) return true; return false }
+  const refs = []
+  for (const [x, y] of [[0.3, 0.6], [0.5, 0.8], [0.7, 0.95], [0.2, 0.4]]) {
+    const el = document.elementFromPoint(vw * x, vh * y)
+    if (el && el !== document.body && el !== document.documentElement && !pinned(el) && !refs.includes(el) && refs.length < 3) refs.push(el)
+  }
+  const tops = () => refs.map((r) => r.getBoundingClientRect().top)
+  const base = tops(), sy0 = scrollY, t0 = T.now(), s = []
+  T.wheelT = null
+  await new Promise((res) => {
+    let still = 0, last = null
+    const tick = () => {
+      const t = T.now() - t0, row = [+t.toFixed(1), +(scrollY - sy0).toFixed(1), ...tops().map((v, i) => +(base[i] - v).toFixed(1))]
+      s.push(row)
+      const key = row.slice(1).join(',')
+      still = key === last ? still + 1 : 0; last = key
+      const tw = T.wheelT == null ? null : T.wheelT - t0
+      if (t > max || (tw != null && t - tw > 320 && still >= 12)) return res()
+      requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  })
+  return { s, wheel: T.wheelT == null ? null : +(T.wheelT - t0).toFixed(1), refs: refs.length }
+}
+
+/** blend modes that invert or mix with what lies under them: who uses them and on what */
+export function BLENDS() {
+  const out = []
+  for (const el of document.body.querySelectorAll('*')) {
+    if (out.length >= 24) break
+    const cs = getComputedStyle(el)
+    if (!cs.mixBlendMode || cs.mixBlendMode === 'normal' || cs.display === 'none' || cs.visibility === 'hidden') continue
+    const r = el.getBoundingClientRect()
+    let area = r.width * r.height
+    for (const c of el.children) { const q = c.getBoundingClientRect(); area = Math.max(area, q.width * q.height) }
+    if (area < 4) continue
+    let fixed = false
+    for (let a = el; a && a !== document.body; a = a.parentElement) if (/fixed|sticky/.test(getComputedStyle(a).position)) { fixed = true; break }
+    const tag = el.tagName.toLowerCase(), big = parseFloat(cs.fontSize) >= 40 || !!el.querySelector('h1,h2')
+    const role = /^(img|video|picture|canvas)$/.test(tag) || el.querySelector('img,video,canvas') && !(el.textContent || '').trim() ? 'media'
+      : fixed && cs.pointerEvents === 'none' && r.width <= 240 && r.height <= 240 ? 'cursor'
+      : fixed && r.top < 120 && (r.width > innerWidth * 0.5 || el.closest('header,nav') || el.querySelector('nav')) ? 'header'
+      : big || /^h[12]$/.test(tag) ? 'title' : (el.textContent || '').trim() ? 'text' : 'shape'
+    out.push({ mode: cs.mixBlendMode, role, tag, fixed, y: Math.round(r.top + scrollY), ink: cs.color })
+  }
+  return out
+}
+
+/** small layers that might follow the pointer: fixed (or absolute at the root) and under 240px, plus any whose style changes once the pointer moves */
+export function CURSOR_ON() {
+  const T = window.__taste
+  const els = []
+  for (const el of document.body.querySelectorAll('*')) {
+    if (els.length >= 40) break
+    if (el.childElementCount > 12 || /^(script|style|link|meta|path|g|use)$/i.test(el.tagName)) continue
+    const cs = getComputedStyle(el)
+    if (cs.display === 'none' || !/fixed|absolute/.test(cs.position)) continue
+    const r = el.getBoundingClientRect()
+    if (r.width > 240 || r.height > 240) continue
+    if (cs.position === 'absolute' && el.offsetParent && el.offsetParent !== document.body && getComputedStyle(el.offsetParent).position !== 'fixed') continue
+    els.push(el)
+  }
+  const mo = new MutationObserver((ms) => { for (const m of ms) { const el = m.target; if (els.length < 60 && el.nodeType === 1 && !els.includes(el)) { const r = el.getBoundingClientRect(); if (r.width <= 240 && r.height <= 240) els.push(el) } } })
+  mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['style', 'class'] })
+  const s = []
+  const f = (t) => { if (s.length < 400) s.push([+t.toFixed(1), T.mx ?? -1, T.my ?? -1, ...els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round((r.left + r.width / 2) * 10) / 10, Math.round((r.top + r.height / 2) * 10) / 10] }).flat()]) }
+  T.ticks.add(f)
+  T.cur = { els, s, f, mo }
+  return els.length
+}
+export function CURSOR_OFF() {
+  const T = window.__taste, c = T.cur
+  if (!c) return null
+  T.ticks.delete(c.f); c.mo.disconnect()
+  const n = c.els.length
+  const els = c.els.map((e) => { const cs = getComputedStyle(e), r = e.getBoundingClientRect(); let w = r.width, h = r.height; for (const k of e.children) { const q = k.getBoundingClientRect(); w = Math.max(w, q.width); h = Math.max(h, q.height) } let blend = cs.mixBlendMode; for (let a = e; a && blend === 'normal' && a !== document.body; a = a.parentElement) blend = getComputedStyle(a).mixBlendMode; for (const k of e.querySelectorAll('*')) { if (blend !== 'normal') break; blend = getComputedStyle(k).mixBlendMode } return { tag: e.tagName.toLowerCase(), w: Math.round(w), h: Math.round(h), blend, pe: cs.pointerEvents } })
+  // rows may be short of late joiners: pad them so every row has every element
+  const rows = c.s.map((r) => (r.length < 3 + n * 2 ? [...r, ...Array(3 + n * 2 - r.length).fill(null)] : r))
+  T.cur = null
+  return { els, s: rows }
+}
+
+/**
+ * Pointer targets for hover effects across the first three screens, one or two of each kind: nav links, buttons, list rows,
+ * cards, image links and text links. Each is marked data-taste-hx so HOV_ON can find it after the page scrolls.
+ */
+export function HOVERS() {
+  const vw = innerWidth, vh = innerHeight
+  const want = { nav: 2, button: 1, row: 2, card: 1, image: 1, link: 1 }, out = []
+  const seen = new Set()
+  for (const el of document.querySelectorAll('a[href], button, [role=button]')) {
+    if (el.closest('[data-taste-consent]') || el.hasAttribute('data-taste-target')) continue
+    const r = el.getBoundingClientRect(), y = r.top + scrollY, cs = getComputedStyle(el)
+    if (y > vh * 3 || y < 0 || cs.visibility === 'hidden' || cs.display === 'none') continue
+    // the box a hover lands on: a link stretched over its row (position absolute, inset 0) hovers the whole row
+    let box = el
+    for (let a = el.parentElement, k = 0; a && k < 4 && a !== document.body; a = a.parentElement, k++) { const q = a.getBoundingClientRect(); if (Math.abs(q.left - r.left) < 6 && Math.abs(q.right - r.right) < 6 && Math.abs(q.top - r.top) < 6 && Math.abs(q.bottom - r.bottom) < 6) box = a; else break }
+    const b = box.getBoundingClientRect()
+    if (b.width < 16 || b.height < 12 || b.width > vw * 1.02) continue
+    const media = [...box.querySelectorAll('img,picture,video')].some((m) => { const q = m.getBoundingClientRect(); return q.width * q.height > b.width * b.height * 0.4 })
+    const txt = (box.textContent || '').trim()
+    const filled = !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor) || parseFloat(cs.borderTopWidth) > 0
+    const kind = el.closest('nav,header') && b.height < 64 && txt ? 'nav'
+      : b.width >= vw * 0.55 && b.height >= 40 && b.height <= 320 ? 'row'
+      : media && b.width >= 120 ? 'image'
+      : b.width >= 200 && b.height >= 120 ? 'card'
+      : filled && b.height < 72 && txt ? 'button'
+      : b.height < 48 && txt ? 'link' : ''
+    if (!kind || !want[kind] || seen.has(box)) continue
+    want[kind]--; seen.add(box)
+    el.setAttribute('data-taste-hx', String(out.length))
+    out.push({ kind, y: Math.round(b.top + scrollY), h: Math.round(b.height) })
+  }
+  return out
+}
+
+/** start watching one hover: the box it lands on, a dozen of its parts (rects every frame) and their styles at rest */
+export function HOV_ON(i) {
+  const T = window.__taste
+  const el = document.querySelector('[data-taste-hx="' + i + '"]')
+  if (!el) return null
+  const r = el.getBoundingClientRect()
+  let scope = el
+  for (let a = el.parentElement, k = 0; a && k < 4 && a !== document.body; a = a.parentElement, k++) { const q = a.getBoundingClientRect(); if (Math.abs(q.left - r.left) < 6 && Math.abs(q.right - r.right) < 6 && Math.abs(q.top - r.top) < 6 && Math.abs(q.bottom - r.bottom) < 6) scope = a; else break }
+  const parts = [scope]
+  const q = [...scope.children]
+  while (q.length && parts.length < 16) {
+    const c = q.shift(), b = c.getBoundingClientRect(), cs = getComputedStyle(c)
+    if (/^(script|style|path|g|use|defs)$/i.test(c.tagName) || cs.display === 'none') continue
+    // a part may be 0px wide at rest: the slot a hover opens
+    if (b.height >= 2 && !(b.width === 1 && b.height === 1)) parts.push(c)
+    if (c.childElementCount <= 12) q.push(...c.children)
+  }
+  if (!parts.includes(el)) parts.push(el)
+  const P = ['color', 'backgroundColor', 'opacity', 'transform', 'letterSpacing', 'textDecorationLine', 'filter', 'boxShadow', 'borderTopColor', 'clipPath', 'width', 'height', 'fontStyle', 'fontWeight']
+  const snap = () => parts.map((p) => { const cs = getComputedStyle(p); const o = {}; for (const k of P) o[k] = cs[k]; return o })
+  const s = []
+  const f = (t) => { if (s.length < 120) s.push([+t.toFixed(1), ...parts.map((p) => { const b = p.getBoundingClientRect(); return [Math.round(b.left * 10) / 10, Math.round(b.top * 10) / 10, Math.round(b.width * 10) / 10, Math.round(b.height * 10) / 10] }).flat()]) }
+  T.prime(scope)
+  const t0 = T.now()
+  T.hov = { i, el, scope, parts, snap, rest: snap(), s, f, t0, tm: null }
+  T.ticks.add(f)
+  return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + Math.min(r.height / 2, 40)), t0 }
+}
+/** the pointer is about to leave: styles at full hover, and a neutral spot to move it to */
+export function HOV_MARK() {
+  const T = window.__taste, h = T.hov
+  if (!h) return null
+  h.over = h.snap(); h.tm = T.now()
+  for (const [x, y] of [[4, innerHeight / 2], [innerWidth - 6, innerHeight / 2], [innerWidth / 2, innerHeight - 4], [innerWidth - 6, innerHeight - 6], [2, 2]]) {
+    const e = document.elementFromPoint(x, y)
+    if (!e || h.scope.contains(e) || e.closest('a,button,[role=button],nav,header')) continue
+    return { x: Math.round(x), y: Math.round(y) }
+  }
+  return { x: 2, y: Math.round(innerHeight / 2) }
+}
+export function HOV_END() {
+  const T = window.__taste, h = T.hov
+  if (!h) return null
+  T.ticks.delete(h.f)
+  const t1 = T.now()
+  const id = (e) => T.id(e)
+  // text that changed on any part while the pointer was over it or leaving it: shapes only
+  const mine = T.texts.filter(([t, eid]) => t >= h.t0 - 5 && t <= t1 && h.scope.contains(T.els[eid]))
+  const byEl = new Map()
+  for (const [t, eid, p, s] of mine) { const r = byEl.get(eid); if (r) { r.t.push(t); r.seq.push(s) } else byEl.set(eid, { t: [t], seq: [p, s] }) }
+  const texts = [...byEl].map(([eid, r]) => ({ el: eid, ...T.shape(r.seq), t0: Math.round(r.t[0] - h.t0), dur: Math.round(r.t.at(-1) - r.t[0]), times: r.t.map((x) => Math.round(x - r.t[0])), afterLeave: h.tm != null && r.t[0] > h.tm }))
+  const fs = parseFloat(getComputedStyle(h.scope).fontSize)
+  const out = { i: h.i, t0: h.t0, tm: h.tm, t1, ids: h.parts.map(id), tags: h.parts.map((p) => p.tagName.toLowerCase()), fs: h.parts.map((p) => parseFloat(getComputedStyle(p).fontSize)), scopeFs: fs, target: h.parts.indexOf(h.el), rest: h.rest, over: h.over || h.snap(), s: h.s, texts }
+  T.hov = null
+  return out
 }
