@@ -276,6 +276,9 @@ export async function captureUrl(browser, ref, dir, log) {
   await page.evaluate(() => { scrollTo(0, 0); addEventListener('click', (e) => e.preventDefault(), true) })
   await sleep(250)
   const media = await page.evaluate(MEDIA).catch(() => [])
+  // the styles are read before any hover or press can open a menu, a dialog or a new page
+  const digest = await page.evaluate(DIGEST)
+  ctx.on('page', (p) => p.close().catch(() => {}))
   const targets = await page.evaluate(TARGETS).catch(() => [])
   const hover = []
   for (const [i, tg] of targets.entries()) {
@@ -295,9 +298,8 @@ export async function captureUrl(browser, ref, dir, log) {
     } catch {}
   }
   dbg('hover done (' + hover.length + ')')
-  const digest = await page.evaluate(DIGEST)
   const raw = await page.evaluate(EXPORT)
-  await ctx.close()
+  await ctx.close().catch(() => {})
 
   const motion = analyse(raw, { scroll1, scroll2: [scan.pass2.t0, scan.pass2.t1], hover: hover.map((h) => ({ i: h.i, el: h.el, t0: h.t0, t1: h.t1 })), stops: scan.stops }, scan.sections)
   writeFileSync(join(dir, 'raw.json'), JSON.stringify({ raw: { ...raw, tracks: raw.tracks.slice(0, 200) }, scan: { ...scan, sections: scan.sections.slice(0, 10) } }))
