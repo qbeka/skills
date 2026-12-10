@@ -190,7 +190,8 @@ async function check() {
     if (proof && undef.length) problems.push(`proof.html uses ${undef.slice(0, 3).join(', ')} but its :root does not declare ${undef.length > 1 ? 'them' : 'it'}: copy the block from taste.md again.`)
   }
   // the proof is built from taste.md alone: any path to a capture or a source file (src, srcset, CSS url(), inline style) fails
-  const srcRef = [...new Set([...proof.matchAll(/[\w./-]*(?:capture\/[\w./-]*|\bsource\.(?:png|jpe?g|webp|webm|mp4)|\bpage-\d+\.jpe?g|\bmoment-\d+\.(?:webm|jpe?g))/gi)].map((m) => m[0]))]
+  // (comments are notes, not paths: a :root comment saying 'sampled from source.png' loads nothing)
+  const srcRef = [...new Set([...proof.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, '').matchAll(/[\w./-]*(?:capture\/[\w./-]*|\bsource\.(?:png|jpe?g|webp|webm|mp4)|\bpage-\d+\.jpe?g|\bmoment-\d+\.(?:webm|jpe?g))/gi)].map((m) => m[0]))]
   if (srcRef.length) problems.push(`proof.html points at the source's own pictures (${srcRef.slice(0, 3).join(', ')}): build it from taste.md, never from captures.`)
   // the title names the taste, never a source: no words from a page title (people's and companies' names live there)
   const title = (md.match(/^# Taste · (.+)$/m) || [])[1] || ''
