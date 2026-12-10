@@ -240,7 +240,7 @@ export async function SCAN({ cap, jump, step }) {
 
 /** Interactive targets on the first screen: filled, outlined, text link, card. */
 export function TARGETS() {
-  const vis = (el) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 24 && r.height > 16 && r.top >= 0 && r.bottom <= innerHeight * 1.6 && cs.visibility !== 'hidden' && +cs.opacity > 0.5 }
+  const vis = (el) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 24 && r.height > 16 && r.top >= 0 && r.bottom <= innerHeight && cs.visibility !== 'hidden' && +cs.opacity > 0.5 }
   const bg = (cs) => !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor) || cs.backgroundImage !== 'none'
   const all = [...document.querySelectorAll('a[href],button,[role=button]')].filter(vis)
   const kind = (el) => {
@@ -259,7 +259,8 @@ export function TARGETS() {
     if (k === 'link' && !nav && out.some((o) => o.kind === 'link')) continue
     want[k]--; seen.add(k + txt)
     el.setAttribute('data-taste-target', String(out.length))
-    out.push({ kind: k, text: txt, nav })
+    const r = el.getBoundingClientRect()
+    out.push({ kind: k, text: txt, nav, x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) })
   }
   return out
 }

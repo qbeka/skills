@@ -280,9 +280,9 @@ export async function captureUrl(browser, ref, dir, log) {
     try {
       const rest = await page.evaluate(SNAP, i)
       if (!rest) continue
-      const sel = `[data-taste-target="${i}"]`
+      // the pointer goes straight to the target's centre: no actionability waits, no scrolling (targets are on the first screen)
       const h0 = await page.evaluate(() => window.__taste.now())
-      await page.hover(sel, { timeout: 1500, force: true })
+      await page.mouse.move(tg.x, tg.y, { steps: 2 })
       await sleep(440)
       const over = await page.evaluate(SNAP, i)
       await page.mouse.down(); await sleep(130)
