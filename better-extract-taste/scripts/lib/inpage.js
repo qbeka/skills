@@ -293,9 +293,21 @@ export function DIGEST() {
   const clear = (c) => !c || /rgba\(0, 0, 0, 0\)|transparent/.test(c)
   const type = tally(), ink = tally(), linkInk = tally(), fill = tally(), line = tally(), radius = tally(), shadow = tally(), padY = tally(), gap = tally(), widths = tally(), grads = tally(), blur = tally(), svgFill = tally(), trans = tally()
   let chars = 0
+  // an open dialog or a fixed newsletter/promo box is not the site's type: its styles stay out of the tally
+  const PROMO = /newsletter|subscribe|sign ?up|join (us|our)|offer|discount|% off|promo|download (the|our) app/i
+  const over = [...document.querySelectorAll('dialog[open], [aria-modal=true], [role=dialog], [role=alertdialog], body *')].filter((el, i, a) => {
+    if (a.indexOf(el) !== i) return false
+    const cs = getComputedStyle(el)
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false
+    if (el.matches('dialog[open], [aria-modal=true], [role=dialog], [role=alertdialog]')) return el.getBoundingClientRect().width > 0
+    if (cs.position !== 'fixed') return false
+    const r = el.getBoundingClientRect()
+    return r.width * r.height > innerWidth * innerHeight * 0.12 && r.height < innerHeight * 0.98 && (el.textContent || '').length < 1500 && PROMO.test(el.textContent || '')
+  })
   for (const el of document.body.querySelectorAll('*')) {
     const cs = getComputedStyle(el)
     if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue
+    if (over.length && over.some((o) => o.contains(el))) continue
     const r = el.getBoundingClientRect()
     if (r.width < 1 || r.height < 1) continue
     if (el instanceof SVGElement) { if (/^(path|circle|rect|polygon)$/.test(el.tagName) && !clear(cs.fill) && cs.fill !== 'none' && !/url\(/.test(cs.fill)) add(svgFill, fixAll(cs.fill), r.width * r.height / 100); continue }
