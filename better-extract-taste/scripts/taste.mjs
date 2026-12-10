@@ -157,7 +157,7 @@ async function check() {
   if (!feels || feels.includes(TODO)) problems.push('taste.md: write the Feels line.')
   const rules = ((md.match(/## Rules\n([\s\S]*?)(\n## |\s*$)/) || [])[1] || '').split('\n').filter((l) => /^\s*-\s/.test(l))
   if (rules.some((r) => r.includes(TODO)) || rules.length < 3 || rules.length > 6) problems.push(`taste.md: ${rules.length} rules; write 3 to 6.`)
-  rules.filter((r) => !/\d/.test(r)).forEach((r) => problems.push('Rule without a number: ' + r.trim()))
+  rules.filter((r) => !/\d|#[0-9a-f]{3,8}\b/i.test(r)).forEach((r) => problems.push('Rule without a number: ' + r.trim()))
   rules.filter((r) => r.trim().length > 130).forEach((r) => problems.push(`Rule over 130 characters (${r.trim().length}): ${r.trim().slice(2, 50)}…`))
   rules.filter((r) => /\b[xy]\s*[=:]\s*\d|\bat \d+px (from|in|down|across)\b|\btop:\s*\d|\bleft:\s*\d/i.test(r)).forEach((r) => problems.push('Rule pins a position; say it as a share or relation: ' + r.trim().slice(2, 60)))
   const avoid = ((md.match(/## Avoid\n([\s\S]*?)(\n## |\s*$)/) || [])[1] || '').trim()
