@@ -374,6 +374,35 @@ export function DIGEST() {
     x.font = w + ' 100px "' + f + '"'
     metrics[f] = { x: +(m('x').actualBoundingBoxAscent / 100).toFixed(3), cap: +(m('H').actualBoundingBoxAscent / 100).toFixed(3), w: +(m('abcdefghijklmnopqrstuvwxyz').width / 2600).toFixed(4), mono, serif, loaded: document.fonts.check('16px "' + f + '"') && [...document.fonts].some((ff) => ff.family.replace(/["']/g, '') === f && ff.status === 'loaded') }
   }
+  // layout and look, as counts only (no words leave the page): grid columns, rows of equal items, picture corners and
+  // treatments, and how headings are cased
+  const cols = tally(), rows = tally(), picR = tally(), treat = tally(), cases = tally()
+  for (const el of document.body.querySelectorAll('*')) {
+    const cs = getComputedStyle(el), r = el.getBoundingClientRect()
+    if (cs.display === 'none' || r.width < vw * 0.4 || r.height < 40) continue
+    const kids = [...el.children].filter((c) => { const b = c.getBoundingClientRect(); return b.width > 40 && b.height > 20 })
+    if (/grid/.test(cs.display) && kids.length >= 2) { const n = cs.gridTemplateColumns.split(' ').filter((x) => /px/.test(x)).length; if (n >= 2 && n <= 12) add(cols, n + '|' + Math.round(parseFloat(cs.columnGap) || 0), 1) }
+    else if (/flex/.test(cs.display) && !/column/.test(cs.flexDirection) && kids.length >= 3 && kids.length <= 8) {
+      const w = kids.map((c) => c.getBoundingClientRect().width), top0 = kids[0].getBoundingClientRect().top
+      if (kids.every((c) => Math.abs(c.getBoundingClientRect().top - top0) < 4) && Math.max(...w) - Math.min(...w) < 8 && Math.min(...w) > 120) add(rows, kids.length + '|' + Math.round(parseFloat(cs.columnGap) || 0), 1)
+    }
+  }
+  for (const el of document.querySelectorAll('img, video, picture, canvas')) {
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el)
+    if (r.width < 120 || r.height < 80) continue
+    let rad = parseFloat(cs.borderTopLeftRadius) || 0
+    for (let a = el.parentElement, k = 0; a && k < 3 && !rad; a = a.parentElement, k++) { const ac = getComputedStyle(a); if (ac.overflow !== 'visible') rad = parseFloat(ac.borderTopLeftRadius) || 0 }
+    add(picR, Math.round(rad) >= r.height / 2 - 1 ? 999 : Math.round(rad), 1)
+    if (/grayscale/.test(cs.filter)) add(treat, 'greyscale', 1)
+    if (cs.mixBlendMode !== 'normal') add(treat, 'blended', 1)
+    if (r.width >= vw * 0.9) add(treat, 'full bleed', 1)
+  }
+  for (const el of document.body.querySelectorAll('*')) { const cs = getComputedStyle(el); if (/noise|grain|texture|paper/i.test(cs.backgroundImage)) { add(treat, 'grain', 1); break } }
+  for (const h of document.querySelectorAll('h1, h2, h3')) {
+    const t = (h.innerText || '').trim(); if (t.length < 6 || getComputedStyle(h).display === 'none') continue
+    const words = t.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)), caps = words.filter((w) => /^[A-Z]/.test(w)).length
+    add(cases, getComputedStyle(h).textTransform === 'uppercase' || t === t.toUpperCase() ? 'upper' : t === t.toLowerCase() ? 'lower' : words.length > 2 && caps / words.length > 0.7 ? 'title' : 'sentence', 1)
+  }
   const html = getComputedStyle(document.documentElement), body = getComputedStyle(document.body)
   const drawn = [...document.querySelectorAll('canvas,video,iframe')].reduce((s, el) => { const r = el.getBoundingClientRect(); const w = Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)), h = Math.max(0, Math.min(r.bottom + scrollY, innerHeight) - Math.max(r.top + scrollY, 0)); return s + w * h }, 0)
   return {
@@ -385,6 +414,7 @@ export function DIGEST() {
     gradients: top(grads, 5), blur: top(blur, 3), svgFill: top(svgFill, 8), padY: top(padY, 14), gap: top(gap, 10), widths: top(widths, 6), trans: top(trans, 12),
     faces: [...faces].slice(0, 20), vars, metrics,
     drawn: Math.round((drawn / (innerWidth * innerHeight)) * 100),
+    cols: top(cols, 5), rows: top(rows, 5), picR: top(picR, 4), treat: top(treat, 4), cases: top(cases, 4),
     media: { img: document.images.length, svg: document.querySelectorAll('svg').length, video: document.querySelectorAll('video').length, canvas: document.querySelectorAll('canvas').length },
   }
 }
