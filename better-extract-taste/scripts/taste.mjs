@@ -43,6 +43,8 @@ async function launch() {
 
 // a taste is named by its folder, never by a page title (titles carry people's and companies' names)
 const nameOf = (out) => basename(out).replace(/[+_]+/g, ' ').replace(/-/g, ' ')
+// a bare capture with no --name is named for what it measured ("stripe.com"); an agent names it by feel with --name
+const hostName = (refs) => refs.map((r) => host(r)).join(' + ')
 
 async function build(out, caps, weights, name) {
   const derived = []
@@ -104,7 +106,7 @@ async function capture() {
     }))
   } finally { await browser.close() }
   const prevName = existsSync(join(out, 'taste.json')) ? JSON.parse(readFileSync(join(out, 'taste.json'), 'utf8')).name : null
-  const name = flags.name || prevName || nameOf(out)
+  const name = flags.name || prevName || (flags.out ? nameOf(out) : hostName(refs))
   const t = await build(out, caps, weights, name)
   report(out, t, caps)
   log('done')
