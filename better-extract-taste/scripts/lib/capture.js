@@ -155,7 +155,9 @@ async function mediaMotion(ctx, frames, media, vh = 900) {
         const t0 = pts.findLast((q) => q.p <= 0.005)?.t ?? 0, t1 = pts.find((q) => q.t > t0 && q.p >= 0.995)?.t ?? pts.at(-1).t
         const ms = Math.round(t1 - t0)
         const fit = ms >= 60 ? fitSpan(pts.filter((q) => q.t >= t0 && q.t <= t1 + 1).map((q) => [(q.t - t0) / ms, q.p])) : null
-        Object.assign(found, { measured: true, duration: ms, easing: fit && fit.rmse < 0.06 ? fit : null, share: +Math.max(...steps).toFixed(3), samples: pts.filter((q, k) => k % Math.ceil(pts.length / 24) === 0).map((q) => [Math.round(q.t), +q.p.toFixed(3)]) })
+        // a change that takes over 4 s is a slow drift that happened to pause, not a move with a curve
+        if (ms > 4000) Object.assign(found, { measured: false, keeps: true, share: +(moving.filter(Boolean).length / moving.length).toFixed(2) })
+        else Object.assign(found, { measured: true, duration: ms, easing: fit && fit.rmse < 0.06 ? fit : null, share: +Math.max(...steps).toFixed(3), samples: pts.filter((q, k) => k % Math.ceil(pts.length / 24) === 0).map((q) => [Math.round(q.t), +q.p.toFixed(3)]) })
       } else Object.assign(found, { measured: false, keeps: !settled, share: +(moving.filter(Boolean).length / moving.length).toFixed(2) })
       if (!best || (found.measured && !best.measured)) best = found
       if (best.measured) break
