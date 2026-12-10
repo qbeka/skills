@@ -1,8 +1,8 @@
 // Capture one reference (URL, image or video) into capture.json + pictures. Runs in parallel per ref.
 import { mkdirSync, writeFileSync, readFileSync, copyFileSync, existsSync, readdirSync, rmSync, linkSync } from 'node:fs'
 import { join, extname, basename } from 'node:path'
-import { execFileSync, spawnSync } from 'node:child_process'
-import { INIT, CONSENT, STILL, UNROLL, SCAN, TARGETS, SNAP, DIGEST, EXPORT, SMOOTHLIB, WHEEL, BLENDS, CURSOR_ON, CURSOR_OFF, TRAIL_ON, TRAIL_OFF, PT_ON, PT_GO, PT_OFF, HOVERS, HOV_ON, HOV_MARK, HOV_END, PROFILE, RESP, FOCUSED, FIELD, SCHEME } from './inpage.js'
+import { execFileSync, spawnSync, spawn } from 'node:child_process'
+import { INIT, CONSENT, STILL, UNROLL, SCAN, TARGETS, SNAP, DIGEST, EXPORT, SMOOTHLIB, WHEEL, BLENDS, CURSOR_ON, CURSOR_OFF, TRAIL_ON, TRAIL_OFF, PT_ON, PT_GO, PT_OFF, HOVERS, HOV_ON, HOV_MARK, HOV_END, PROFILE, RESP, FOCUSED, FIELD, SCHEME, HIDE_PROMO } from './inpage.js'
 import { parse, light, dist } from './color.js'
 import { analyse } from './motion.js'
 import { smoothOf, cursorOf, trailOf, pageTOf, textFxOf, introOf, hoverFxOf, hoverSummary, blendOf } from './motionx.js'
@@ -188,7 +188,8 @@ export async function captureUrl(browser, ref, dir, log) {
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 70, maxWidth: 1440, maxHeight: 900, everyNthFrame: 1 })
   const nav = Date.now()
   try { await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }) } catch (e) { if (!/Timeout/.test(e.message)) throw e }
-  await Promise.race([page.waitForLoadState('load').catch(() => {}), sleep(8000)])
+  // the load event can wait on a slow video or tracker for many seconds: 5 s past DOMContentLoaded is enough to start
+  await Promise.race([page.waitForLoadState('load').catch(() => {}), sleep(5000)])
   await Promise.race([page.evaluate(() => document.fonts.ready.then(() => 1)).catch(() => {}), sleep(3000)])
   const loadStart = Date.now()
   await sleep(900)
@@ -200,6 +201,7 @@ export async function captureUrl(browser, ref, dir, log) {
   const again = await page.evaluate(CONSENT).catch(() => '')
   if (again && !consent) await sleep(500)
   await page.mouse.move(2, 2)
+  await page.evaluate(HIDE_PROMO).catch(() => 0)
   const source = await page.screenshot({ type: 'png' })
   // the logo marks, as source.png shows them: pictures in the top band that link home or are named logo (check compares drawn shapes against them)
   // where the first screen's text sits, so check never takes a glyph for a drawn shape
@@ -263,6 +265,8 @@ export async function captureUrl(browser, ref, dir, log) {
   // so each slice is scrolled through first and content-visibility is turned off; a slice that still comes out flat is reported
   await page.addStyleTag({ content: '*{content-visibility:visible!important}' }).catch(() => {})
   const H = Math.min(scan.full, 7200)
+  const promo = await page.evaluate(HIDE_PROMO).catch(() => 0)
+  if (promo) log(`${ref}: hid ${promo} floating promo box${promo > 1 ? 'es' : ''} from the screenshots`)
   const pages = [], flat = []
   for (let y = 0, i = 1; y < H && i <= 4; y += 1800, i++) {
     for (const yy of [y, y + 900]) { await page.evaluate((v) => scrollTo(0, v), yy).catch(() => {}); await sleep(250) }
@@ -278,6 +282,50 @@ export async function captureUrl(browser, ref, dir, log) {
   await page.evaluate(() => { scrollTo(0, 0); const h = (e) => e.preventDefault(); (window.__taste.__noClick ||= []).push(h); addEventListener('click', h, true) })
   await sleep(250)
   const media = await page.evaluate(MEDIA).catch(() => [])
+  // pictures: palette shares from pixels, ambient motion and a loop of the load-in. The film and the page slices are done, so
+  // this runs in its own context while the probes below work the page
+  const picsP = (async () => {
+  const actx = await browser.newContext()
+  const pagePx = await pixels(actx, pages.map((b) => [b, 'image/jpeg']), 200)
+  const srcPx = (await pixels(actx, [[source, 'image/png']], 260))[0]
+  let ambient = null, video = null, mediaRes = null
+  dbg('pixels done')
+  if (frames.length > 4) {
+    const fdir = join(dir, 'frames'); mkdirSync(fdir, { recursive: true })
+    frames.forEach((f, i) => writeFileSync(join(fdir, `f-${String(i).padStart(3, '0')}.jpg`), Buffer.from(f.data, 'base64')))
+    const loadFrames = frames.slice(0, loadEnd)
+    const tail0 = loadFrames.filter((f) => f.ts > loadFrames.at(-1).ts - 1.5)
+    // 16 frames are enough to tell a still page from a moving one
+    const tail = tail0.length > 16 ? Array.from({ length: 16 }, (_, i) => tail0[Math.round((i * (tail0.length - 1)) / 15)]) : tail0
+    if (tail.length > 3) {
+      const fp = await pixels(actx, tail.map((f) => [Buffer.from(f.data, 'base64'), 'image/jpeg']), 96)
+      const e = energy(fp)
+      const moved = median(e.map((x) => x.moved))
+      if (moved > 0.01) ambient = { moved: +moved.toFixed(3), mean: +median(e.map((x) => x.mean)).toFixed(4), fps: +(tail0.length / (tail0.at(-1).ts - tail0[0].ts || 1)).toFixed(1) }
+    }
+    dbg('ambient done, ' + frames.length + ' frames')
+    // scan frames are 960 wide: pixels() works in fractions of the frame, so both sizes read the same
+    try { mediaRes = await mediaMotion(actx, frames, media) } catch (e) { dbg('media motion failed: ' + e.message) }
+    dbg('media done')
+    if (hasFfmpeg()) {
+      // a constant 30 fps sequence, each tick showing the frame live at that time: the concat demuxer rounded every 17ms frame to its
+      // 40ms timebase and squeezed the load-in, so the film ran up to 1.5 s ahead of the page clock
+      const sdir = join(fdir, 'seq'); mkdirSync(sdir, { recursive: true })
+      const T0 = frames[0].ts, n = Math.ceil((frames.at(-1).ts - T0 + 0.5) * 30)
+      for (let k = 0, j = 0; k < n; k++) {
+        while (j + 1 < frames.length && frames[j + 1].ts - T0 <= k / 30) j++
+        linkSync(join(fdir, `f-${String(j).padStart(3, '0')}.jpg`), join(sdir, `s-${String(k).padStart(5, '0')}.jpg`))
+      }
+      const r = await new Promise((res) => { const c = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', join(sdir, 's-%05d.jpg'), '-vf', 'scale=960:-2', '-c:v', 'libvpx', '-deadline', 'realtime', '-cpu-used', '8', '-b:v', '1200k', '-crf', '12', '-g', '30', '-auto-alt-ref', '0', '-pix_fmt', 'yuv420p', '../source.webm'], { cwd: fdir, stdio: 'ignore' }); c.on('close', (status) => res({ status })); c.on('error', () => res({ status: -1 })) })
+      // VP8, not VP9: Chrome on macOS fails to decode these VP9 files (PIPELINE_ERROR_DECODE) even with one player
+      // the frames only exist to make the video: once it is written they go
+      if (r.status === 0) { video = 'source.webm'; rmSync(fdir, { recursive: true, force: true }) }
+    }
+  }
+  await actx.close()
+  dbg('video done')
+  return { pagePx, srcPx, ambient, video, mediaRes }
+  })().catch((e) => { dbg('pictures failed: ' + e.message); return { pagePx: [], srcPx: { px: [] }, ambient: null, video: null, mediaRes: null } })
   // the styles are read before any hover or press can open a menu, a dialog or a new page
   const digest = await page.evaluate(DIGEST)
   dbg('digest done')
@@ -359,7 +407,7 @@ export async function captureUrl(browser, ref, dir, log) {
     await page.mouse.move(1180, 470, { steps: 18 })
     await sleep(140)
     await page.mouse.move(300, 380, { steps: 18 })
-    await sleep(700)
+    await sleep(450)
     trailRec = await page.evaluate(TRAIL_OFF)
     await page.mouse.move(2, 2)
   } catch (e) { dbg('trail failed: ' + e.message) }
@@ -402,49 +450,11 @@ export async function captureUrl(browser, ref, dir, log) {
   writeFileSync(join(dir, 'raw.json'), JSON.stringify({ raw: { ...raw, tracks: raw.tracks.slice(0, 200) }, scan: { ...scan, sections: scan.sections.slice(0, 10) }, probes: { wheel, lib, blends, cursor: cursorRec, trail: trailRec, pageT: ptRec, hoverFx } }))
 
   dbg('analysed')
-  // pictures: palette shares from pixels, ambient motion and a loop of the load-in
-  const actx = await browser.newContext()
-  const pagePx = await pixels(actx, pages.map((b) => [b, 'image/jpeg']), 200)
-  const srcPx = (await pixels(actx, [[source, 'image/png']], 260))[0]
-  // an honest log: a slice that is one flat colour did not draw (lazy content the scroll did not wake)
+  const { pagePx, srcPx, ambient, video, mediaRes } = await picsP
+  if (mediaRes) motion.media = mediaRes
   const blank = pagePx.map((p, i) => { const px = p.px; if (!px.length) return null; const m = [0, 1, 2].map((k) => px.reduce((s, c) => s + c[k], 0) / px.length); const sd = Math.sqrt(px.reduce((s, c) => s + [0, 1, 2].reduce((t, k) => t + (c[k] - m[k]) ** 2, 0), 0) / px.length / 3); return sd < 2 ? i + 1 : null }).filter(Boolean)
   if (blank.length) log(`${ref}: page-${blank.join(', page-')} came out blank (content that draws only when seen); palette shares skip ${blank.length > 1 ? 'them' : 'it'}`)
-  let ambient = null, video = null
-  dbg('pixels done')
-  if (frames.length > 4) {
-    const fdir = join(dir, 'frames'); mkdirSync(fdir, { recursive: true })
-    frames.forEach((f, i) => writeFileSync(join(fdir, `f-${String(i).padStart(3, '0')}.jpg`), Buffer.from(f.data, 'base64')))
-    const loadFrames = frames.slice(0, loadEnd)
-    const tail0 = loadFrames.filter((f) => f.ts > loadFrames.at(-1).ts - 1.5)
-    // 16 frames are enough to tell a still page from a moving one
-    const tail = tail0.length > 16 ? Array.from({ length: 16 }, (_, i) => tail0[Math.round((i * (tail0.length - 1)) / 15)]) : tail0
-    if (tail.length > 3) {
-      const fp = await pixels(actx, tail.map((f) => [Buffer.from(f.data, 'base64'), 'image/jpeg']), 96)
-      const e = energy(fp)
-      const moved = median(e.map((x) => x.moved))
-      if (moved > 0.01) ambient = { moved: +moved.toFixed(3), mean: +median(e.map((x) => x.mean)).toFixed(4), fps: +(tail0.length / (tail0.at(-1).ts - tail0[0].ts || 1)).toFixed(1) }
-    }
-    dbg('ambient done, ' + frames.length + ' frames')
-    // scan frames are 960 wide: pixels() works in fractions of the frame, so both sizes read the same
-    try { motion.media = await mediaMotion(actx, frames, media) } catch (e) { dbg('media motion failed: ' + e.message) }
-    dbg('media done')
-    if (hasFfmpeg()) {
-      // a constant 30 fps sequence, each tick showing the frame live at that time: the concat demuxer rounded every 17ms frame to its
-      // 40ms timebase and squeezed the load-in, so the film ran up to 1.5 s ahead of the page clock
-      const sdir = join(fdir, 'seq'); mkdirSync(sdir, { recursive: true })
-      const T0 = frames[0].ts, n = Math.ceil((frames.at(-1).ts - T0 + 0.5) * 30)
-      for (let k = 0, j = 0; k < n; k++) {
-        while (j + 1 < frames.length && frames[j + 1].ts - T0 <= k / 30) j++
-        linkSync(join(fdir, `f-${String(j).padStart(3, '0')}.jpg`), join(sdir, `s-${String(k).padStart(5, '0')}.jpg`))
-      }
-      const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', join(sdir, 's-%05d.jpg'), '-vf', 'scale=960:-2', '-c:v', 'libvpx', '-deadline', 'realtime', '-cpu-used', '8', '-b:v', '1200k', '-crf', '12', '-g', '30', '-auto-alt-ref', '0', '-pix_fmt', 'yuv420p', '../source.webm'], { cwd: fdir })
-      // VP8, not VP9: Chrome on macOS fails to decode these VP9 files (PIPELINE_ERROR_DECODE) even with one player
-      // the frames only exist to make the video: once it is written they go
-      if (r.status === 0) { video = 'source.webm'; rmSync(fdir, { recursive: true, force: true }) }
-    }
-  }
-  await actx.close()
-  dbg('video done')
+  dbg('pictures done')
   const profile = prof ? { ...prof, ...after, widths: [...(after.widths || []), at1440 && { ...at1440, shot: 'source.png' }].filter(Boolean) } : null
   return {
     ref, kind: 'url', url, title: digest.title, size: [1440, 900], digest, motion, hover, errors: errors.slice(0, 5),

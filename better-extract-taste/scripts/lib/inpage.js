@@ -265,6 +265,26 @@ export function CONSENT() {
 }
 
 /** True when nothing finite is animating and no sampled change for `quiet` ms. */
+/** A fixed newsletter or promo box that floats over every screen is not the site: hidden before the screenshots, so it
+ * repeats down none of the page slices and adds nothing to the palette's shares. Returns how many were hidden. */
+export function HIDE_PROMO() {
+  const PROMO = /newsletter|subscribe|sign ?up|join (us|our)|offer|discount|% off|promo|download (the|our) app|inbox/i
+  const fixedUp = (el) => { for (let a = el; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).position === 'fixed') return true; return false }
+  let n = 0
+  // the box itself may be fixed, or sit inside a fixed full-screen layer (widget hosts often are one)
+  for (const el of document.body ? document.body.querySelectorAll('*') : []) {
+    if (el.closest('[data-taste-promo]')) continue
+    const r = el.getBoundingClientRect()
+    // a box or a side panel, never a full-width bar or the page's own layer
+    if (r.width * r.height < innerWidth * innerHeight * 0.08 || r.width >= innerWidth * 0.7 || r.bottom <= 0) continue
+    const cs = getComputedStyle(el)
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue
+    if ((el.textContent || '').length > 1500 || !PROMO.test(el.textContent || '') || !el.querySelector('input[type=email], input[type=text], input:not([type])') || !fixedUp(el)) continue
+    el.setAttribute('data-taste-promo', ''); el.style.setProperty('visibility', 'hidden', 'important'); n++
+  }
+  return n
+}
+
 export function STILL(quiet) {
   const T = window.__taste
   T.poll()
