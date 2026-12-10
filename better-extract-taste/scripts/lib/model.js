@@ -111,6 +111,8 @@ function urlPalette(cap) {
   }
   // a second accent that no pixel shows and no action uses is a phantom
   for (let i = out.length - 1; i >= 0; i--) if (out[i].role === 'accent-2' && out[i].share < 0.003 && out[i].where !== 'primary action') out.splice(i, 1)
+  // a band no pixel shows (a hidden menu's fill) is not a section of the page
+  for (let i = out.length - 1; i >= 0; i--) if (out[i].role === 'band' && out[i].share < 0.02) out.splice(i, 1)
   for (const o of out) if (!o.share) o.share = o.role.startsWith('ink') ? 0.02 : o.role === 'line' ? 0.01 : 0.005
   return { palette: normalise(out), imagery: +rest.toFixed(3), ground: ground.hex, dark: Lg < 0.5 }
 }
