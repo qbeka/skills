@@ -94,7 +94,8 @@ export function toTailwind(md, from) {
     colors, fontFamily, fontSize,
     // every corner token, measured or added (radius-panel → rounded-panel)
     borderRadius: { ...(by('radius') && { DEFAULT: by('radius') }), ...Object.fromEntries(t.vars.filter((v) => /^--taste-radius-/.test(v.name)).map((v) => [v.name.slice(15), v.value])) },
-    ...(by('shadow') && { boxShadow: { DEFAULT: by('shadow') } }),
+    // every shadow token, measured or added (shadow-button → shadow-button)
+    boxShadow: { ...(by('shadow') && { DEFAULT: by('shadow') }), ...Object.fromEntries(t.vars.filter((v) => /^--taste-shadow-/.test(v.name)).map((v) => [v.name.slice(15), v.value])) },
     spacing: { ...(by('section') && { section: by('section') }), ...(by('gap') && { gap: by('gap') }) },
     ...(by('measure') && { maxWidth: { measure: by('measure') } }),
     transitionDuration: { ...(hover && { DEFAULT: hover.split(' ')[0] }), ...(by('enter') && { enter: by('enter') }) },
@@ -112,6 +113,8 @@ export function toSkill(md, from) {
   // the description is what an agent matches on: the taste's own name and feel, not the site it came from
   const desc = `Build UI in the ${t.name} taste${t.feels ? ' (' + t.feels.replace(/["\n]/g, '').replace(/[.!\s]+$/, '') + ')' : ''}. Use for any page, component, screen or restyle that should look and move like it: hold its tokens, type scale, rules and motion.`
   const body = md
+    // pointers to capture files mean nothing in a project that only has this skill
+    .replace(/[;,]? *(?:pixels only, )?see (?:capture\/[\w./-]+\/)?(?:page-\d+|moment-\d+|source)\.(?:jpe?g|png|webm)/g, '')
     .replace(/^# Taste · .+\n.+\n/, '')
     // sections still waiting for an agent (TODO) are left out: the skill carries only what was measured or written
     .replace(/\n## [^\n]+\n(?:(?!\n## )[\s\S])*?TODO[\s\S]*?(?=\n## |$)/g, '')
