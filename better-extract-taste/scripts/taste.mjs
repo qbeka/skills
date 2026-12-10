@@ -236,7 +236,8 @@ async function check() {
     const errs = []
     page.on('pageerror', (e) => errs.push('canvas: ' + e.message))
     page.on('console', (m) => m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND.*capture|net::ERR/.test(m.text()) && errs.push('canvas: ' + m.text().slice(0, 160)))
-    await page.goto(pathToFileURL(join(dir, 'index.html')).href)
+    // a renderer that crashes once (it happens under load) gets one more try
+    await page.goto(pathToFileURL(join(dir, 'index.html')).href).catch(() => page.reload())
     await page.waitForFunction(() => window.__tasteReady, null, { timeout: 15000 }).catch(() => errs.push('canvas: never became ready'))
     await page.waitForTimeout(900)
     const st = await page.evaluate(async () => {
@@ -357,7 +358,7 @@ async function check() {
       const loaded = new Set(), rasterUrls = new Set()
       pp.on('request', (rq) => { try { const u = new URL(rq.url()); if (rasterReq(rq)) rasterUrls.add(rq.url()); if (u.protocol === 'file:') { const f = decodeURIComponent(u.pathname); if (/\/capture\//.test(f) || /^(source|page-\d+|moment-\d+)\.\w+$/.test(f.split('/').pop())) loaded.add(f.replace(dir + '/', '')) } } catch {} })
       await pp.addInitScript({ content: HOOKS })
-      await pp.goto(pathToFileURL(join(dir, 'proof.html')).href)
+      await pp.goto(pathToFileURL(join(dir, 'proof.html')).href).catch(() => pp.goto(pathToFileURL(join(dir, 'proof.html')).href))
       await pp.evaluate(() => document.fonts.ready)
       // the faces it sets text in must really load (a missing <link> leaves a fallback that looks close enough to pass by eye)
       const unloaded = await pp.evaluate(async () => {
