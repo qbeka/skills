@@ -303,6 +303,8 @@ export function DIGEST() {
     own = own.replace(/\s+/g, ' ').trim()
     // text mostly off the side of the screen (the next slide of a track) is not part of the page's type
     if (own && (Math.min(r.right, vw) - Math.max(r.left, 0)) < r.width * 0.5) own = ''
+    // screen-reader-only text (a 1px box) is not seen, so it is not type
+    if (own && (r.width < 4 || r.height < 4)) own = ''
     if (own) {
       chars += own.length
       const fam = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim()
