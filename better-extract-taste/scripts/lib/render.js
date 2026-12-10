@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { tokens, shadowNote } from './model.js'
 import { assign } from './assign.js'
 import { easingFn } from './fit.js'
-import { parse, light, contrast, over } from './color.js'
+import { parse, light, contrast, over, oklab } from './color.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -49,6 +49,11 @@ export function tasteMd(t, name, keep = {}) {
   const srcs = t.refs.map((r) => `${multi ? letter(t, r.i) + ' ' : ''}${r.kind === 'url' ? 'site' : r.kind}${multi ? ' ' + r.w + '%' : ''}`).join(' · ')
   const map = multi && t.blendMap ? blendLine(t) : ''
   const copy = COPY_KEYS.map((k) => `- ${k}: ${keep.copy?.[k] || TODO}`).join('\n')
+  const lk = t.look || {}
+  const look = [lk.layout && `- Layout: ${lk.layout}`, lk.imagery && `- Imagery: ${lk.imagery}`, lk.components && `- Components: ${lk.components}`, lk.voice && `- Voice: ${lk.voice}`].filter(Boolean).join('\n')
+  // Feels, Rules and Avoid start as drafts written from the numbers; the agent checks them against the screenshots
+  const dr = multi ? {} : drafts(t)
+  keep = { ...keep, feels: keep.feels || dr.feels, rules: keep.rules || dr.rules, avoid: keep.avoid || dr.avoid }
   return `# Taste · ${name}
 ${srcs} · captured ${localDate()}
 ${map ? `\nBlend map: ${map}\n` : ''}
@@ -60,7 +65,7 @@ Feels: ${keep.feels || TODO + ' one line, plain words'}
 ${css}
 }
 \`\`\`
-${type ? `\n## Type\n| role | face | weight | size/line | tracking |\n|---|---|---|---|---|\n${type}\n\nLoad: \`${fontLink({ ...t, facetVars: null }).split('\n').pop()}\`\n` : keep.load ? `\nLoad: \`${keep.load}\`\n` : ''}${shape ? `\n## Shape and space\n${shape}\n` : ''}${motion ? `\n## Motion\n${motion}\n` : ''}
+${type ? `\n## Type\n| role | face | weight | size/line | tracking |\n|---|---|---|---|---|\n${type}\n\nLoad: \`${fontLink({ ...t, facetVars: null }).split('\n').pop()}\`\n` : keep.load ? `\nLoad: \`${keep.load}\`\n` : ''}${shape ? `\n## Shape and space\n${shape}\n` : ''}${look ? `\n## Look\n${look}\n` : ''}${motion ? `\n## Motion\n${motion}\n` : ''}
 ## Rules
 ${keep.rules || `- ${TODO} 3 to 6 rules, one line each, each with a number${multi ? '; one per ref at 30% or more saying what it brings' : ''}`}
 
@@ -71,6 +76,46 @@ ${keep.avoid || TODO}
 Lines in this taste's voice for the canvas pieces, never a source's words.
 ${copy}
 `
+}
+
+/** a first Feels line, Rules and Avoid written from the measurements alone (the agent rewrites what the screenshots contradict) */
+export function drafts(t) {
+  const role = (r) => t.palette.find((c) => c.role === r)
+  const ty = (r) => t.type.find((x) => x.role === r)
+  const face = (x) => (x ? t.fonts[x.fam]?.swap || x.fam : '')
+  const pct = (c) => Math.max(1, Math.round((c?.share || 0) * 100))
+  const g = role('ground'), ink = role('ink'), soft = role('ink-soft'), acc = role('accent'), band = role('band')
+  if (!g || !t.type.length) return {}
+  const hue = (c) => { const [, a, b] = oklab(c.rgb); const h = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360; return h < 20 || h >= 345 ? 'red' : h < 70 ? 'orange' : h < 110 ? 'yellow' : h < 165 ? 'green' : h < 230 ? 'teal' : h < 290 ? 'blue' : 'violet' }
+  const disp = ty('display') || ty('heading'), body = ty('body'), sh = t.shape, sp = t.space || {}, m = t.motion || {}
+  const serif = Object.values(t.fonts).some((f) => f.kind === 'serif')
+  const hoverMs = parseInt(m.hover?.ms) || null
+  const words = [
+    `${t.dark ? 'dark' : 'light'}${sp.section >= 120 ? ' and airy' : sp.section && sp.section <= 64 ? ' and dense' : ''}`,
+    acc ? `one ${hue(acc)} accent` : 'no colour beyond greys',
+    `${disp?.size >= 56 ? 'big ' : ''}${disp?.weight >= 600 ? 'heavy ' : disp?.weight <= 400 ? 'regular-weight ' : ''}${disp && t.fonts[disp.fam]?.kind === 'serif' ? 'serif' : disp && t.fonts[disp.fam]?.kind === 'mono' ? 'mono' : 'sans'} headlines`,
+    sh && (sh.control === 999 ? 'pill buttons' : sh.control === 0 && sh.card === 0 ? 'square edges' : `${sh.card || sh.control}px corners`),
+    hoverMs ? (hoverMs <= 150 ? 'quick hovers' : 'unhurried hovers') : 'almost no motion',
+  ].filter(Boolean)
+  const feels = `${words[0]}, ${words.slice(1, -1).join(', ')} and ${words.at(-1)}`
+  const tr = (x) => (x.ls ? `, ${x.ls > 0 ? '+' : '−'}${Math.abs(x.ls)}em` : '')
+  const rules = [
+    disp && body && `Headlines ${face(disp)} ${disp.weight} at ${disp.size}/${Math.round(disp.size * disp.lh)}${tr(disp)}; body ${body.size}/${Math.round(body.size * body.lh)}; only the sizes in the type table`,
+    acc ? `${acc.hex} ${/art|imagery/.test(acc.where || '') ? 'in the hero art and a few marks' : 'only on links and actions'}, under ${Math.max(2, pct(acc))}% of a screen; the rest is ${[g.hex, ink?.hex || 'ink', soft?.hex].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1')}`
+      : `Greys only: ${g.hex} ground on ${pct(g)}% of a screen, ${ink?.hex || 'ink'} for text${soft ? ', ' + soft.hex + ' for secondary text' : ''}`,
+    sh && `Corners ${sh.control === 999 ? 'fully round' : sh.control + 'px'} on controls, ${sh.card}px on cards; ${sh.shadow ? 'raise things with --taste-shadow only' : role('line') ? 'separate with 1px lines, never shadows' : 'no shadows'}`,
+    (sp.section || sp.gap) && [sp.section && `Sections ${sp.section}px apart`, sp.gap && `items ${sp.gap}px apart`, sp.width && `content ${sp.width}px wide`].filter(Boolean).join(', '),
+    hoverMs && `Hover ${m.hover.ms}ms ${m.hover.ease}${m.enter ? `; entrances ${m.enter.duration}ms ${m.enter.easing.length > 40 ? 'on --taste-ease' : m.enter.easing}` : '; nothing else moves on its own'}`,
+    /(\d+)-column grid(, (\d+)px gutters)?/.test(t.look?.layout || '') && `Lay pages on a ${t.look.layout.match(/\d+-column grid(, \d+px gutters)?/)[0].replace(', ', ' with ')}`,
+  ].filter(Boolean).slice(0, 6).map((r) => '- ' + (r.length > 128 ? r.slice(0, 127).replace(/[ ,;]+\S*$/, '') : r)).join('\n')
+  const faces = [...new Set(Object.values(t.fonts).map((f) => f.swap))]
+  const avoid = [
+    !acc && 'colour', sh?.control === 0 && sh?.card === 0 && 'rounded corners', sh && !sh.shadow && 'drop shadows', 'glows',
+    !(t.look?.imagery || '').includes('no gradients') ? null : 'gradients',
+    !band && (t.dark ? 'white sections' : 'dark sections'), !serif && 'serif type', faces.length && `faces other than ${faces.join(' and ')}`,
+    !hoverMs && !m.enter && 'motion beyond a colour change',
+  ].filter(Boolean)
+  return { feels, rules, avoid: avoid.join(', ').replace(/^./, (c) => c.toUpperCase()) }
 }
 
 /** "structure, type, shape: A · accent, motion, scroll: B" */

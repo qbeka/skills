@@ -346,15 +346,70 @@ function controlsOf(cap) {
 }
 const pickStyle = (r) => ({ font: `${r.fontWeight} ${r.fontSize}/${r.lineHeight === 'normal' ? 'normal' : r.lineHeight} ${cleanFamily(r.fontFamily.split(',')[0].replace(/["']/g, ''))}`, fam: cleanFamily(r.fontFamily.split(',')[0].replace(/["']/g, '')), size: r.fontSize, weight: r.fontWeight, ls: r.letterSpacing, tt: r.textTransform, color: r.color, bg: r.backgroundColor, bgImage: r.backgroundImage, border: `${r.borderTopWidth} ${r.borderTopStyle} ${r.borderTopColor}`, radius: r.borderRadius, pad: `${r.paddingTop} ${r.paddingRight} ${r.paddingBottom} ${r.paddingLeft}`, shadow: r.boxShadow, deco: r.textDecorationLine })
 
+/** the parts of a look that are not tokens, in plain words with numbers: layout, imagery, components, voice */
+export function lookOf(cap, pal, shape) {
+  const d = cap.digest || {}
+  const n = (v) => (v || []).reduce((s, x) => s + x.n, 0)
+  // layout: the commonest grid, rows of equal items, and how much text a screen carries
+  const col = (d.cols || []).map((c) => { const [k, g] = String(c.v).split('|').map(Number); return { k, g, n: c.n } }).sort((a, b) => b.n - a.n || b.k - a.k)[0]
+  const row = (d.rows || []).map((c) => { const [k, g] = String(c.v).split('|').map(Number); return { k, g, n: c.n } }).sort((a, b) => b.n - a.n)[0]
+  const screens = Math.max(1, (d.height || 900) / (d.vh || 900)), words = Math.round((d.chars || 0) / 6 / screens)
+  const layout = [
+    col && col.k >= 2 && `${col.k}-column grid${col.g ? `, ${col.g}px gutters` : ''}`,
+    row && `rows of ${row.k} equal items${row.g ? ` ${row.g}px apart` : ''}`,
+    words && `about ${words} words a screen (${words < 60 ? 'sparse' : words < 160 ? 'moderate' : 'dense'})`,
+  ].filter(Boolean).join(', ')
+  // imagery: what fills the pictures and how they are framed
+  const m = d.media || {}, picR = (d.picR || [])[0], treat = (d.treat || []).map((t) => t.v)
+  const frame = picR ? (picR.v === 999 ? 'round' : picR.v ? `${picR.v}px corners` : 'square corners') : ''
+  const imagery = [
+    (d.drawn || 0) >= 40 && 'a moving canvas or video fills the first screen',
+    m.img >= 3 && `${m.img > 40 ? 'many' : m.img > 12 ? 'several' : 'a few'} pictures (${m.img})${frame ? ' with ' + frame : ''}`,
+    m.img < 3 && !(d.drawn >= 40) && 'almost no pictures: type and colour carry the page',
+    m.svg >= 30 && `drawn icons (${m.svg} SVG)`,
+    (d.gradients || []).length ? 'gradients' : 'no gradients',
+    (d.blur || []).length && 'frosted overlays',
+    ...treat.filter((t) => t !== 'full bleed'),
+    treat.includes('full bleed') && 'full-bleed media',
+  ].filter(Boolean).join(', ')
+  // components: the controls people press first, and the boxes things sit in
+  const ctl = controlsOf(cap)
+  const btn = (c) => `${c.kind === 'filled' ? 'filled' : c.kind === 'outlined' ? 'outlined' : 'text'} ${c.kind === 'link' ? 'links' : 'buttons'}${c.kind !== 'link' && shape ? (shape.control === 999 ? ' as pills' : ` at ${shape.control}px`) : ''}${c.h && c.kind !== 'link' ? `, ${c.h}px tall` : ''}`
+  const components = [
+    ...[...new Set(ctl.map(btn))].slice(0, 2),
+    shape && n((d.radius || []).filter((r) => r.role === 'card')) >= 3 && `cards with ${shape.card ? shape.card + 'px corners' : 'square corners'}${shape.shadow ? ' and a soft shadow' : ', no shadow'}`,
+    pal.palette.some((c) => c.role === 'line') && 'hairline 1px dividers',
+  ].filter(Boolean).join(', ')
+  // voice: sentence length, casing, who it talks to (counts from the page's own text; no words are kept)
+  const text = String(cap.text || '').replace(/\s+/g, ' ')
+  const sents = text.split(/(?<=[.!?])\s+(?=[A-Z0-9"“])/).map((x) => x.trim()).filter((x) => x.split(' ').length >= 3 && /[.!?]$/.test(x))
+  let voice = ''
+  if (sents.length >= 4) {
+    const wl = sents.map((x) => x.split(' ').length).sort((a, b) => a - b), med = wl[Math.floor(wl.length / 2)]
+    const rate = (re) => sents.filter((x) => re.test(x)).length / sents.length
+    const you = rate(/\b(you|your|you're)\b/i), we = rate(/\b(we|our|us|we're)\b/i), bang = rate(/!$/), q = rate(/\?$/)
+    const caseTop = (d.cases || []).sort((a, b) => b.n - a.n)[0]?.v
+    voice = [
+      `${med <= 9 ? 'short' : med <= 16 ? 'medium' : 'long'} sentences (median ${med} words)`,
+      caseTop && `${caseTop === 'upper' ? 'all-caps' : caseTop === 'lower' ? 'lowercase' : caseTop + '-case'} headings`,
+      you >= 0.15 ? `talks to you (${Math.round(you * 100)}% of sentences)` : we >= 0.15 ? `speaks as we (${Math.round(we * 100)}%)` : 'impersonal, rarely says you or we',
+      bang >= 0.05 ? `exclamations in ${Math.round(bang * 100)}%` : 'no exclamation marks',
+      q >= 0.08 && `questions in ${Math.round(q * 100)}%`,
+    ].filter(Boolean).join(', ')
+  }
+  return { layout, imagery, components, voice }
+}
+
 /** one ref → its taste */
 export async function derive(cap) {
   if (cap.kind !== 'url') {
     return { ref: cap.ref, kind: cap.kind, title: cap.title, size: cap.size, ...picturePalette(cap), type: [], fonts: {}, shape: null, space: null, motion: cap.video ? { video: cap.video } : null, controls: [] }
   }
   const pal = urlPalette(cap)
+  const shape = shapeOf(cap.digest, cap.hover)
   const type = typeOf(cap.digest)
   const fonts = await resolveFonts(cap.digest, type)
-  return { ref: cap.ref, kind: 'url', title: cap.title, size: cap.size, ...pal, type, fonts, shape: shapeOf(cap.digest, cap.hover), space: spaceOf(cap.digest), motion: motionOf(cap), controls: controlsOf(cap) }
+  return { ref: cap.ref, kind: 'url', title: cap.title, size: cap.size, ...pal, type, fonts, shape, space: spaceOf(cap.digest), motion: motionOf(cap), controls: controlsOf(cap), look: lookOf(cap, pal, shape) }
 }
 
 /** a measured entrance as the token shape the renderer uses */
@@ -511,7 +566,7 @@ export function blend(refs, weights) {
   return {
     refs: order.map((o) => ({ ref: o.r.ref, kind: o.r.kind, nameHash: namesOf(o.r).filter((w) => !hostWords(o.r.ref).includes(w.toLowerCase())).map(nameHash), w: Math.round(o.w * 100), i: o.i, size: o.r.size, ground: o.r.ground, dark: o.r.dark, slug: o.r.slug, shots: o.r.shots, videoStart: o.r.videoStart ?? null, s: o.s, L: o.L })),
     lead: lead.ref, dark: lead.dark, blendMap, owner, diff: d, shared: FACETS.filter((f) => owner[f] != null && !own.includes(f)), palette, type, fonts,
-    shape: shapeRef?.shape || null, space, motion, controls: ctrlRef?.controls || [], imagery: lead.imagery,
+    shape: shapeRef?.shape || null, space, motion, controls: ctrlRef?.controls || [], imagery: lead.imagery, look: lead.look || null,
   }
 }
 const ROLE_ORDER = ['display', 'heading', 'body', 'accent-face', 'small', 'label', 'mono']
