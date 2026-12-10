@@ -123,7 +123,12 @@ function urlPalette(cap) {
   if (inkSoft) add(inkSoft, 'ink-soft', 'secondary text')
   if (line) add(line, 'line', `${lineW}px borders`)
   // beside a colour the CSS paints, a photo's colour is the photo's, not a second accent
-  accents.filter((a) => a.w > 0.6).filter((a, i, l) => !(i && a.where === 'imagery' && l[0].where !== 'imagery')).slice(0, 2).forEach((a, i) => add(a, i ? 'accent-2' : 'accent', a.where))
+  accents.filter((a) => a.w > 0.6).filter((a, i, l) => !(i && /imagery|hero art/.test(a.where) && !/imagery|hero art/.test(l[0].where))).slice(0, 2).forEach((a, i) => add(a, i ? 'accent-2' : 'accent', a.where))
+  // a flat saturated colour that fills a good part of the page but no CSS paints is a section band drawn as a picture
+  // (an editorial page's lilac and yellow blocks): it joins as a tone, so the page's colour is not lost to 'imagery'
+  // (not beside a drawn hero: a canvas gradient spreads its colours over the page too)
+  ;(art ? [] : page).filter((p) => p.share >= 0.05 && chroma(p.rgb) >= 0.08 && light(p.rgb) >= 0.45 && !out.some((o) => dist(p.rgb, solid(o)) < 0.09) && !fills.some((f) => dist(f.rgb, p.rgb) < 0.04))
+    .slice(0, 2).forEach((p, i) => add({ ...col(hex(p.rgb)) }, i ? 'tone-2' : 'tone', 'colour sections drawn as pictures'))
   // shares from pixels: each pixel cluster goes to its nearest palette colour (as seen on the ground)
   for (const o of out) o.share = 0
   let rest = 0
