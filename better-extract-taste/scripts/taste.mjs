@@ -79,7 +79,7 @@ function report(out, t, caps) {
   for (const c of caps) console.log(`  ${c.slug}: ${c.timing.total}ms${c.consent ? ', consent ' + c.consent : ''}${c.timing.page > c.timing.scanned ? `, scanned ${c.timing.scanned} of ${c.timing.page}px` : ''}${c.motion ? `, ${c.motion.counts.exact} exact + ${c.motion.counts.timeBased} fitted moves` : ''}${c.errors?.length ? ', page errors ' + c.errors.length : ''}`)
   console.log(`\nLook at: ${caps.map((c) => join(out, 'capture', c.slug, c.kind === 'url' ? 'page-1.jpg' : c.shots.source)).join('  ')}`)
   console.log(`Ready to use: ${out}/SKILL.md, tokens.css, tokens.json, tailwind.config.js`)
-  console.log(`Agents: check the drafted Feels/Rules/Avoid against the screenshots, write Copy, the Signature and proof.html, then \`check ${out}\`.`)
+  console.log(`Agents: check the drafted Feels/Rules/Avoid/Look against the screenshots, name it in the taste.md heading, write Copy, the Signature and proof.html, then \`check ${out}\`.`)
 }
 
 async function capture() {
@@ -524,8 +524,8 @@ async function check() {
   } finally { await browser.close() }
   console.log(`${tj.name} · ${(Date.now() - T0) / 1000}s`)
   console.log(problems.length ? '\nFix:\n' + problems.map((p) => '- ' + p).join('\n') : '\nNo problems.')
-  if (notes.length) console.log('\n' + notes.map((n) => '- ' + n).join('\n'))
-  console.log(`\nLook at: ${join(out, 'sheet.png')}  ${join(out, 'canvas.png')}`)
+  if (notes.length) console.log('\nNotes (advice, not failures):\n' + notes.map((n) => '- ' + n).join('\n'))
+  console.log(`\nLook at: ${join(out, 'sheet.png')}  ${join(out, 'proof.png')}  ${join(out, 'canvas.png')}`)
   if (problems.length) process.exitCode = 1
 }
 /** words that name a source: its host (are.na, arena) and the capitalised words of its page title (Are.na) */
