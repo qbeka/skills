@@ -1,6 +1,7 @@
 import { parseTaste, exportsOf } from '../../scripts/lib/export.js'
 import { zip } from './zip'
 import { motionPreviews, wireMotion } from './motion'
+import { signatureSection, profileSections } from './sections'
 import { mountPanel, type Tunable } from './panel'
 
 type Taste = ReturnType<typeof parseTaste>
@@ -136,6 +137,8 @@ function draw(md: string) {
     ${shot ? `<img class="r-shot" src="${shot}" alt="" onerror="this.remove()">` : ''}
   </header>
 
+  ${signatureSection(md)}
+
   <section class="r-sec"><h2>colour</h2>
     <div class="ratio" role="img" aria-label="Colour by share of the page">${colours.map((c) => `<i style="flex:${Math.max(share(c.note), 0.6)};background:${c.value}" title="${esc(short(c.name))} ${share(c.note)}%"></i>`).join('')}</div>
     <div class="swatches">${colours.map((c) => `<div class="sw"${tunable(c.name)}><i style="background:${c.value}"></i><b>${esc(short(c.name))}</b><code>${esc(c.value)}</code><span>${Math.round((share(c.note) / total) * 100)}%${c.note.replace(/^[\d.]+%,?\s*/, '') ? ', ' + esc(c.note.replace(/^[\d.]+%,?\s*/, '')) : ''}</span></div>`).join('')}</div>
@@ -161,6 +164,8 @@ function draw(md: string) {
     <ul class="lines">${t.sections.motion.split('\n').filter((l: string) => l.startsWith('- ')).map((l: string) => `<li>${esc(l.slice(2))}</li>`).join('')}</ul></section>` : ''}
 
   ${Object.keys(look).length ? `<section class="r-sec"><h2>look</h2><dl class="look">${Object.entries(look).map(([k, x]) => `<dt>${esc(k)}</dt><dd>${esc(x)}</dd>`).join('')}</dl></section>` : ''}
+
+  ${profileSections(md, shot.replace(/page-1\.jpg$/, ''))}
 
   ${t.sections.rules || t.sections.avoid ? `<section class="r-sec two"><div><h2>rules</h2><ul class="lines">${t.sections.rules.split('\n').filter((l: string) => l.startsWith('- ')).map((l: string) => `<li>${esc(l.slice(2))}</li>`).join('')}</ul></div><div><h2>avoid</h2><p class="avoid">${esc(t.sections.avoid)}</p></div></section>` : ''}
 
