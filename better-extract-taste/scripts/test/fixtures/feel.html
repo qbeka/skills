@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- Written for the tests, CC0. Every motion value here is the truth feel.test.mjs measures against. -->
+<html lang="en"><head><meta charset="utf-8"><title>Feel fixture</title>
+<style>
+  html, body { margin: 0; background: #fff; color: #111; font: 400 18px/1.5 Georgia, serif; }
+  /* intro: a black curtain; its mark scales in (600ms cubic-bezier(.2,.7,.2,1) after 100ms), it fades out over 500ms cubic-bezier(.4,0,.2,1) */
+  .curtain { position: fixed; inset: 0; z-index: 50; background: #000; color: #fff; display: grid; place-items: center; transition: opacity 500ms cubic-bezier(.4,0,.2,1); }
+  .curtain.out { opacity: 0; pointer-events: none; }
+  .curtain .mark { font-size: 40px; animation: appear 600ms cubic-bezier(.2,.7,.2,1) 100ms both; }
+  .curtain .code { font: 16px/1 monospace; margin-top: 12px; }
+  @keyframes appear { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+  /* header: fixed, mix-blend-mode difference, slides 80px away scrolling down (250ms ease) */
+  header { position: fixed; top: 0; left: 0; right: 0; height: 80px; display: flex; gap: 32px; align-items: center; padding: 0 48px; mix-blend-mode: difference; color: #fff; z-index: 10; transition: transform 250ms ease; }
+  header.away { transform: translateY(-80px); }
+  header a { color: inherit; text-decoration: none; font-size: 18px; }
+  /* hero title, also difference */
+  .hero { height: 900px; padding: 200px 48px 0; box-sizing: border-box; background: #fff; }
+  h1 { font-size: 96px; line-height: 1.05; margin: 0; mix-blend-mode: difference; color: #fff; }
+  .sub { font-size: 32px; margin-top: 24px; }
+  /* split words, masked: each rises 30px, 700ms cubic-bezier(.16,1,.3,1), 60ms apart */
+  .sub .m { display: inline-block; overflow: hidden; vertical-align: bottom; }
+  .sub .w { display: inline-block; animation: rise 700ms cubic-bezier(.16,1,.3,1) both; }
+  @keyframes rise { from { transform: translateY(30px); } to { transform: none; } }
+  /* rows: hover opens a 1.2em slot between two words, 400ms in, 150ms out, cubic-bezier(.22,1,.36,1) */
+  .rows { padding: 48px; }
+  .row { position: relative; display: flex; justify-content: center; font-size: 80px; line-height: 1; padding: 16px 0; border-top: 1px solid #ddd; }
+  .row a { position: absolute; inset: 0; font-size: 0; }
+  .row .slot { display: inline-block; width: 0; overflow: hidden; transition: width 150ms cubic-bezier(.22,1,.36,1); }
+  .row .slot::before { content: ''; display: block; padding-bottom: 1em; background: #c33; }
+  .row:hover .slot { width: 1.2em; transition-duration: 400ms; }
+  /* marquee: a track twice as wide as its copy, translateX(-50%) every 12s */
+  .marquee { overflow: hidden; white-space: nowrap; font-size: 48px; padding: 40px 0; }
+  .marquee .track { display: inline-block; width: 4000px; animation: slide 12s linear infinite; }
+  @keyframes slide { to { transform: translateX(-50%); } }
+  /* cursor follower: a 16px dot, difference, lerp 0.15 a frame */
+  .dot { position: fixed; left: 0; top: 0; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #fff; mix-blend-mode: difference; pointer-events: none; z-index: 60; }
+  .tall { height: 2200px; }
+</style></head>
+<body>
+<div class="curtain" id="curtain"><div><div class="mark">Feel</div><div class="code" id="code">LOADING</div></div></div>
+<header id="hdr"><a href="#a" id="nav1">Studio</a><a href="#b">Journal</a></header>
+<section class="hero">
+  <h1>Feel fixture</h1>
+  <p class="sub"><span class="m"><span class="w" style="animation-delay:200ms">Every</span></span> <span class="m"><span class="w" style="animation-delay:260ms">word</span></span> <span class="m"><span class="w" style="animation-delay:320ms">rises</span></span> <span class="m"><span class="w" style="animation-delay:380ms">out</span></span> <span class="m"><span class="w" style="animation-delay:440ms">of</span></span> <span class="m"><span class="w" style="animation-delay:500ms">its</span></span> <span class="m"><span class="w" style="animation-delay:560ms">mask</span></span></p>
+</section>
+<section class="rows">
+  <div class="row"><span>Harbour</span><span class="slot"></span><span>Light</span><a href="#r1">Harbour Light</a></div>
+  <div class="row"><span>Paper</span><span class="slot"></span><span>Moon</span><a href="#r2">Paper Moon</a></div>
+</section>
+<div class="marquee"><span class="track">One more time · One more time · One more time · One more time · One more time · One more time</span></div>
+<div class="tall"></div>
+<div class="dot" id="dot"></div>
+<script>
+  // the intro code scrambles 6 times, 50ms apart, then reads READY; the curtain leaves at 1300ms
+  const code = document.getElementById('code'), sym = '#%&*@!?<>'
+  let n = 0
+  const tick = setInterval(() => { n++; code.textContent = n < 7 ? Array.from({ length: 7 }, (_, i) => sym[(i * 3 + n) % sym.length]).join('') : 'READY_'; if (n >= 7) clearInterval(tick) }, 50)
+  setTimeout(() => document.getElementById('curtain').classList.add('out'), 1300)
+
+  // hover shuffle: 5 scrambled states (the same letters in another order) then the word returns: 6 changes, 50ms apart
+  document.querySelectorAll('header a').forEach((a) => {
+    const word = a.textContent
+    let t = null
+    a.addEventListener('mouseenter', () => {
+      let k = 0
+      clearInterval(t)
+      t = setInterval(() => {
+        k++
+        if (k >= 5) { a.textContent = word; clearInterval(t); return }
+        const c = [...word]; for (let i = c.length - 1; i > 0; i--) { const j = (i * 7 + k * 3) % (i + 1); [c[i], c[j]] = [c[j], c[i]] }
+        a.textContent = c.join('') === word ? c.reverse().join('') : c.join('')
+      }, 50)
+      a.textContent = [...word].reverse().join('')
+    })
+  })
+
+  // smooth scroll: a lerp of 0.08 in Lenis' form, gap·e^(−0.08·60·dt), driven by the wheel
+  let target = 0, cur = 0, last = performance.now(), running = false
+  addEventListener('wheel', (e) => { e.preventDefault(); target = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, target + e.deltaY)); if (!running) { running = true; last = performance.now(); requestAnimationFrame(step) } }, { passive: false })
+  function step(now) { const dt = (now - last) / 1000; last = now; cur += (target - cur) * (1 - Math.exp(-0.08 * 60 * dt)); if (Math.abs(target - cur) < 0.5) cur = target; scrollTo(0, cur); if (cur !== target) requestAnimationFrame(step); else running = false }
+  addEventListener('scroll', () => { if (!running) { target = cur = scrollY } }, { passive: true })
+
+  // header slides away scrolling down, back scrolling up
+  let lastY = 0
+  addEventListener('scroll', () => { const y = scrollY; document.getElementById('hdr').classList.toggle('away', y > lastY && y > 100); lastY = y }, { passive: true })
+
+  // cursor follower: pos += (pointer − pos)·0.15 every frame
+  const dot = document.getElementById('dot')
+  let mx = -100, my = -100, px = -100, py = -100
+  addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY })
+  const follow = () => { px += (mx - px) * 0.15; py += (my - py) * 0.15; dot.style.transform = `translate(${px.toFixed(2)}px, ${py.toFixed(2)}px)`; requestAnimationFrame(follow) }
+  requestAnimationFrame(follow)
+</script>
+</body></html>
