@@ -13,7 +13,7 @@
   window.taste = { setup: (id, fn) => setups.set(String(id), fn) }
 
   const CSS = `
-:root{--cv:#f1f1ef;--cv-ink:rgba(20,20,18,.52);--cv-ink-2:#161614;--cv-line:rgba(20,20,18,.08);--cv-panel:rgba(252,252,251,.86);--cv-shadow:0 0 0 1px rgba(20,20,18,.06),0 1px 2px rgba(20,20,18,.04),0 12px 32px -18px rgba(20,20,18,.18)}
+:root{--cv:#ffffff;--cv-ink:rgba(20,20,18,.52);--cv-ink-2:#161614;--cv-line:rgba(20,20,18,.08);--cv-panel:rgba(252,252,251,.86);--cv-shadow:0 0 0 1px rgba(20,20,18,.06),0 1px 2px rgba(20,20,18,.04),0 12px 32px -18px rgba(20,20,18,.18)}
 body[data-theme=dark]{--cv:#0e0e0f;--cv-ink:rgba(237,237,235,.45);--cv-ink-2:#ededeb;--cv-line:rgba(255,255,255,.08);--cv-panel:rgba(24,24,26,.84);--cv-shadow:0 0 0 1px rgba(255,255,255,.07),0 12px 32px -18px rgba(0,0,0,.6)}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:var(--cv);color:var(--cv-ink);font:500 12px/16px Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
