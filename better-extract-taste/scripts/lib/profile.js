@@ -317,10 +317,26 @@ export function signatureMoves(t) {
   if (v?.headlines?.split >= 2) add(0.8, `Two-sentence headlines (${v.headlines.split} of ${v.headlines.n}): a statement, then a second line that explains`)
   else if (v?.headlines?.period >= Math.max(2, v.headlines.n * 0.5)) add(0.8, `Headlines end with a full stop (${v.headlines.period} of ${v.headlines.n})`)
   const m = t.motion
+  // motion that sets a site apart scores high: it is what a model leaves out when it only sees a screenshot
+  const fx = m?.hoverFx || []
+  const shuf = fx.find((x) => x.text?.kind === 'shuffle')
+  if (shuf) add(1.5, `Letters shuffle on hover: ${shuf.text.steps} steps over ${shuf.text.duration}ms`)
+  const slot = fx.find((x) => x.slot)
+  if (slot) add(1.4, `Hovered rows part to open a ${slot.slot.em}em slot, ${slot.in?.duration}ms in`)
+  const roll = fx.flatMap((x) => x.moves || []).find((v) => !v.img && v.props?.ty && Math.abs(v.props.ty[1] - v.props.ty[0]) >= 10)
+  if (roll) add(0.8, `Hovered labels roll up out of sight, ${roll.in?.duration}ms ${roll.in?.easing}`)
+  if (m?.intro && (m.intro.inner?.length || m.intro.text || m.intro.split || !/fades|cut/.test(m.intro.leave?.how || ''))) add(1.3, `An intro: a ${hex(parse(m.intro.fill) || [0, 0, 0])} curtain ${m.intro.leave?.how || 'leaves'} after ${(m.intro.total / 1000).toFixed(1)}s`)
+  if (m?.smooth?.lerp) add(1.1, `Smooth, weighted scroll: lerp ${m.smooth.lerp}`)
+  if (m?.cursor && !m.cursor.lagless) add(1.2, `A ${m.cursor.w ? m.cursor.w + 'px ' : ''}cursor follower that trails the pointer${m.cursor.blend ? ` with ${m.cursor.blend} blending` : ''}`)
+  if (m?.trail) add(1.4, 'Pictures trail the pointer and fade')
+  if ((m?.blend || []).length) { const b = m.blend[0], inv = /difference|exclusion/.test(b.mode); add(inv ? 1.2 : 0.6, `mix-blend-mode: ${b.mode} on the ${b.roles.join(' and ')}, so it ${inv ? 'inverts over' : 'mixes with'} what passes under`) }
+  if ((m?.text || []).some((x) => /scramble/.test(x.kind || ''))) add(1, 'Text scrambles before it settles')
+  if ((m?.marquee || []).length) add(0.9, 'A marquee that runs on its own')
+  if (m?.pageT && (m.pageT.vt || m.pageT.cover || m.pageT.span) && !(m.pageT.duration === 250 && m.pageT.easing === 'ease')) add(0.9, `Animated page transitions${m.pageT.duration ? `: ${m.pageT.duration}ms` : ''}`)
   if ((m?.scrub || []).some((s) => s.horizontal)) add(1, 'Vertical scroll drives a sideways track')
   else if ((m?.pins || []).length) add(0.6, 'Pinned scroll scenes')
   if ((m?.moments || []).some((x) => /overshoot/.test(x.what || ''))) add(0.7, 'Springy moves that overshoot')
-  return out.sort((a, b) => b.score - a.score).slice(0, 5).filter((x, i) => i < 3 || x.score >= 0.6).map((x) => x.text)
+  return out.sort((a, b) => b.score - a.score).slice(0, 6).filter((x, i) => i < 3 || x.score >= 0.6).map((x) => x.text)
 }
 
 /* ---------- taste.md sections ---------- */

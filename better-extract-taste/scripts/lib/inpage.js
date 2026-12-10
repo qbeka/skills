@@ -759,7 +759,7 @@ export function PT_ON() {
     // the swapped containers themselves: when they start and stop changing is the transition's span
     const k = [...document.querySelectorAll('[data-barba="container"],[data-load="container"],[data-router-view],[data-taxi-view],[data-swup],#swup,main')].slice(0, 4).map((el) => { const cs = getComputedStyle(el), r = el.getBoundingClientRect(); return [(+cs.opacity).toFixed(2), cs.transform, cs.clipPath, Math.round(r.top), Math.round(r.left)].join('|') }).join('~') + '#' + document.querySelectorAll('[data-barba="container"],[data-load="container"],[data-router-view],[data-taxi-view]').length
     if (k !== rec.k) { if (rec.k != null && rec.ch.length < 400) rec.ch.push(Math.round(t - rec.t0)); rec.k = k }
-    try { for (const an of document.getAnimations()) { const ps = an.effect?.pseudoElement || ''; if (/view-transition/.test(ps) && rec.vt.length < 20 && !an.__seen) { an.__seen = 1; const tm = an.effect.getTiming(); rec.vt.push({ ps, duration: Math.round(+tm.duration || 0), easing: tm.easing, delay: Math.round(tm.delay || 0) }) } } } catch {}
+    try { for (const an of document.getAnimations()) { const ps = an.effect?.pseudoElement || ''; if (/view-transition/.test(ps) && rec.vt.length < 20 && !an.__seen) { an.__seen = 1; const tm = an.effect.getTiming(), k0 = an.effect.getKeyframes?.()[0]; rec.vt.push({ ps, duration: Math.round(+tm.duration || 0), easing: tm.easing !== 'linear' ? tm.easing : (k0?.easing || 'linear'), delay: Math.round(tm.delay || 0) }) } } } catch {}
   }
   T.ticks.add(f)
   T.pt = { rec, f }
