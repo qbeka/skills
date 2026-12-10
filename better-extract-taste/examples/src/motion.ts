@@ -42,6 +42,16 @@ const CSS = `
 .mx-par .fg i { display: block; height: 12px; margin: 22px 20px; border-radius: 3px; background: #111; width: 46%; }
 .mx-par .bg { top: 10px; height: 200px; margin: 0 0 0 56%; border-radius: 8px; background: #ddd; width: 36%; }
 .mx-bar { position: absolute; left: 0; right: 0; top: 0; height: 22px; background: #111; }
+.mx-curtain.split { background: transparent !important; }
+.mx-curtain .mx-p { position: absolute; }
+.mx-curtain.side .mx-p { top: 0; bottom: 0; width: 50%; } .mx-curtain.side .p1 { left: 0; } .mx-curtain.side .p2 { right: 0; }
+.mx-curtain.stack .mx-p { left: 0; right: 0; height: 50%; } .mx-curtain.stack .p1 { top: 0; } .mx-curtain.stack .p2 { bottom: 0; }
+.mx-curtain > div { position: relative; }
+.mx-trail { position: absolute; width: 34px; height: 26px; margin: -13px 0 0 -17px; border-radius: 3px; pointer-events: none; }
+.mx-page { position: absolute; inset: 0; display: grid; place-items: center; font: 600 18px/1 Georgia, serif; }
+.mx-page .a { background: #fff; color: #111; } .mx-page .b { background: #111; color: #fff; }
+.mx-page > * { position: absolute; inset: 0; display: grid; place-items: center; }
+.mx-page .ov { background: var(--ov, #111); transform: translateY(100%); }
 .mx-blend { position: absolute; inset: 0; background: linear-gradient(90deg, #111 0 50%, #fff 50%); isolation: isolate; }
 .mx-blend em { position: absolute; left: 0; right: 0; top: 50%; margin-top: -15px; text-align: center; color: #fff; font: 700 30px/1 Georgia, serif; font-style: normal; }
 `
@@ -57,8 +67,8 @@ export function motionCards(t: { vars: Vars }, json: any): Card[] {
     const inn = v('intro-in') || (it?.inner?.[0] ? `${it.inner[0].duration}ms ${it.inner[0].easing}` : '')
     const tx = it?.text
     cards.push({ k: 'intro', title: 'Intro', values: [inn && `mark ${inn}${it?.inner?.[0]?.delay ? ` +${it.inner[0].delay}ms` : ''}`, tx && `text ${tx.kind} ${tx.steps}×${tx.interval}ms`, out && `curtain ${it?.leave?.how || 'leaves'} ${out}`].filter(Boolean).join(' · '),
-      body: `<div class="mx-curtain" style="background:${esc(it?.fill || '#000')}"><div style="text-align:center"><i>Aa</i>${tx ? '<s>LOADING</s>' : ''}</div></div>`,
-      data: { in: inn, out, how: it?.leave?.how || 'fades', delay: it?.inner?.[0]?.delay || 0, s0: it?.inner?.[0]?.props?.s?.[0] ?? 1, o0: it?.inner?.[0]?.props?.o?.[0] ?? 1, steps: tx?.steps || 0, step: tx?.interval || 0 } })
+      body: it?.split ? `<div class="mx-curtain split ${it.split.side === 'side by side' ? 'side' : 'stack'}"><b class="mx-p p1" style="background:${esc(it.fill)}"></b><b class="mx-p p2" style="background:${esc(it.fill)}"></b><div style="text-align:center"><i>Aa</i></div></div>` : `<div class="mx-curtain" style="background:${esc(it?.fill || '#000')}"><div style="text-align:center"><i>Aa</i>${tx ? '<s>LOADING</s>' : ''}</div></div>`,
+      data: { in: inn, out, how: it?.split ? (it.split.side === 'side by side' ? 'parts sideways' : 'parts up and down') : it?.leave?.how || 'fades', delay: it?.inner?.[0]?.delay || 0, s0: it?.inner?.[0]?.props?.s?.[0] ?? 1, o0: it?.inner?.[0]?.props?.o?.[0] ?? 1, steps: tx?.steps || 0, step: tx?.interval || 0 } })
   }
   const e = json?.motion?.enter
   const enter = v('enter') ? `${v('enter')} ${v('ease') === 'var(--taste-spring)' ? v('spring') : v('ease') || 'ease'}` : e ? `${e.duration}ms ${e.easing}` : ''
@@ -98,6 +108,17 @@ export function motionCards(t: { vars: Vars }, json: any): Card[] {
   }
   const bl = v('blend') || m.blend?.[0]?.mode
   if (bl) cards.push({ k: 'blend', title: 'Blend', values: `mix-blend-mode: ${bl}${m.blend?.[0] ? ' on the ' + m.blend[0].roles.join(', ') : ''}`, body: `<div class="mx-blend"><em style="mix-blend-mode:${esc(bl)}">Title</em></div>` })
+  const tr = m.trail
+  if (tr || v('trail-life')) {
+    const life = msOf(v('trail-life')) || tr?.life || 800
+    cards.push({ k: 'trail', title: 'Cursor image trail', values: `${tr?.n ? tr.n + ' pictures · ' : ''}each fades after ${life}ms · move over it`, body: '', data: { life } })
+  }
+  const pt = m.pageT
+  if (pt && (pt.vt || pt.cover || pt.span)) {
+    const ms = pt.vt ? pt.duration : pt.to - pt.from
+    cards.push({ k: 'page', title: 'Page transition', values: `${ms}ms${pt.vt ? ' ' + pt.easing + ' · view transition' : pt.cover ? ' · an overlay covers the swap' : ' · from frames'} · click`,
+      body: `<div class="mx-page" style="--ov:${esc(pt.cover || '#111')}"><div class="a">Page one</div><div class="b" style="opacity:0">Page two</div>${pt.cover ? '<div class="ov"></div>' : ''}</div>`, data: { ms, ease: pt.vt ? pt.easing : 'ease' } })
+  }
   const mq = m.marquee?.[0]
   if (mq || v('marquee-speed')) {
     const speed = +(v('marquee-speed') || mq.speed)
@@ -153,7 +174,27 @@ const PLAY: Record<string, (c: HTMLElement, d: DOMStringMap) => void> = {
     // the hold is shortened to 700ms; the curtain's own move keeps its exact duration and curve
     const at = +d.delay! + inn + 700
     const kf: Keyframe[] = d.how === 'slides up' ? [{ transform: 'none' }, { transform: 'translateY(-100%)' }] : d.how === 'slides down' ? [{ transform: 'none' }, { transform: 'translateY(100%)' }] : d.how === 'wipes' ? [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }] : [{ opacity: 1 }, { opacity: 0 }]
-    if (out) cur.animate(kf, { duration: out, delay: at, easing: easeOf(d.out), fill: 'both' })
+    const parts = cur.querySelectorAll<HTMLElement>('.mx-p')
+    if (parts.length === 2 && out) {
+      const ax = /sideways/.test(d.how!) ? 'X' : 'Y'
+      parts.forEach((p, i) => { p.getAnimations().forEach((a) => a.cancel()); p.animate([{ transform: 'none' }, { transform: `translate${ax}(${i ? '' : '-'}100%)` }], { duration: out, delay: at, easing: easeOf(d.out), fill: 'both' }) })
+      mark.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: at, fill: 'forwards' })
+    } else if (out) cur.animate(kf, { duration: out, delay: at, easing: easeOf(d.out), fill: 'both' })
+  },
+  page(c, d) {
+    const ov = c.querySelector<HTMLElement>('.ov'), a = c.querySelector<HTMLElement>('.a')!, b = c.querySelector<HTMLElement>('.b')!
+    const ms = +d.ms!, flip = c.dataset.on === '1'
+    c.dataset.on = flip ? '0' : '1'
+    const [from, to] = flip ? [b, a] : [a, b]
+    if (ov) {
+      // an overlay covers the screen, the page swaps under it, the overlay leaves
+      ov.getAnimations().forEach((x) => x.cancel())
+      ov.animate([{ transform: 'translateY(100%)' }, { transform: 'none', offset: 0.5 }, { transform: 'translateY(-100%)' }], { duration: ms, easing: 'cubic-bezier(.7,0,.3,1)' })
+      setTimeout(() => { from.style.opacity = '0'; to.style.opacity = '1' }, ms / 2)
+    } else {
+      from.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: d.ease || 'ease', fill: 'forwards' })
+      to.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: d.ease || 'ease', fill: 'forwards' })
+    }
   },
   reveal(c, d) {
     const items = [...c.querySelectorAll<HTMLElement>('.mx-lines i, .mx-words i')]
@@ -168,6 +209,7 @@ const PLAY: Record<string, (c: HTMLElement, d: DOMStringMap) => void> = {
   parallax(c) { (c as any).__go?.() },
   bar(c) { (c as any).__go?.() },
   cursor() {},
+  trail() {},
   // the title slides across a black and a white half: it inverts where it crosses
   blend(c) { c.querySelector<HTMLElement>('.mx-blend em')!.animate([{ transform: 'translateX(-30%)' }, { transform: 'translateX(30%)' }, { transform: 'translateX(-30%)' }], { duration: 3200, easing: 'ease-in-out' }) },
   marquee() {},
@@ -201,6 +243,23 @@ const LIVE: Record<string, (c: HTMLElement, d: DOMStringMap) => void> = {
       px += (mx - px) * k; py += (my - py) * k
       dot.style.transform = `translate(${px}px, ${py}px)`
     })
+  },
+  trail(c, d) {
+    const st = c.querySelector<HTMLElement>('.mx-stage')!, life = +d.life!
+    const hues = ['#e5484d', '#3e63dd', '#f5d90a', '#30a46c', '#8e4ec6']
+    let lx = -99, ly = -99, k = 0
+    const drop = (x: number, y: number) => {
+      if (Math.hypot(x - lx, y - ly) < 22) return
+      lx = x; ly = y
+      const p = document.createElement('i'); p.className = 'mx-trail'
+      p.style.cssText = `left:${x}px;top:${y}px;background:${hues[k++ % hues.length]}`
+      st.append(p)
+      p.animate([{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: life, fill: 'forwards' }).onfinish = () => p.remove()
+    }
+    let auto = true
+    st.addEventListener('pointermove', (e) => { const r = st.getBoundingClientRect(); auto = false; drop(e.clientX - r.left, e.clientY - r.top) })
+    st.addEventListener('pointerleave', () => { auto = true })
+    if (!reduce()) loop(c, (_dt, now) => { if (auto) drop(116 + Math.cos(now / 600) * 84, 66 + Math.sin(now / 380) * 36) })
   },
   marquee(c, d) {
     const s = c.querySelector<HTMLElement>('.mx-strip')!, half = s.scrollWidth / 2
