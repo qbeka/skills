@@ -14,6 +14,8 @@ const OS_FACE = /^(system-ui|-apple-system|blinkmacsystemfont|sf pro( text| disp
 // named swaps for faces that cannot be measured from the page: the open face nearest in build and tracking
 const KNOWN = { 'sf pro': 'Inter', 'sf pro text': 'Inter', 'sf pro display': 'Inter', 'sf pro rounded': 'Nunito', '-apple-system': 'Inter', blinkmacsystemfont: 'Inter', 'system-ui': 'Inter', 'ui-sans-serif': 'Inter', 'segoe ui': 'Inter', 'segoe ui variable': 'Inter', 'sf mono': 'JetBrains Mono', sfmono_regular: 'JetBrains Mono', 'sfmono-regular': 'JetBrains Mono', 'ui-monospace': 'JetBrains Mono', 'new york': 'Newsreader', 'ui-serif': 'Newsreader' }
 const r3 = (v) => Math.round(v * 1000) / 1000
+// a family that names nothing ("Sans", "font1", "f-a1b2c3"): the font file knows the real name
+const ALIAS = /^(sans|serif|mono|font|text|display|body|heading|primary|secondary|custom|f)[-_ ]?[0-9a-f]*$|[0-9a-f]{6,}/i
 
 /** "rgba(…)" → {rgb, a, hex, css} */
 function col(s) {
@@ -205,7 +207,10 @@ export async function resolveFonts(d, type) {
     let real = null
     if (!open) for (const f of faces.filter((x) => x.fam === fam && x.url).slice(0, 2)) {
       const n = await remoteFontName(f.url)
-      if (n) { real = cleanFamily(n); if (await onGoogle(real)) { open = real; break } }
+      // the file's name is trusted when the CSS family is an alias, or when the two agree; a plain family such as
+      // "Bradford" beside a name table that says something else entirely (an obfuscated font) keeps its CSS name
+      const gram = (a, b) => { a = a.toLowerCase().replace(/[^a-z]/g, ''); b = b.toLowerCase().replace(/[^a-z]/g, ''); for (let i = 0; i + 4 <= a.length; i++) if (b.includes(a.slice(i, i + 4))) return true; return false }
+      if (n && (ALIAS.test(fam) || gram(n, fam) || gram(n, f.src || ''))) { real = cleanFamily(n); if (await onGoogle(real)) { open = real; break } }
     }
     const weights = [...new Set(type.filter((x) => x.fam === fam).map((x) => x.weight))].sort()
     if (open) out[fam] = { source: fam, swap: open, kind, kept: true, weights, ...(open !== fam && { real: open }) }
