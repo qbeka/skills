@@ -224,15 +224,20 @@ export async function resolveFonts(d, type) {
   return out
 }
 
-function shapeOf(d) {
+function shapeOf(d, hover = []) {
   const rad = (d.radius || []).map((r) => ({ v: parseFloat(String(r.v).split('|').pop()) > 900 ? 999 : Math.round(parseFloat(String(r.v).split('|').pop())), n: r.n, tag: r.tag, h: r.h, role: r.role }))
   const roles = rad.some((r) => r.role)
   // a control whose corner is half its height or more is a pill, whatever the number
   const ctl = rad.filter((r) => (roles ? r.role === 'control' : /^(button|a|input|select|textarea)$/.test(r.tag) && r.h < 64)).map((r) => ({ ...r, v: r.h && r.v >= r.h / 2 - 0.5 ? 999 : r.v }))
   const sum = (list) => [...list.reduce((m, r) => m.set(r.v, (m.get(r.v) || 0) + r.n), new Map())].map(([v, n]) => ({ v, n })).sort((a, b) => b.n - a.n)
-  const control = sum(ctl)[0]
+  // the filled or outlined buttons on the first screen are the controls people see first: their corner wins over a tally
+  // that small nav links and form fields can tip (6px counted, 8px on the Download button)
+  const seen = (hover || []).filter((h) => /filled|outlined/.test(h.kind) && h.rest?.borderRadius).map((h) => { const v = parseFloat(h.rest.borderRadius); return h.rest.rect?.h && v >= h.rest.rect.h / 2 - 0.5 ? 999 : Math.round(v) })
+  const control = seen.length ? { v: seen[0], n: seen.length } : sum(ctl)[0]
   // a card corner is one that 3 or more cards share (a lone rounded box is a mockup or a one-off)
-  const card = roles ? sum(rad.filter((r) => r.role === 'card' && r.v !== 999)).find((c) => c.n >= 3)
+  // a rounded card that 3 or more share beats square wrappers (full-width sections count as boxes too, and say nothing about cards)
+  const cards = roles ? sum(rad.filter((r) => r.role === 'card' && r.v !== 999)).filter((c) => c.n >= 3) : []
+  const card = roles ? cards.find((c) => c.v > 0) || cards[0]
     : rad.filter((r) => r.v !== 999 && r.v !== control?.v && (r.h >= 80 || /^(div|section|article|li)$/.test(r.tag))).sort((a, b) => b.n - a.n)[0]
   const pill = sum(ctl).some((r) => r.v === 999 && r.n >= 2)
   const shadow = (d.shadow || []).map((s) => s.v).find((v) => v && !/inset/.test(v.split(/,(?![^(]*\))/)[0]) && /\d+px \d+px/.test(v)) || null
@@ -342,7 +347,7 @@ export async function derive(cap) {
   const pal = urlPalette(cap)
   const type = typeOf(cap.digest)
   const fonts = await resolveFonts(cap.digest, type)
-  return { ref: cap.ref, kind: 'url', title: cap.title, size: cap.size, ...pal, type, fonts, shape: shapeOf(cap.digest), space: spaceOf(cap.digest), motion: motionOf(cap), controls: controlsOf(cap) }
+  return { ref: cap.ref, kind: 'url', title: cap.title, size: cap.size, ...pal, type, fonts, shape: shapeOf(cap.digest, cap.hover), space: spaceOf(cap.digest), motion: motionOf(cap), controls: controlsOf(cap) }
 }
 
 /** a measured entrance as the token shape the renderer uses */
