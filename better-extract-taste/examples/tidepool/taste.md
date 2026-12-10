@@ -1,24 +1,24 @@
-# Taste · harbour paper
-site · captured 2026-12-09
+# Taste · harbour light
+site · captured 2026-12-10
 
-Feels: warm paper, serif headlines and cards that land with a small bounce
+Feels: clean white pages, serif headlines and cards that land with a small bounce
 
 ## Tokens
 ```css
 :root {
-  --taste-ground:      #f4f0e8;                               /* 27%, page */
-  --taste-surface:     #fffdf8;                               /* 3%, cards, panels */
-  --taste-band:        #22324a;                               /* 63%, inverted sections */
-  --taste-ink:         #1c1a16;                               /* 1%, headings, body */
-  --taste-ink-soft:    #6b655a;                               /* 1%, secondary text */
-  --taste-line:        #ddd5c6;                               /* 1%, 1px borders */
-  --taste-accent:      #d9482b;                               /* 2%, fills */
-  --taste-accent-2:    #2e4262;                               /* 3%, fills */
+  --taste-ground:      #ffffff;                               /* 32%, page */
+  --taste-surface:     #f5f5f5;                               /* 1%, cards, panels */
+  --taste-band:        #22324a;                               /* 56%, inverted sections */
+  --taste-ink:         #161616;                               /* 1%, headings, body */
+  --taste-ink-soft:    #666666;                               /* 1%, secondary text */
+  --taste-line:        #e2e2e2;                               /* 1%, 1px borders */
+  --taste-accent:      #d84a2d;                               /* 4%, fills */
+  --taste-accent-2:    #2e4262;                               /* 5%, fills */
   --taste-sans:        "Inter", system-ui, sans-serif;        /* Inter */
   --taste-display:     "Fraunces", Georgia, serif;            /* Fraunces */
   --taste-radius:      10px;                                  /* controls */
   --taste-radius-card: 18px;                                  /* cards, media */
-  --taste-shadow:      rgb(221, 213, 198) 0px 0px 0px 1px;    /* 1px ring */
+  --taste-shadow:      rgb(226, 226, 226) 0px 0px 0px 1px;    /* 1px ring */
   --taste-measure:     1200px;                                /* content width */
   --taste-section:     72px;                                  /* between sections */
   --taste-gap:         28px;                                  /* between items */
@@ -27,7 +27,7 @@ Feels: warm paper, serif headlines and cards that land with a small bounce
   --taste-enter:       260ms;                                 /* entrance duration */
   --taste-stagger:     65ms;                                  /* between siblings */
   --taste-moment-1:    900ms cubic-bezier(0.2, 1.25, 0.4, 1); /* scales in from 0.06, overshooting */
-  --taste-moment-2:    260ms cubic-bezier(0.3, 1.35, 0.6, 1); /* 3 items slides 90px left, overshooting, 65ms apart */
+  --taste-moment-2:    260ms cubic-bezier(0.3, 1.35, 0.6, 1); /* 4 items slides 90px left, overshooting, 65ms apart */
 }
 ```
 
@@ -46,19 +46,25 @@ Load: `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fra
 - Raised: 1px ring (--taste-shadow)
 - Sections 72px apart, gaps 28px, content 1200px wide
 
+## Look
+- Layout: 4-column grid, 16px gutters, rows of 6 equal items 20px apart, about 23 words a screen (sparse)
+- Imagery: almost no pictures: type and colour carry the page, gradients
+- Components: text links, filled buttons at 10px, 42px tall, cards with 18px corners and a soft shadow, hairline 1px dividers
+- Voice: short sentences (median 8 words), sentence-case headings, speaks as we (40%), no exclamation marks
+
 ## Motion
 - Enter: 260ms cubic-bezier(0.3, 1.35, 0.6, 1), fade, 90px slide, 65ms stagger (exact)
 - Moment 1: scales in from 0.06, overshooting, 900ms cubic-bezier(0.2, 1.25, 0.4, 1) (exact) → --taste-moment-1
-- Moment 2: 3 items slides 90px left, overshooting, 65ms apart, 260ms cubic-bezier(0.3, 1.35, 0.6, 1) (exact) → --taste-moment-2
+- Moment 2: 4 items slides 90px left, overshooting, 65ms apart, 260ms cubic-bezier(0.3, 1.35, 0.6, 1) (exact) → --taste-moment-2
 - Hover: 160ms ease-out; press scales to 0.97
 - Scroll: horizontal scroll: vertical scroll drives a sideways track 1179px long at 0.59× while its section is pinned for 1920px
-- Ambient: 1% of the first screen keeps moving after load
+- Ambient: 2% of the first screen keeps moving after load
 
 ## Rules
-- Paper #f4f0e8 fills about 70% of a light screen; the navy band takes whole sections, never chips
+- White #ffffff fills about 70% of a screen; the navy band takes whole sections, never chips
 - Headlines in Fraunces 400 at 44 to 76px, −0.03em; everything else Inter 14 to 19px
 - Red #d9482b shows at most twice per screen, on a small mark or a label
-- Cards get 18px corners and a 1px #ddd5c6 ring, no drop shadow
+- Cards get 18px corners and a 1px #e2e2e2 ring, no drop shadow
 - Things arrive with a bounce: 260ms cubic-bezier(0.3, 1.35, 0.6, 1), 65ms apart; one hero piece scales in from 0.06 over 900ms
 - At most 1 section per page pins and scrolls sideways
 

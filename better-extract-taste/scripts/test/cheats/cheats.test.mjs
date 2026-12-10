@@ -1,4 +1,4 @@
-// The round-6 reviewer's 23 ways to cheat check, replayed on the shipped Harbour paper taste (its source is our own CC0 page,
+// The round-6 reviewer's 23 ways to cheat check, replayed on the shipped Harbour light taste (its source is our own CC0 page,
 // so its capture ships). Every one must fail, and the untouched taste must still pass. npm test runs it after the timed tests.
 import { test, before, after, describe } from 'node:test'
 import assert from 'node:assert/strict'

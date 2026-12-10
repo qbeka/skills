@@ -55,7 +55,7 @@ test('a pinned sideways track is horizontal scroll, not parallax', () => {
 })
 
 test('the ground is the paper, not the tall navy band further down', () => {
-  assert.equal(t.palette.find((p) => p.role === 'ground').hex, '#f4f0e8')
+  assert.equal(t.palette.find((p) => p.role === 'ground').hex, '#ffffff')
   assert.equal(t.palette.find((p) => p.role === 'band').hex, '#22324a')
 })
 

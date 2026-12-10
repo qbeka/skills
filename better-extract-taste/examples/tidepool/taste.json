@@ -1,5 +1,5 @@
 {
- "name": "harbour paper",
+ "name": "harbour light",
  "weights": [
   1
  ],
@@ -7,13 +7,16 @@
   {
    "ref": "../site/index.html",
    "kind": "url",
+   "nameHash": [
+    "6049f87e3fa3945e"
+   ],
    "w": 100,
    "i": 0,
    "size": [
     1440,
     900
    ],
-   "ground": "#f4f0e8",
+   "ground": "#ffffff",
    "dark": false,
    "slug": "site",
    "shots": {
@@ -27,57 +30,52 @@
     "film": [
      [
       0,
-      2.75,
+      2.82,
       0
      ],
      [
-      2.75,
-      3.05,
+      2.82,
+      3.1,
       750
      ],
      [
-      3.05,
-      3.38,
+      3.1,
+      3.43,
       2250
      ],
      [
-      3.38,
-      3.68,
+      3.43,
+      3.73,
       0
      ],
      [
-      3.68,
-      3.75,
+      3.73,
+      3.8,
       160
      ],
      [
-      3.75,
-      3.82,
+      3.8,
+      3.87,
       320
      ],
      [
-      3.82,
-      3.88,
+      3.87,
+      3.93,
       480
      ],
      [
-      3.88,
-      3.95,
+      3.93,
+      4,
       640
      ],
      [
-      3.95,
-      4.02,
+      4,
+      4.07,
       800
      ],
      [
-      4.02,
-      4.07,
-      960
-     ],
-     [
-      4.92,
-      4.98,
+      4.97,
+      5.03,
       3120
      ]
     ]
@@ -85,23 +83,20 @@
    "videoStart": null,
    "s": {
     "structure": 1,
-    "ink": 0.85,
-    "accent": 1,
+    "ink": 0.829,
+    "accent": 0.913,
     "display": 1,
     "body": 0.7,
     "measure": 0.6,
-    "motion": 0.79,
+    "motion": 0.839,
     "scroll": 1,
-    "shape": 1,
+    "shape": 0.75,
     "density": 1
    },
    "L": {
-    "ground": 0.956,
-    "ink": 0.219
-   },
-   "nameHash": [
-    "6049f87e3fa3945e"
-   ]
+    "ground": 1,
+    "ink": 0.2
+   }
   }
  ],
  "lead": "../site/index.html",
@@ -130,35 +125,37 @@
   "shape": 0,
   "density": 0
  },
+ "diff": null,
+ "shared": [],
  "palette": [
   {
-   "hex": "#f4f0e8",
-   "css": "#f4f0e8",
+   "hex": "#ffffff",
+   "css": "#ffffff",
    "a": 1,
    "rgb": [
-    244,
-    240,
-    232
+    255,
+    255,
+    255
    ],
    "role": "ground",
    "where": "page",
-   "share": 0.2703,
+   "share": 0.3187,
    "from": [
     0
    ]
   },
   {
-   "hex": "#fffdf8",
-   "css": "#fffdf8",
+   "hex": "#f5f5f5",
+   "css": "#f5f5f5",
    "a": 1,
    "rgb": [
-    255,
-    253,
-    248
+    245,
+    245,
+    245
    ],
    "role": "surface",
    "where": "cards, panels",
-   "share": 0.0339,
+   "share": 0.005,
    "from": [
     0
    ]
@@ -174,34 +171,34 @@
    ],
    "role": "band",
    "where": "inverted sections",
-   "share": 0.6294,
+   "share": 0.5632,
    "from": [
     0
    ]
   },
   {
-   "hex": "#ddd5c6",
-   "css": "#ddd5c6",
+   "hex": "#e2e2e2",
+   "css": "#e2e2e2",
    "a": 1,
    "rgb": [
-    221,
-    213,
-    198
+    226,
+    226,
+    226
    ],
    "role": "line",
    "where": "1px borders",
-   "share": 0.0093,
+   "share": 0.0098,
    "from": [
     0
    ]
   },
   {
-   "hex": "#1c1a16",
-   "css": "#1c1a16",
+   "hex": "#161616",
+   "css": "#161616",
    "a": 1,
    "rgb": [
-    28,
-    26,
+    22,
+    22,
     22
    ],
    "role": "ink",
@@ -212,33 +209,33 @@
    ]
   },
   {
-   "hex": "#6b655a",
-   "css": "#6b655a",
+   "hex": "#666666",
+   "css": "#666666",
    "a": 1,
    "rgb": [
-    107,
-    101,
-    90
+    102,
+    102,
+    102
    ],
    "role": "ink-soft",
    "where": "secondary text",
-   "share": 0.0108,
+   "share": 0.0134,
    "from": [
     0
    ]
   },
   {
-   "hex": "#d9482b",
-   "css": "#d9482b",
+   "hex": "#d84a2d",
+   "css": "#d84a2d",
    "a": 1,
    "rgb": [
-    217,
-    72,
-    43
+    216,
+    74,
+    45
    ],
    "role": "accent",
    "where": "fills",
-   "share": 0.0175,
+   "share": 0.0414,
    "from": [
     0
    ]
@@ -254,7 +251,7 @@
    ],
    "role": "accent-2",
    "where": "fills",
-   "share": 0.0274,
+   "share": 0.0471,
    "from": [
     0
    ]
@@ -295,7 +292,7 @@
    "ls": 0,
    "upper": false,
    "italic": false,
-   "n": 358
+   "n": 317
   },
   {
    "role": "label",
@@ -335,7 +332,7 @@
   "control": 10,
   "card": 18,
   "pill": false,
-  "shadow": "rgb(221, 213, 198) 0px 0px 0px 1px",
+  "shadow": "rgb(226, 226, 226) 0px 0px 0px 1px",
   "blur": null
  },
  "space": {
@@ -365,7 +362,7 @@
   },
   "press": 0.97,
   "load": {
-   "members": 3,
+   "members": 4,
    "stagger": 65,
    "duration": 260,
    "easing": {
@@ -385,32 +382,96 @@
      1
     ]
    },
-   "start": 220,
-   "score": 27.231879296148474,
+   "start": 160,
+   "score": 41.60298066244773,
    "els": [
     {
-     "el": 2,
+     "el": 1,
      "t": 0,
      "tag": "div",
      "text": true,
+     "x": 160,
+     "y": 671,
+     "w": 268,
      "h": 190,
-     "fs": 16
+     "fs": 16,
+     "img": false,
+     "cx": [
+      [
+       180,
+       34
+      ],
+      [
+       180,
+       228
+      ]
+     ]
+    },
+    {
+     "el": 2,
+     "t": 49,
+     "tag": "div",
+     "text": true,
+     "x": 444,
+     "y": 671,
+     "w": 268,
+     "h": 190,
+     "fs": 16,
+     "img": false,
+     "cx": [
+      [
+       464,
+       34
+      ],
+      [
+       464,
+       228
+      ]
+     ]
     },
     {
      "el": 3,
-     "t": 67,
+     "t": 115,
      "tag": "div",
      "text": true,
+     "x": 728,
+     "y": 671,
+     "w": 268,
      "h": 190,
-     "fs": 16
+     "fs": 16,
+     "img": false,
+     "cx": [
+      [
+       748,
+       34
+      ],
+      [
+       748,
+       228
+      ]
+     ]
     },
     {
      "el": 4,
-     "t": 133,
+     "t": 182,
      "tag": "div",
      "text": true,
+     "x": 1012,
+     "y": 671,
+     "w": 268,
      "h": 190,
-     "fs": 16
+     "fs": 16,
+     "img": false,
+     "cx": [
+      [
+       1032,
+       34
+      ],
+      [
+       1032,
+       228
+      ]
+     ]
     }
    ]
   },
@@ -507,7 +568,7 @@
       1
      ]
     },
-    "start": 391,
+    "start": 383,
     "score": 38.91906509668493,
     "els": [
      {
@@ -515,17 +576,35 @@
       "t": 0,
       "tag": "div",
       "text": true,
+      "x": 801,
+      "y": 160,
+      "w": 479,
       "h": 337,
-      "fs": 16
+      "fs": 16,
+      "img": false,
+      "cx": [
+       [
+        823,
+        435
+       ],
+       [
+        823,
+        435
+       ],
+       [
+        823,
+        218
+       ]
+      ]
      }
     ],
     "what": "scales in from 0.06, overshooting",
-    "clipAt": 0.2,
+    "clipAt": 0.22,
     "phase": "load",
     "clip": "moment-1.webm"
    },
    {
-    "members": 3,
+    "members": 4,
     "stagger": 65,
     "duration": 260,
     "easing": {
@@ -545,47 +624,112 @@
       1
      ]
     },
-    "start": 220,
-    "score": 27.231879296148474,
+    "start": 160,
+    "score": 41.60298066244773,
     "els": [
      {
-      "el": 2,
+      "el": 1,
       "t": 0,
       "tag": "div",
       "text": true,
+      "x": 160,
+      "y": 671,
+      "w": 268,
       "h": 190,
-      "fs": 16
+      "fs": 16,
+      "img": false,
+      "cx": [
+       [
+        180,
+        34
+       ],
+       [
+        180,
+        228
+       ]
+      ]
+     },
+     {
+      "el": 2,
+      "t": 49,
+      "tag": "div",
+      "text": true,
+      "x": 444,
+      "y": 671,
+      "w": 268,
+      "h": 190,
+      "fs": 16,
+      "img": false,
+      "cx": [
+       [
+        464,
+        34
+       ],
+       [
+        464,
+        228
+       ]
+      ]
      },
      {
       "el": 3,
-      "t": 67,
+      "t": 115,
       "tag": "div",
       "text": true,
+      "x": 728,
+      "y": 671,
+      "w": 268,
       "h": 190,
-      "fs": 16
+      "fs": 16,
+      "img": false,
+      "cx": [
+       [
+        748,
+        34
+       ],
+       [
+        748,
+        228
+       ]
+      ]
      },
      {
       "el": 4,
-      "t": 133,
+      "t": 182,
       "tag": "div",
       "text": true,
+      "x": 1012,
+      "y": 671,
+      "w": 268,
       "h": 190,
-      "fs": 16
+      "fs": 16,
+      "img": false,
+      "cx": [
+       [
+        1032,
+        34
+       ],
+       [
+        1032,
+        228
+       ]
+      ]
      }
     ],
-    "what": "3 items slides 90px left, overshooting, 65ms apart",
-    "clipAt": 0.03,
+    "what": "4 items slides 90px left, overshooting, 65ms apart",
+    "clipAt": 0,
     "phase": "load",
     "clip": "moment-2.webm"
    }
   ],
   "loops": [],
   "ambient": {
-   "moved": 0.013,
-   "mean": 0.0028,
-   "fps": 42
+   "moved": 0.022,
+   "mean": 0.0047,
+   "fps": 46
   },
   "from": "site",
+  "media": [],
   "scrub": [
    {
     "el": 11,
@@ -782,10 +926,10 @@
     "weight": "600",
     "ls": "-0.2px",
     "tt": "none",
-    "color": "rgb(28, 26, 22)",
+    "color": "rgb(22, 22, 22)",
     "bg": "rgba(0, 0, 0, 0)",
     "bgImage": "none",
-    "border": "0px none rgb(28, 26, 22)",
+    "border": "0px none rgb(22, 22, 22)",
     "radius": "0px",
     "pad": "0px 0px 0px 0px",
     "shadow": "none",
@@ -808,20 +952,20 @@
     "weight": "500",
     "ls": "normal",
     "tt": "none",
-    "color": "rgb(244, 240, 232)",
-    "bg": "rgb(28, 26, 22)",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(22, 22, 22)",
     "bgImage": "none",
-    "border": "0px none rgb(244, 240, 232)",
+    "border": "0px none rgb(255, 255, 255)",
     "radius": "10px",
     "pad": "0px 18px 0px 18px",
     "shadow": "none",
     "deco": "none"
    },
    "hover": {
-    "backgroundColor": "rgb(58, 54, 46)"
+    "backgroundColor": "rgb(51, 51, 51)"
    },
    "press": {
-    "transform": "matrix(0.970043, 0, 0, 0.970043, 0, 0)"
+    "transform": "matrix(0.970042, 0, 0, 0.970042, 0, 0)"
    },
    "transition": {
     "prop": "background-color, transform",
@@ -830,5 +974,11 @@
    }
   }
  ],
- "imagery": 0.007
+ "imagery": 0.013,
+ "look": {
+  "layout": "4-column grid, 16px gutters, rows of 6 equal items 20px apart, about 23 words a screen (sparse)",
+  "imagery": "almost no pictures: type and colour carry the page, gradients",
+  "components": "text links, filled buttons at 10px, 42px tall, cards with 18px corners and a soft shadow, hairline 1px dividers",
+  "voice": "short sentences (median 8 words), sentence-case headings, speaks as we (40%), no exclamation marks"
+ }
 }

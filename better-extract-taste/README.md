@@ -2,7 +2,7 @@
 
 Turn 1 to 5 references (sites, images, videos) into a taste your agent can build with. It writes three things: a canvas of measured palette, type, motion and scroll, a short `taste.md`, and one original screen built from `taste.md` alone.
 
-![The Harbour paper canvas: brief, source, palette, a measured moment beside its source clip, Signature and proof](assets/canvas.png)
+![The harbour light canvas: brief, source, palette, a measured moment beside its source clip, Signature and proof](assets/canvas.png)
 
 ## Install
 
@@ -44,6 +44,6 @@ $T check taste/quiet-night                                                # gate
 cd examples && pnpm install && pnpm dev   # http://localhost:5174, ?film=1 for the tour
 ```
 
-Harbour paper (from `examples/site`, a page written for this repo, so its capture ships and the film can show it), linear.app, emilkowal.ski, teenage.engineering, the Great Wave (image) and a 70/30 blend, plus the before and after above. Each row shows the source, the live Signature and the proof. Numbers are in [references/evidence.md](references/evidence.md).
+Harbour light (from `examples/site`, a page written for this repo, so its capture ships and the film can show it), linear.app, emilkowal.ski, teenage.engineering, the Great Wave (image) and a 70/30 blend, plus the before and after above. Each row shows the source, the live Signature and the proof. Numbers are in [references/evidence.md](references/evidence.md).
 
 Inspired by ibelick's extract-taste (MIT).

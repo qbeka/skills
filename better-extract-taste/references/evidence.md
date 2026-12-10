@@ -81,7 +81,7 @@ The fixture `scripts/test/fixtures/motion.html` contains motion with known value
 
 Served by Vite on port 5174 and measured headless at 1920x1080.
 
-- `/?film=1` redirects to the Harbour paper canvas, a site-based taste, and plays a 16.3 s tour: overview, brief and source, palette, Moment 1 (the 900ms scale-in beside its source clip), the horizontal scroll track, Signature, proof.
+- `/?film=1` redirects to the Harbour light canvas, a site-based taste, and plays a 16.3 s tour: overview, brief and source, palette, Moment 1 (the 900ms scale-in beside its source clip), the horizontal scroll track, Signature, proof.
 - In real time: 975 frames at 59.8 fps, p95 frame time 16.7 ms, 1 frame over 25 ms.
 - `/?film=1&clock=step` keeps the query through the redirect. `__filmDone` turns true after 979 steps (16.32 s), within one step of `__filmDuration` 16,300 ms. The source clip is seeked from the same clock.
 - Console errors: 0 on all 15 pages (gallery, before/after, examples/site, 6 canvases, 6 proofs).
@@ -226,7 +226,7 @@ The reviewer's 25 cheat folders replayed with the current check on a fresh captu
 | 7, a crop in the Signature | passed | fails: Signature raster and logo shape |
 | r6, their honest taste | passed | passes |
 
-- `scripts/test/cheats/cheats.test.mjs` (run by npm test after the timed tests) replays all 25 on the shipped Harbour paper taste (crops cut from its CC0 source; the logo case adds a mark to a copy of the source) and asserts the untouched taste passes: 26 of 26.
+- `scripts/test/cheats/cheats.test.mjs` (run by npm test after the timed tests) replays all 25 on the shipped Harbour light taste (crops cut from its CC0 source; the logo case adds a mark to a copy of the source) and asserts the untouched taste passes: 26 of 26.
 - Shipped examples hold no source title words, banner or button text, or absolute local paths (a grep of every shipped file finds none). The tidepool fixture carries text, marks and text boxes captured from examples/site.
 - Examples: all six pass check. The before-after `with.png` has no eyebrow and no title periods; the Linear Signature and proof headlines lost theirs. Gallery is one column under 700px.
 - Suite 63 of 63, then 26 of 26 cheats. examples/measure.mjs: film 16,300ms, 60 fps, p95 16.8ms, 0 dropped, 0 console errors on 15 pages; `pnpm build` clean.
