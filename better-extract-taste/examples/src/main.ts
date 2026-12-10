@@ -1,51 +1,261 @@
-type Ref = { label: string; href: string; w?: number }
-type Example = { dir: string; name: string; refs: Ref[]; source: string[]; dark?: boolean }
+import { parseTaste, exportsOf } from '../../scripts/lib/export.js'
+import { zip } from './zip'
+import { mountPanel, type Tunable } from './panel'
 
-// The film tours the Harbour paper canvas: its source is examples/site, a page written for this repo (CC0), so its capture ships.
-const FILM = '/tidepool/index.html?film=1'
-const WAVE = 'https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg'
+type Taste = ReturnType<typeof parseTaste>
+type Loaded = { dir: string; md: string; json: any; from: string; canvas: boolean; proof: boolean }
 
-const EXAMPLES: Example[] = [
-  { dir: 'tidepool', name: 'Harbour paper', refs: [{ label: 'examples/site', href: '/site/index.html' }], source: ['capture/site/source.png'] },
-  { dir: 'linear', name: 'Midnight ledger', refs: [{ label: 'linear.app', href: 'https://linear.app' }], source: ['capture/linear-app/source.png'], dark: true },
-  { dir: 'emilkowal-ski', name: 'Quiet notebook', refs: [{ label: 'emilkowal.ski', href: 'https://emilkowal.ski' }], source: ['capture/emilkowal-ski/source.png'] },
-  { dir: 'teenage-engineering', name: 'Grey tiles, black band', refs: [{ label: 'teenage.engineering', href: 'https://teenage.engineering' }], source: ['capture/teenage-engineering/source.png'], dark: true },
-  { dir: 'great-wave', name: 'Great wave', refs: [{ label: 'great-wave.jpg', href: WAVE }], source: ['capture/great-wave/source.jpg'] },
-  { dir: 'emil-wave', name: 'Paper and Prussian blue', refs: [{ label: 'emilkowal.ski', href: 'https://emilkowal.ski', w: 70 }, { label: 'great-wave.jpg', href: WAVE, w: 30 }], source: ['capture/emilkowal-ski/source.png', '/great-wave/capture/great-wave/source.jpg'] },
+// tastes that ship with the repo: a click shows their report at once, no capture needed
+const PICKS = [
+  { dir: '/linear/', label: 'linear.app' },
+  { dir: '/emilkowal-ski/', label: 'emilkowal.ski' },
+  { dir: '/teenage-engineering/', label: 'teenage.engineering' },
+  { dir: '/tidepool/', label: 'tidepool (our demo page)' },
+  { dir: '/great-wave/', label: 'the great wave (image)' },
+  { dir: '/emil-wave/', label: 'emilkowal.ski 70 + great wave 30' },
 ]
 
 // ?film=1 goes to the canvas film and keeps the rest of the query (the recorder adds &clock=step)
-const filming = new URLSearchParams(location.search).get('film') === '1'
-if (filming) location.replace(FILM + location.search.replace('?film=1', ''))
+const Q = new URLSearchParams(location.search)
+if (Q.get('film') === '1') location.replace('/tidepool/index.html?film=1' + location.search.replace('?film=1', ''))
 
-const list = document.getElementById('list')!
+const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T
+const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const form = $<HTMLFormElement>('#go'), input = $<HTMLInputElement>('#url'), status = $('#status'), report = $('#report'), picks = $('#picks')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-if (!filming) EXAMPLES.forEach((e, i) => {
-  const row = document.createElement('article')
-  row.className = 'row' + (e.dark ? ' dark' : '')
-  row.style.setProperty('--i', String(i))
-  const weights = e.refs.some((r) => r.w) ? `<span class="w">${e.refs.map((r) => r.w).join(' · ')}</span>` : ''
-  row.innerHTML = `
-    <div class="meta">
-      <h2>${e.name}${weights}</h2>
-      <div class="links">${e.refs.map((r) => `<a href="${r.href}">${r.label}</a>`).join('')}<a href="/${e.dir}/index.html">canvas</a><a href="/${e.dir}/proof.html">proof</a><a href="/${e.dir}/taste.md">taste.md</a></div>
-    </div>
-    <figure><div class="frame src${e.source.length > 1 ? ' two' : ''}">${e.source.map((s) => `<img src="${s.startsWith('/') ? s : `/${e.dir}/${s}`}" alt="" loading="lazy">`).join('')}<span class="gone"><b>${e.refs[0].label}</b></span></div><figcaption>${e.source.length > 1 ? 'sources' : 'source'}</figcaption></figure>
-    <figure><a class="frame sig" href="/${e.dir}/index.html" aria-label="${e.name} canvas"><iframe src="/${e.dir}/index.html?solo=signature" loading="lazy" tabindex="-1" title="${e.name} signature"></iframe></a><figcaption>signature</figcaption></figure>
-    <figure><a class="frame proof" href="/${e.dir}/proof.html" aria-label="${e.name} proof screen"><iframe src="/${e.dir}/proof.html" loading="lazy" tabindex="-1" title="${e.name} proof"></iframe></a><figcaption>proof</figcaption></figure>`
-  // a capture that is not on this machine (live sites are never committed) shows the ref's name instead
-  row.querySelector('img')!.addEventListener('error', () => row.querySelector('.src')!.classList.add('missing'))
-  list.append(row)
+picks.innerHTML = PICKS.map((p) => `<button type="button" data-dir="${p.dir}">${esc(p.label)}</button>`).join('')
+picks.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) open(b.dataset.dir!, true) })
+document.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy]')
+  if (b) copy(b.dataset.copy!, b)
 })
 
-if (!reduce) requestAnimationFrame(() => document.body.classList.add('in'))
-else document.body.classList.add('in', 'still')
+form.addEventListener('submit', async (e) => {
+  e.preventDefault()
+  const url = input.value.trim()
+  if (!url) return input.focus()
+  await extract(url)
+})
 
-// scale each iframe to its frame: proofs are 1440 wide, signatures 960
-const fit = () => {
-  document.querySelectorAll<HTMLElement>('.proof').forEach((t) => t.style.setProperty('--k', String(t.clientWidth / 1440)))
-  document.querySelectorAll<HTMLElement>('.sig').forEach((t) => t.style.setProperty('--k', String(t.clientWidth / 960)))
+/* ---------- extract: the dev server renders the site with the CLI and streams its log ---------- */
+async function extract(url: string) {
+  status.hidden = false
+  report.hidden = true
+  status.innerHTML = `<div class="spin" aria-hidden="true"></div><ol class="log"></ol>`
+  const log = status.querySelector('ol')!
+  const line = (s: string) => { const li = document.createElement('li'); li.textContent = s.replace(/^\[[\d.]+s\]\s*/, ''); log.append(li); while (log.children.length > 6) log.firstElementChild!.remove() }
+  form.classList.add('busy')
+  try {
+    const res = await fetch('/api/extract', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) })
+    if (!res.ok || !res.body) throw Object.assign(new Error('static'), { static: true })
+    const reader = res.body.getReader(), dec = new TextDecoder()
+    let buf = '', done: string | null = null, error: string | null = null
+    for (;;) {
+      const { value, done: end } = await reader.read()
+      if (end) break
+      buf += dec.decode(value, { stream: true })
+      let i
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const msg = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1)
+        if (msg.log) line(msg.log)
+        if (msg.done) done = msg.done
+        if (msg.error) error = msg.error
+      }
+    }
+    if (error || !done) throw new Error(error || 'The capture stopped without a result')
+    history.pushState(null, '', '?taste=' + encodeURIComponent(done))
+    await open(done)
+  } catch (err: any) {
+    // a static copy of this page has no server to render with: the same capture runs on the visitor's machine
+    status.innerHTML = err.static
+      ? `<p>This copy of the page has no renderer, so run it on your machine</p><div class="cmd"><code>npx better-extract-taste ${esc(url)}</code><button data-copy="npx better-extract-taste ${esc(url)}">copy</button></div>`
+      : `<p class="err">${esc(err.message)}</p>`
+  } finally { form.classList.remove('busy') }
 }
-addEventListener('resize', fit)
-fit()
+
+/* ---------- open a taste folder and draw its report ---------- */
+async function open(dir: string, push = false) {
+  if (push) history.pushState(null, '', '?taste=' + encodeURIComponent(dir))
+  const md = await fetch(dir + 'taste.md').then((r) => (r.ok ? r.text() : ''))
+  if (!md) { status.hidden = false; status.innerHTML = `<p class="err">No taste at ${esc(dir)}</p>`; return }
+  const json = await fetch(dir + 'taste.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)
+  const head = (f: string) => fetch(dir + f, { method: 'HEAD' }).then((r) => r.ok && /html/.test(r.headers.get('content-type') || '')).catch(() => false)
+  const refs = (json?.refs || []) as any[]
+  const from = refs.map((r) => hostOf(r.ref) + (refs.length > 1 ? ` ${r.w}%` : '')).join(' + ')
+  const [canvas, proof] = await Promise.all([head('index.html'), head('proof.html')])
+  status.hidden = true
+  current = { dir, md, json, from, canvas, proof }
+  base = md
+  draw(md)
+  panel.load(tunables(md))
+  report.hidden = false
+  if (!reduce) report.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+const hostOf = (ref: string) => String(ref || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').split('/').pop()!.replace(/\.(png|jpe?g|webp)$/i, '')
+
+let current: Loaded | null = null
+let base = ''
+
+/* ---------- the report ---------- */
+function draw(md: string) {
+  if (!current) return
+  const t = parseTaste(md, current.from) as Taste
+  const v = (n: string) => t.vars.find((x) => x.name === '--taste-' + n)?.value
+  // the taste's faces, loaded once per link
+  const href = (t.load.match(/href="([^"]+)"/) || [])[1]
+  if (href && !document.querySelector(`link[href="${CSS.escape(href)}"]`)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l) }
+  const colours = t.vars.filter((x) => /^--taste-(ground|surface(-2)?|band|ink(-soft)?|line|accent(-2)?|tone(-\d)?)$/.test(x.name))
+  const share = (note: string) => parseFloat((note.match(/^(\d+(?:\.\d+)?)%/) || [])[1] || '0')
+  const total = colours.reduce((s, c) => s + share(c.note), 0) || 1
+  const faceOf = (face: string) => `"${face}", ${/mono/i.test(face) ? 'ui-monospace' : 'system-ui'}, sans-serif`
+  const look = Object.fromEntries([...t.sections.look.matchAll(/^- (\w+): (.+)$/gm)].map((m) => [m[1].toLowerCase(), m[2]]))
+  const grid = (look.layout || '').match(/(\d+)-column grid(?:, (\d+)px gutters)?/)
+  const files = exportsOf(md, current.from) as Record<string, string>
+  const shot = current.json?.refs?.[0] ? `${current.dir}capture/${current.json.refs[0].slug}/page-1.jpg` : ''
+  const curves = motionRows(t)
+  const radius = v('radius') || '0px', card = v('radius-card') || radius
+  const dark = /^#0|^#1/.test(v('ground') || '')
+
+  report.innerHTML = `
+  <header class="r-head">
+    <div>
+      <h1>${esc(t.name)}</h1>
+      <p class="r-from">${esc(current.from)}${current.canvas ? ` · <a href="${current.dir}index.html">canvas</a>` : ''}${current.proof ? ` · <a href="${current.dir}proof.html">proof</a>` : ''}</p>
+      ${t.feels ? `<p class="r-feels">${esc(t.feels)}</p>` : ''}
+    </div>
+    ${shot ? `<img class="r-shot" src="${shot}" alt="" onerror="this.remove()">` : ''}
+  </header>
+
+  <section class="r-sec"><h2>colour</h2>
+    <div class="ratio" role="img" aria-label="Colour by share of the page">${colours.map((c) => `<i style="flex:${Math.max(share(c.note), 0.6)};background:${c.value}" title="${esc(short(c.name))} ${share(c.note)}%"></i>`).join('')}</div>
+    <div class="swatches">${colours.map((c) => `<div class="sw"><i style="background:${c.value}"></i><b>${esc(short(c.name))}</b><code>${esc(c.value)}</code><span>${Math.round((share(c.note) / total) * 100)}%${c.note.replace(/^[\d.]+%,?\s*/, '') ? ', ' + esc(c.note.replace(/^[\d.]+%,?\s*/, '')) : ''}</span></div>`).join('')}</div>
+  </section>
+
+  <section class="r-sec"><h2>type</h2>
+    <div class="specimens">${t.type.map((r: any) => `<div class="spec"><div class="spec-meta"><b>${esc(r.role)}</b><code>${esc(r.face)} · ${r.weight}${r.italic ? ' italic' : ''} · ${r.size}/${r.line} · ${r.tracking}em${r.caps ? ' · caps' : ''}</code></div><p style="font-family:${esc(faceOf(r.face))};font-weight:${r.weight};font-style:${r.italic ? 'italic' : 'normal'};font-size:${Math.min(r.size, 88)}px;line-height:${Math.min(r.line, 96)}px;letter-spacing:${r.tracking}em;${r.caps ? 'text-transform:uppercase;' : ''}">${r.size >= 28 ? 'Aa Gg Rr 2048' : 'abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789'}</p></div>`).join('')}</div>
+    ${t.load ? `<div class="cmd small"><code>${esc(t.load)}</code><button data-copy="${esc(t.load)}">copy</button></div>` : ''}
+  </section>
+
+  <section class="r-sec two"><div><h2>space and layout</h2>
+    ${[['section', v('section')], ['gap', v('gap')], ['measure', v('measure')]].filter(([, x]) => x).map(([k, x]) => `<div class="rule"><span>${k}</span><i style="width:${k === 'measure' ? Math.min(100, (parseFloat(x!) / 1440) * 100) + '%' : Math.min(100, parseFloat(x!) / 3.2) + '%'}"></i><code>${esc(x)}</code></div>`).join('')}
+    ${grid ? `<div class="grid" style="--n:${grid[1]};--g:${Math.max(1, Math.round(+(grid[2] || 0) / 4))}px" aria-label="${grid[1]} columns">${'<i></i>'.repeat(+grid[1])}</div>` : ''}
+    ${look.layout ? `<p class="note">${esc(look.layout)}</p>` : ''}
+  </div><div><h2>shape</h2>
+    <div class="shapes" style="--g:${v('ground') || '#fff'};--s:${v('surface') || v('ground') || '#fff'};--i:${v('ink') || '#111'};--a:${v('accent') || v('ink') || '#111'};--l:${v('line') || 'transparent'};--r:${radius};--rc:${card};--sh:${v('shadow') || 'none'}">
+      <div class="card"><span class="btn">Button</span><span class="btn ghost">Button</span></div>
+    </div>
+    <p class="note">${esc([`controls ${radius === '999px' ? 'pill' : radius}`, `cards ${card}`, v('shadow') ? 'a soft shadow' : 'no shadow', v('line') ? '1px lines' : ''].filter(Boolean).join(', '))}</p>
+  </div></section>
+
+  ${curves.length ? `<section class="r-sec"><h2>motion</h2><div class="curves">${curves.map((c, i) => `<button type="button" class="curve" data-i="${i}" style="--ms:${c.ms}ms;--ease:${esc(c.ease)}"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="axis" d="M0 100H100M0 100V0"/><path d="${c.path}"/></svg><span class="track"><i></i></span><b>${esc(c.label)}</b><code>${esc(c.ms + 'ms ' + c.ease)}</code></button>`).join('')}</div>
+    <ul class="lines">${t.sections.motion.split('\n').filter((l: string) => l.startsWith('- ')).map((l: string) => `<li>${esc(l.slice(2))}</li>`).join('')}</ul></section>` : ''}
+
+  ${Object.keys(look).length ? `<section class="r-sec"><h2>look</h2><dl class="look">${Object.entries(look).map(([k, x]) => `<dt>${esc(k)}</dt><dd>${esc(x)}</dd>`).join('')}</dl></section>` : ''}
+
+  ${t.sections.rules || t.sections.avoid ? `<section class="r-sec two"><div><h2>rules</h2><ul class="lines">${t.sections.rules.split('\n').filter((l: string) => l.startsWith('- ')).map((l: string) => `<li>${esc(l.slice(2))}</li>`).join('')}</ul></div><div><h2>avoid</h2><p class="avoid">${esc(t.sections.avoid)}</p></div></section>` : ''}
+
+  <section class="r-sec" id="files"><h2>files</h2>
+    <div class="tabs" role="tablist">${Object.keys(files).map((f, i) => `<button role="tab" aria-selected="${i === 0}" data-f="${f}">${f}</button>`).join('')}<span class="sp"></span><button class="act" data-act="copy">copy</button><button class="act" data-act="dl">download</button><button class="act strong" data-act="zip">download all</button></div>
+    <pre class="code"><code>${esc(files['SKILL.md'])}</code></pre>
+  </section>`
+  report.dataset.theme = dark ? 'dark' : 'light'
+
+  // files: one tab shown, copy or download it, or all of them in one zip
+  let file = 'SKILL.md'
+  report.querySelector('.tabs')!.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button')
+    if (!b) return
+    if (b.dataset.f) { file = b.dataset.f; report.querySelectorAll('[role=tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); report.querySelector('.code code')!.textContent = files[file] }
+    if (b.dataset.act === 'copy') copy(files[file], b)
+    if (b.dataset.act === 'dl') download(file, files[file])
+    if (b.dataset.act === 'zip') saveAll()
+  })
+  // a curve replays its move when pressed
+  report.querySelectorAll<HTMLButtonElement>('.curve').forEach((b) => b.addEventListener('click', () => { b.classList.remove('go'); void b.offsetWidth; b.classList.add('go') }))
+}
+
+const short = (n: string) => n.replace(/^--taste-/, '')
+
+/** every duration-and-curve pair the taste names, drawn as a curve */
+function motionRows(t: Taste) {
+  const out: { label: string; ms: number; ease: string; path: string }[] = []
+  const add = (label: string, ms: number, ease: string) => {
+    if (!ms || out.some((o) => o.ms === ms && o.ease === ease)) return
+    out.push({ label, ms, ease, path: curvePath(ease) })
+  }
+  const v = (n: string) => t.vars.find((x) => x.name === '--taste-' + n)?.value || ''
+  const split = (s: string) => { const m = s.match(/^(\d+)ms\s+(.+)$/); return m ? [+m[1], m[2]] as const : null }
+  const h = split(v('hover')); if (h) add('hover', h[0], h[1])
+  if (v('enter')) add('enter', parseInt(v('enter')), v('ease') || 'ease')
+  t.vars.filter((x) => /^--taste-moment-\d+$/.test(x.name)).forEach((x) => { const m = split(x.value); if (m) add(short(x.name), m[0], m[1]) })
+  return out.slice(0, 6)
+}
+function curvePath(ease: string) {
+  const named: Record<string, number[]> = { ease: [0.25, 0.1, 0.25, 1], 'ease-in': [0.42, 0, 1, 1], 'ease-out': [0, 0, 0.58, 1], 'ease-in-out': [0.42, 0, 0.58, 1], linear: [0, 0, 1, 1] }
+  const c = (ease.match(/cubic-bezier\(([^)]+)\)/)?.[1].split(',').map(Number)) || named[ease.trim()]
+  if (c) return `M0 100C${c[0] * 100} ${100 - c[1] * 100} ${c[2] * 100} ${100 - c[3] * 100} 100 0`
+  // linear() springs: the points it lists
+  const pts = (ease.match(/linear\(([^)]+)\)/)?.[1].split(',').map((p) => parseFloat(p)) || []).filter((n) => !Number.isNaN(n))
+  return pts.length > 1 ? 'M' + pts.map((p, i) => `${(i / (pts.length - 1)) * 100} ${100 - p * 100}`).join('L') : 'M0 100L100 0'
+}
+
+/* ---------- tuning: the panel edits taste.md's numbers, the report and files follow ---------- */
+function tunables(md: string): Tunable[] {
+  const t = parseTaste(md) as Taste
+  const out: Tunable[] = []
+  for (const x of t.vars) {
+    const k = short(x.name)
+    if (/^(ground|surface(-2)?|band|ink(-soft)?|accent(-2)?)$/.test(k) && /^#[0-9a-f]{6}$/i.test(x.value)) out.push({ group: 'colour', id: x.name, label: k, kind: 'colour', value: x.value })
+  }
+  for (const r of t.type.filter((r: any) => /^(display|heading|body)$/.test(r.role))) out.push({ group: 'type', id: 'type:' + r.role, label: r.role, kind: 'number', value: r.size, min: 8, max: Math.max(120, r.size * 1.6), step: 1, unit: 'px' })
+  const num = (n: string, label: string, max: number, unit = 'px') => { const x = t.vars.find((y) => y.name === '--taste-' + n); if (x && /^\d+(\.\d+)?(px|ms)$/.test(x.value)) out.push({ group: unit === 'ms' ? 'motion' : n.startsWith('radius') ? 'shape' : 'space', id: x.name, label, kind: 'number', value: Math.min(parseFloat(x.value), max), min: 0, max, step: 1, unit }) }
+  num('radius', 'controls', 40); num('radius-card', 'cards', 48); num('section', 'section', 320); num('gap', 'gap', 64); num('measure', 'measure', 1600); num('enter', 'enter', 2000, 'ms')
+  const hv = t.vars.find((y) => y.name === '--taste-hover')
+  const hm = hv?.value.match(/^(\d+)ms/)
+  if (hm) out.push({ group: 'motion', id: '--taste-hover', label: 'hover', kind: 'number', value: +hm[1], min: 0, max: 1000, step: 10, unit: 'ms' })
+  return out
+}
+function apply(md: string, values: Record<string, string | number>) {
+  for (const [id, val] of Object.entries(values)) {
+    if (id.startsWith('type:')) {
+      const role = id.slice(5)
+      md = md.replace(new RegExp(`^(\\| ${role} \\|[^|]*\\|[^|]*\\| )([\\d.]+)/([\\d.]+)`, 'm'), (_, a, s, l) => `${a}${val}/${Math.round((+l / +s) * +val)}`)
+    } else if (id === '--taste-hover') md = md.replace(/^(\s*--taste-hover:\s*)\d+ms/m, `$1${val}ms`)
+    else md = md.replace(new RegExp(`^(\\s*${id}:\\s*)[^;]+;`, 'm'), (_, a) => `${a}${typeof val === 'number' ? val + (id === '--taste-enter' ? 'ms' : 'px') : val};`)
+  }
+  return md
+}
+const panel = mountPanel({
+  onChange: (values, side) => { if (current) draw(side === 'A' ? base : apply(base, values)) },
+  onSave: () => saveAll(),
+})
+
+/* ---------- copy and download ---------- */
+function tuned() { return current ? (panel.side() === 'A' ? base : apply(base, panel.values())) : '' }
+function saveAll() {
+  if (!current) return
+  const md = tuned()
+  const files = { ...exportsOf(md, current.from), 'taste.md': md } as Record<string, string>
+  const slug = (parseTaste(md).name || 'taste').toLowerCase().replace(/[^a-z0-9]+/g, '-')
+  const blob = zip(Object.entries(files).map(([name, body]) => ({ name: `${slug}-taste/${name}`, body })))
+  save(`${slug}-taste.zip`, blob)
+}
+function download(name: string, body: string) { save(name, new Blob([body], { type: 'text/plain' })) }
+function save(name: string, blob: Blob) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob); a.download = name
+  document.body.append(a); a.click(); a.remove()
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+}
+async function copy(text: string, b: HTMLElement) {
+  try { await navigator.clipboard.writeText(text) } catch { const r = document.createElement('textarea'); r.value = text; document.body.append(r); r.select(); document.execCommand('copy'); r.remove() }
+  const was = b.textContent
+  b.textContent = 'copied'
+  setTimeout(() => (b.textContent = was), 1200)
+}
+
+/* ---------- start ---------- */
+addEventListener('popstate', () => { const d = new URLSearchParams(location.search).get('taste'); if (d) open(d) })
+const start = Q.get('taste')
+if (start) open(start)

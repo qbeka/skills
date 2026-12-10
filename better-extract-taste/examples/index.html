@@ -3,18 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>better-extract-taste · examples</title>
+<title>better-extract-taste</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
-<header>
-  <h1>better-extract-taste</h1>
-  <nav><a href="/before-after/">before and after</a><a href="/?film=1">film</a></nav>
+<header class="top">
+  <a class="mark" href="/">better-extract-taste</a>
+  <nav><a href="#install">install</a><a href="/before-after/">before and after</a><a href="https://github.com/qbeka/skills/tree/main/better-extract-taste">github</a></nav>
 </header>
-<main id="list" aria-label="Examples"></main>
+<main>
+  <form id="go" class="hero" autocomplete="off">
+    <label class="sr" for="url">Site address</label>
+    <input id="url" name="url" type="text" inputmode="url" spellcheck="false" placeholder="https://any-site.com" required>
+    <button type="submit">Extract</button>
+  </form>
+  <div id="picks" class="picks" aria-label="Captured tastes"></div>
+  <section id="status" class="status" aria-live="polite" hidden></section>
+  <article id="report" class="report" hidden></article>
+  <section id="install" class="install">
+    <h2>Install</h2>
+    <div class="cmd"><code>npx better-extract-taste https://site.com</code><button data-copy="npx better-extract-taste https://site.com">copy</button></div>
+    <div class="cmd"><code>git clone https://github.com/qbeka/skills ~/.claude/skills-src && ln -s ~/.claude/skills-src/better-extract-taste ~/.claude/skills/</code><button data-copy="git clone https://github.com/qbeka/skills ~/.claude/skills-src && ln -s ~/.claude/skills-src/better-extract-taste ~/.claude/skills/">copy</button></div>
+  </section>
+</main>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
