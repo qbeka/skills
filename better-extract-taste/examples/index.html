@@ -25,8 +25,8 @@
   <article id="report" class="report" hidden></article>
   <section id="install" class="install">
     <h2>Install</h2>
-    <div class="cmd"><code>npx better-extract-taste https://site.com</code><button data-copy="npx better-extract-taste https://site.com">copy</button></div>
-    <div class="cmd"><code>git clone https://github.com/qbeka/skills ~/.claude/skills-src && ln -s ~/.claude/skills-src/better-extract-taste ~/.claude/skills/</code><button data-copy="git clone https://github.com/qbeka/skills ~/.claude/skills-src && ln -s ~/.claude/skills-src/better-extract-taste ~/.claude/skills/">copy</button></div>
+    <div class="cmd"><code>pnpm dlx &quot;github:qbeka/skills#main&amp;path:/better-extract-taste&quot; https://site.com</code><button data-copy="pnpm dlx &quot;github:qbeka/skills#main&amp;path:/better-extract-taste&quot; https://site.com">copy</button></div>
+    <div class="cmd"><code>git clone https://github.com/qbeka/skills ~/.claude/skills-src &amp;&amp; (cd ~/.claude/skills-src/better-extract-taste/scripts &amp;&amp; pnpm i) &amp;&amp; mkdir -p ~/.claude/skills &amp;&amp; ln -s ~/.claude/skills-src/better-extract-taste ~/.claude/skills/</code><button data-copy="git clone https://github.com/qbeka/skills ~/.claude/skills-src &amp;&amp; (cd ~/.claude/skills-src/better-extract-taste/scripts &amp;&amp; pnpm i) &amp;&amp; mkdir -p ~/.claude/skills &amp;&amp; ln -s ~/.claude/skills-src/better-extract-taste ~/.claude/skills/">copy</button></div>
   </section>
 </main>
 <script type="module" src="/src/main.ts"></script>

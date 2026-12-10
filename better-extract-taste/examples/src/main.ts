@@ -22,6 +22,8 @@ if (Q.get('film') === '1') location.replace('/tidepool/index.html?film=1' + loca
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T
 const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const form = $<HTMLFormElement>('#go'), input = $<HTMLInputElement>('#url'), status = $('#status'), report = $('#report'), picks = $('#picks')
+// the CLI straight from GitHub, no clone and no publish needed
+const RUN = 'pnpm dlx "github:qbeka/skills#main&path:/better-extract-taste"'
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 picks.innerHTML = PICKS.map((p) => `<button type="button" data-dir="${p.dir}">${esc(p.label)}</button>`).join('')
@@ -69,7 +71,7 @@ async function extract(url: string) {
   } catch (err: any) {
     // a static copy of this page has no server to render with: the same capture runs on the visitor's machine
     status.innerHTML = err.static
-      ? `<p>This copy of the page has no renderer, so run it on your machine</p><div class="cmd"><code>npx better-extract-taste ${esc(url)}</code><button data-copy="npx better-extract-taste ${esc(url)}">copy</button></div>`
+      ? `<p>This copy of the page has no renderer, so run it on your machine</p><div class="cmd"><code>${esc(RUN + ' ' + url)}</code><button data-copy="${esc(RUN + ' ' + url)}">copy</button></div>`
       : `<p class="err">${esc(err.message)}</p>`
   } finally { form.classList.remove('busy') }
 }
