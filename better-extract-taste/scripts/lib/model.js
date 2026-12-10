@@ -253,9 +253,10 @@ function shapeOf(d, hover = []) {
   const card = roles ? cards.find((c) => c.v > 0) || cards[0]
     : rad.filter((r) => r.v !== 999 && r.v !== control?.v && (r.h >= 80 || /^(div|section|article|li)$/.test(r.tag))).sort((a, b) => b.n - a.n)[0]
   const pill = sum(ctl).some((r) => r.v === 999 && r.n >= 2)
-  const shadow = (d.shadow || []).map((s) => s.v).find((v) => v && !/inset/.test(v.split(/,(?![^(]*\))/)[0]) && /\d+px \d+px/.test(v)) || null
+  const sh = (d.shadow || []).find((x) => x.v && !/inset/.test(x.v.split(/,(?![^(]*\))/)[0]) && /\d+px \d+px/.test(x.v))
+  const shadow = sh?.v || null, shadowN = sh?.n || 0
   const blur = (d.blur || []).map((b) => b.v).find((v) => v && !/blur\(0(px)?\)/.test(v)) || null
-  return { control: control?.v ?? (rad[0]?.v ?? 0), card: card?.v ?? control?.v ?? 0, pill, shadow, blur }
+  return { control: control?.v ?? (rad[0]?.v ?? 0), card: card?.v ?? control?.v ?? 0, pill, shadow, shadowN, blur }
 }
 
 function spaceOf(d) {
@@ -383,7 +384,7 @@ export function lookOf(cap, pal, shape) {
   const btn = (c) => `${c.kind === 'filled' ? 'filled' : c.kind === 'outlined' ? 'outlined' : 'text'} ${c.kind === 'link' ? 'links' : 'buttons'}${c.kind !== 'link' && shape ? (shape.control === 999 ? ' as pills' : ` at ${shape.control}px`) : ''}${c.h && c.kind !== 'link' ? `, ${c.h}px tall` : ''}`
   const components = [
     ...[...new Set(ctl.map(btn))].slice(0, 2),
-    shape && n((d.radius || []).filter((r) => r.role === 'card')) >= 3 && `cards with ${shape.card ? shape.card + 'px corners' : 'square corners'}${shape.shadow ? ' and a soft shadow' : ', no shadow'}`,
+    shape && n((d.radius || []).filter((r) => r.role === 'card')) >= 3 && `cards with ${shape.card ? shape.card + 'px corners' : 'square corners'}${shape.shadow && (shape.shadowN ?? 3) >= 3 ? ' and a soft shadow' : ', no shadow'}`,
     pal.palette.some((c) => c.role === 'line') && 'hairline 1px dividers',
   ].filter(Boolean).join(', ')
   // voice: sentence length, casing, who it talks to (counts from the page's own text; no words are kept)
