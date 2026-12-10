@@ -77,7 +77,8 @@ function urlPalette(cap) {
   }
   accents.sort((a, b) => b.w - a.w)
   const out = []
-  const add = (c, role, where) => { if (c && c.rgb && !out.some((o) => o.css === c.css)) out.push({ hex: c.hex, css: c.css, a: c.a, rgb: c.rgb, role, where }) }
+  // one colour, one role; except the ink, which a page may share with its band (black text, black sections)
+  const add = (c, role, where) => { if (c && c.rgb && !out.some((o) => o.css === c.css && role !== 'ink')) out.push({ hex: c.hex, css: c.css, a: c.a, rgb: c.rgb, role, where }) }
   add(ground, 'ground', 'page')
   surfaces.forEach((s, i) => add(s, i ? 'surface-2' : 'surface', 'cards, panels'))
   if (band) add(band, 'band', 'inverted sections')
