@@ -1,0 +1,834 @@
+{
+ "name": "harbour paper",
+ "weights": [
+  1
+ ],
+ "refs": [
+  {
+   "ref": "../site/index.html",
+   "kind": "url",
+   "w": 100,
+   "i": 0,
+   "size": [
+    1440,
+    900
+   ],
+   "ground": "#f4f0e8",
+   "dark": false,
+   "slug": "site",
+   "shots": {
+    "source": "source.png",
+    "video": "source.webm",
+    "pages": [
+     "page-1.jpg",
+     "page-2.jpg",
+     "page-3.jpg"
+    ],
+    "film": [
+     [
+      0,
+      2.75,
+      0
+     ],
+     [
+      2.75,
+      3.05,
+      750
+     ],
+     [
+      3.05,
+      3.38,
+      2250
+     ],
+     [
+      3.38,
+      3.68,
+      0
+     ],
+     [
+      3.68,
+      3.75,
+      160
+     ],
+     [
+      3.75,
+      3.82,
+      320
+     ],
+     [
+      3.82,
+      3.88,
+      480
+     ],
+     [
+      3.88,
+      3.95,
+      640
+     ],
+     [
+      3.95,
+      4.02,
+      800
+     ],
+     [
+      4.02,
+      4.07,
+      960
+     ],
+     [
+      4.92,
+      4.98,
+      3120
+     ]
+    ]
+   },
+   "videoStart": null,
+   "s": {
+    "structure": 1,
+    "ink": 0.85,
+    "accent": 1,
+    "display": 1,
+    "body": 0.7,
+    "measure": 0.6,
+    "motion": 0.79,
+    "scroll": 1,
+    "shape": 1,
+    "density": 1
+   },
+   "L": {
+    "ground": 0.956,
+    "ink": 0.219
+   },
+   "nameHash": [
+    "6049f87e3fa3945e"
+   ]
+  }
+ ],
+ "lead": "../site/index.html",
+ "dark": false,
+ "blendMap": {
+  "structure": "site",
+  "ink": "site",
+  "accent": "site",
+  "display": "site",
+  "body": "site",
+  "measure": "site",
+  "motion": "site",
+  "scroll": "site",
+  "shape": "site",
+  "density": "site"
+ },
+ "owner": {
+  "structure": 0,
+  "ink": 0,
+  "accent": 0,
+  "display": 0,
+  "body": 0,
+  "measure": 0,
+  "motion": 0,
+  "scroll": 0,
+  "shape": 0,
+  "density": 0
+ },
+ "palette": [
+  {
+   "hex": "#f4f0e8",
+   "css": "#f4f0e8",
+   "a": 1,
+   "rgb": [
+    244,
+    240,
+    232
+   ],
+   "role": "ground",
+   "where": "page",
+   "share": 0.2703,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#fffdf8",
+   "css": "#fffdf8",
+   "a": 1,
+   "rgb": [
+    255,
+    253,
+    248
+   ],
+   "role": "surface",
+   "where": "cards, panels",
+   "share": 0.0339,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#22324a",
+   "css": "#22324a",
+   "a": 1,
+   "rgb": [
+    34,
+    50,
+    74
+   ],
+   "role": "band",
+   "where": "inverted sections",
+   "share": 0.6294,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#ddd5c6",
+   "css": "#ddd5c6",
+   "a": 1,
+   "rgb": [
+    221,
+    213,
+    198
+   ],
+   "role": "line",
+   "where": "1px borders",
+   "share": 0.0093,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#1c1a16",
+   "css": "#1c1a16",
+   "a": 1,
+   "rgb": [
+    28,
+    26,
+    22
+   ],
+   "role": "ink",
+   "where": "headings, body",
+   "share": 0.0014,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#6b655a",
+   "css": "#6b655a",
+   "a": 1,
+   "rgb": [
+    107,
+    101,
+    90
+   ],
+   "role": "ink-soft",
+   "where": "secondary text",
+   "share": 0.0108,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#d9482b",
+   "css": "#d9482b",
+   "a": 1,
+   "rgb": [
+    217,
+    72,
+    43
+   ],
+   "role": "accent",
+   "where": "fills",
+   "share": 0.0175,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#2e4262",
+   "css": "#2e4262",
+   "a": 1,
+   "rgb": [
+    46,
+    66,
+    98
+   ],
+   "role": "accent-2",
+   "where": "fills",
+   "share": 0.0274,
+   "from": [
+    0
+   ]
+  }
+ ],
+ "type": [
+  {
+   "role": "display",
+   "fam": "Fraunces",
+   "stack": "Fraunces, Georgia, serif",
+   "size": 76,
+   "weight": 400,
+   "lh": 0.98,
+   "ls": -0.03,
+   "upper": false,
+   "italic": false,
+   "n": 25
+  },
+  {
+   "role": "heading",
+   "fam": "Fraunces",
+   "stack": "Fraunces, Georgia, serif",
+   "size": 44,
+   "weight": 400,
+   "lh": 1.05,
+   "ls": -0.02,
+   "upper": false,
+   "italic": false,
+   "n": 34
+  },
+  {
+   "role": "body",
+   "fam": "Inter",
+   "stack": "Inter, system-ui, sans-serif",
+   "size": 14,
+   "weight": 400,
+   "lh": 1.55,
+   "ls": 0,
+   "upper": false,
+   "italic": false,
+   "n": 358
+  },
+  {
+   "role": "label",
+   "fam": "Inter",
+   "stack": "Inter, sans-serif",
+   "size": 12,
+   "weight": 500,
+   "lh": 1,
+   "ls": 0.08,
+   "upper": true,
+   "italic": false,
+   "n": 14
+  }
+ ],
+ "fonts": {
+  "Fraunces": {
+   "source": "Fraunces",
+   "swap": "Fraunces",
+   "kind": "serif",
+   "kept": true,
+   "weights": [
+    400
+   ]
+  },
+  "Inter": {
+   "source": "Inter",
+   "swap": "Inter",
+   "kind": "sans",
+   "kept": true,
+   "weights": [
+    400,
+    500
+   ]
+  }
+ },
+ "shape": {
+  "control": 10,
+  "card": 18,
+  "pill": false,
+  "shadow": "rgb(221, 213, 198) 0px 0px 0px 1px",
+  "blur": null
+ },
+ "space": {
+  "width": 1200,
+  "section": 72,
+  "gap": 28
+ },
+ "motion": {
+  "enter": {
+   "duration": 260,
+   "easing": "cubic-bezier(0.3, 1.35, 0.6, 1)",
+   "kind": "css",
+   "stagger": 65,
+   "rise": 0,
+   "slide": 90,
+   "blur": 0,
+   "scale": 1,
+   "fade": true,
+   "samples": null,
+   "exact": true
+  },
+  "alt": null,
+  "hover": {
+   "ms": 160,
+   "ease": "ease-out",
+   "prop": "color"
+  },
+  "press": 0.97,
+  "load": {
+   "members": 3,
+   "stagger": 65,
+   "duration": 260,
+   "easing": {
+    "css": "cubic-bezier(0.3, 1.35, 0.6, 1)",
+    "kind": "css",
+    "exact": true
+   },
+   "exact": true,
+   "dom": "tx",
+   "props": {
+    "tx": [
+     90,
+     0
+    ],
+    "o": [
+     0,
+     1
+    ]
+   },
+   "start": 220,
+   "score": 27.231879296148474,
+   "els": [
+    {
+     "el": 2,
+     "t": 0,
+     "tag": "div",
+     "text": true,
+     "h": 190,
+     "fs": 16
+    },
+    {
+     "el": 3,
+     "t": 67,
+     "tag": "div",
+     "text": true,
+     "h": 190,
+     "fs": 16
+    },
+    {
+     "el": 4,
+     "t": 133,
+     "tag": "div",
+     "text": true,
+     "h": 190,
+     "fs": 16
+    }
+   ]
+  },
+  "reveal": null,
+  "hoverMoves": [
+   {
+    "el": 9,
+    "self": true,
+    "duration": 120,
+    "easing": {
+     "css": "ease-out",
+     "kind": "css",
+     "exact": true
+    },
+    "props": {
+     "s": [
+      1,
+      0.97
+     ]
+    },
+    "dom": "s"
+   },
+   {
+    "el": 9,
+    "self": true,
+    "duration": 120,
+    "easing": {
+     "css": "ease-out",
+     "kind": "css",
+     "exact": true
+    },
+    "props": {
+     "s": [
+      0.97,
+      1
+     ]
+    },
+    "dom": "s"
+   },
+   {
+    "el": 10,
+    "self": true,
+    "duration": 120,
+    "easing": {
+     "css": "ease-out",
+     "kind": "css",
+     "exact": true
+    },
+    "props": {
+     "s": [
+      1,
+      0.97
+     ]
+    },
+    "dom": "s"
+   },
+   {
+    "el": 10,
+    "self": true,
+    "duration": 120,
+    "easing": {
+     "css": "ease-out",
+     "kind": "css",
+     "exact": true
+    },
+    "props": {
+     "s": [
+      0.97,
+      1
+     ]
+    },
+    "dom": "s"
+   }
+  ],
+  "moments": [
+   {
+    "members": 1,
+    "stagger": 0,
+    "duration": 900,
+    "easing": {
+     "css": "cubic-bezier(0.2, 1.25, 0.4, 1)",
+     "kind": "css",
+     "exact": true
+    },
+    "exact": true,
+    "dom": "s",
+    "props": {
+     "o": [
+      0,
+      1
+     ],
+     "s": [
+      0.06,
+      1
+     ]
+    },
+    "start": 391,
+    "score": 38.91906509668493,
+    "els": [
+     {
+      "el": 0,
+      "t": 0,
+      "tag": "div",
+      "text": true,
+      "h": 337,
+      "fs": 16
+     }
+    ],
+    "what": "scales in from 0.06, overshooting",
+    "clipAt": 0.2,
+    "phase": "load",
+    "clip": "moment-1.webm"
+   },
+   {
+    "members": 3,
+    "stagger": 65,
+    "duration": 260,
+    "easing": {
+     "css": "cubic-bezier(0.3, 1.35, 0.6, 1)",
+     "kind": "css",
+     "exact": true
+    },
+    "exact": true,
+    "dom": "tx",
+    "props": {
+     "tx": [
+      90,
+      0
+     ],
+     "o": [
+      0,
+      1
+     ]
+    },
+    "start": 220,
+    "score": 27.231879296148474,
+    "els": [
+     {
+      "el": 2,
+      "t": 0,
+      "tag": "div",
+      "text": true,
+      "h": 190,
+      "fs": 16
+     },
+     {
+      "el": 3,
+      "t": 67,
+      "tag": "div",
+      "text": true,
+      "h": 190,
+      "fs": 16
+     },
+     {
+      "el": 4,
+      "t": 133,
+      "tag": "div",
+      "text": true,
+      "h": 190,
+      "fs": 16
+     }
+    ],
+    "what": "3 items slides 90px left, overshooting, 65ms apart",
+    "clipAt": 0.03,
+    "phase": "load",
+    "clip": "moment-2.webm"
+   }
+  ],
+  "loops": [],
+  "ambient": {
+   "moved": 0.013,
+   "mean": 0.0028,
+   "fps": 42
+  },
+  "from": "site",
+  "scrub": [
+   {
+    "el": 11,
+    "ch": "tx",
+    "from": 0,
+    "to": -1179.4,
+    "syFrom": 960,
+    "syTo": 2960,
+    "rate": -0.59,
+    "score": 772.1467938837795,
+    "samples": [
+     [
+      0,
+      0
+     ],
+     [
+      0.04,
+      0.03
+     ],
+     [
+      0.08,
+      0.07
+     ],
+     [
+      0.12,
+      0.111
+     ],
+     [
+      0.16,
+      0.151
+     ],
+     [
+      0.16,
+      0.151
+     ],
+     [
+      0.2,
+      0.191
+     ],
+     [
+      0.24,
+      0.232
+     ],
+     [
+      0.28,
+      0.272
+     ],
+     [
+      0.32,
+      0.313
+     ],
+     [
+      0.32,
+      0.313
+     ],
+     [
+      0.36,
+      0.353
+     ],
+     [
+      0.4,
+      0.394
+     ],
+     [
+      0.44,
+      0.434
+     ],
+     [
+      0.48,
+      0.474
+     ],
+     [
+      0.48,
+      0.474
+     ],
+     [
+      0.52,
+      0.515
+     ],
+     [
+      0.56,
+      0.555
+     ],
+     [
+      0.6,
+      0.596
+     ],
+     [
+      0.64,
+      0.636
+     ],
+     [
+      0.64,
+      0.636
+     ],
+     [
+      0.68,
+      0.677
+     ],
+     [
+      0.72,
+      0.717
+     ],
+     [
+      0.76,
+      0.757
+     ],
+     [
+      0.8,
+      0.798
+     ],
+     [
+      0.8,
+      0.798
+     ],
+     [
+      0.84,
+      0.838
+     ],
+     [
+      0.88,
+      0.879
+     ],
+     [
+      0.92,
+      0.919
+     ],
+     [
+      0.96,
+      0.96
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "tag": "div",
+    "text": false,
+    "x": 0,
+    "w": 2540,
+    "h": 300,
+    "y": 1322,
+    "img": false,
+    "bg": "rgb(34, 50, 74)",
+    "cx": [
+     [
+      160,
+      380
+     ],
+     [
+      560,
+      380
+     ],
+     [
+      960,
+      380
+     ],
+     [
+      1360,
+      380
+     ],
+     [
+      1760,
+      380
+     ],
+     [
+      2160,
+      380
+     ]
+    ],
+    "horizontal": true,
+    "track": 1179,
+    "pinSpan": 1920
+   }
+  ],
+  "pins": [],
+  "scrollFrom": "site"
+ },
+ "controls": [
+  {
+   "kind": "link",
+   "nav": true,
+   "w": 84,
+   "h": 20,
+   "icon": false,
+   "style": {
+    "font": "600 20px/20px Fraunces",
+    "fam": "Fraunces",
+    "size": "20px",
+    "weight": "600",
+    "ls": "-0.2px",
+    "tt": "none",
+    "color": "rgb(28, 26, 22)",
+    "bg": "rgba(0, 0, 0, 0)",
+    "bgImage": "none",
+    "border": "0px none rgb(28, 26, 22)",
+    "radius": "0px",
+    "pad": "0px 0px 0px 0px",
+    "shadow": "none",
+    "deco": "none"
+   },
+   "hover": {},
+   "press": {},
+   "transition": null
+  },
+  {
+   "kind": "filled",
+   "nav": true,
+   "w": 131,
+   "h": 42,
+   "icon": false,
+   "style": {
+    "font": "500 14px/14px Inter",
+    "fam": "Inter",
+    "size": "14px",
+    "weight": "500",
+    "ls": "normal",
+    "tt": "none",
+    "color": "rgb(244, 240, 232)",
+    "bg": "rgb(28, 26, 22)",
+    "bgImage": "none",
+    "border": "0px none rgb(244, 240, 232)",
+    "radius": "10px",
+    "pad": "0px 18px 0px 18px",
+    "shadow": "none",
+    "deco": "none"
+   },
+   "hover": {
+    "backgroundColor": "rgb(58, 54, 46)"
+   },
+   "press": {
+    "transform": "matrix(0.970043, 0, 0, 0.970043, 0, 0)"
+   },
+   "transition": {
+    "prop": "background-color, transform",
+    "dur": "0.16s, 0.12s",
+    "ease": "ease-out, ease-out"
+   }
+  }
+ ],
+ "imagery": 0.007
+}

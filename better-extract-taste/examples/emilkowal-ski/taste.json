@@ -1,0 +1,317 @@
+{
+ "name": "quiet notebook",
+ "weights": [
+  1
+ ],
+ "refs": [
+  {
+   "ref": "https://emilkowal.ski",
+   "kind": "url",
+   "w": 100,
+   "i": 0,
+   "size": [
+    1440,
+    900
+   ],
+   "ground": "#fdfdfc",
+   "dark": false,
+   "slug": "emilkowal-ski",
+   "shots": {
+    "source": "source.png",
+    "video": "source.webm",
+    "pages": [
+     "page-1.jpg",
+     "page-2.jpg"
+    ],
+    "film": [
+     [
+      0,
+      3.08,
+      0
+     ],
+     [
+      3.08,
+      3.48,
+      750
+     ],
+     [
+      3.48,
+      3.54,
+      80
+     ],
+     [
+      3.54,
+      3.61,
+      240
+     ],
+     [
+      3.61,
+      3.68,
+      400
+     ],
+     [
+      3.68,
+      3.74,
+      560
+     ],
+     [
+      3.74,
+      3.81,
+      720
+     ]
+    ]
+   },
+   "videoStart": null,
+   "s": {
+    "structure": 0.7,
+    "ink": 0.878,
+    "accent": 0,
+    "display": 0,
+    "body": 0.7,
+    "measure": 1,
+    "motion": 0.238,
+    "scroll": 0,
+    "shape": 1,
+    "density": 1
+   },
+   "L": {
+    "ground": 0.994,
+    "ink": 0.243
+   },
+   "nameHash": [
+    "9cba06a2f7309243"
+   ]
+  }
+ ],
+ "lead": "https://emilkowal.ski",
+ "dark": false,
+ "blendMap": {
+  "structure": "emilkowal.ski",
+  "ink": "emilkowal.ski",
+  "accent": null,
+  "display": null,
+  "body": "emilkowal.ski",
+  "measure": "emilkowal.ski",
+  "motion": "emilkowal.ski",
+  "scroll": null,
+  "shape": "emilkowal.ski",
+  "density": "emilkowal.ski"
+ },
+ "owner": {
+  "structure": 0,
+  "ink": 0,
+  "accent": null,
+  "display": null,
+  "body": 0,
+  "measure": 0,
+  "motion": 0,
+  "scroll": null,
+  "shape": 0,
+  "density": 0
+ },
+ "palette": [
+  {
+   "hex": "#fdfdfc",
+   "css": "#fdfdfc",
+   "a": 1,
+   "rgb": [
+    253,
+    253,
+    252
+   ],
+   "role": "ground",
+   "where": "page",
+   "share": 0.9329,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#e9e9e7",
+   "css": "#e9e9e7",
+   "a": 1,
+   "rgb": [
+    233,
+    233,
+    231
+   ],
+   "role": "line",
+   "where": "1px borders",
+   "share": 0.0283,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#21201c",
+   "css": "#21201c",
+   "a": 1,
+   "rgb": [
+    33,
+    32,
+    28
+   ],
+   "role": "ink",
+   "where": "headings, body",
+   "share": 0.0194,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#63635e",
+   "css": "#63635e",
+   "a": 1,
+   "rgb": [
+    99,
+    99,
+    94
+   ],
+   "role": "ink-soft",
+   "where": "secondary text",
+   "share": 0.0194,
+   "from": [
+    0
+   ]
+  }
+ ],
+ "type": [
+  {
+   "role": "body",
+   "fam": "Sans",
+   "stack": "Sans, \"Sans Fallback\"",
+   "size": 16,
+   "weight": 400,
+   "lh": 1.5,
+   "ls": 0,
+   "upper": false,
+   "italic": false,
+   "n": 705,
+   "features": "\"cv01\", \"ss03\""
+  },
+  {
+   "role": "small",
+   "fam": "Sans",
+   "stack": "Sans, \"Sans Fallback\"",
+   "size": 14,
+   "weight": 500,
+   "lh": 1.65,
+   "ls": 0,
+   "upper": false,
+   "italic": false,
+   "n": 33,
+   "features": "\"cv01\", \"ss03\""
+  }
+ ],
+ "fonts": {
+  "Sans": {
+   "source": "Sans",
+   "swap": "Inter",
+   "kind": "sans",
+   "kept": true,
+   "weights": [
+    400,
+    500
+   ],
+   "real": "Inter"
+  }
+ },
+ "shape": {
+  "control": 8,
+  "card": 8,
+  "pill": false,
+  "shadow": null,
+  "blur": null
+ },
+ "space": {
+  "width": 692,
+  "section": null,
+  "gap": 8
+ },
+ "motion": {
+  "enter": {
+   "duration": 550,
+   "easing": "linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1)",
+   "kind": "linear()",
+   "stagger": 0,
+   "rise": 0,
+   "slide": 0,
+   "blur": 0,
+   "scale": 1,
+   "fade": true,
+   "samples": null,
+   "exact": true
+  },
+  "alt": null,
+  "hover": null,
+  "press": null,
+  "load": {
+   "members": 1,
+   "stagger": 0,
+   "duration": 550,
+   "easing": {
+    "css": "linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1)",
+    "kind": "linear()",
+    "exact": true
+   },
+   "exact": true,
+   "dom": "o",
+   "props": {
+    "o": [
+     0,
+     1
+    ]
+   },
+   "start": 658,
+   "score": 2.9380265485526165,
+   "els": [
+    {
+     "el": 0,
+     "t": 0,
+     "tag": "div",
+     "text": true,
+     "h": 53,
+     "fs": 14
+    }
+   ]
+  },
+  "reveal": null,
+  "hoverMoves": [],
+  "moments": [],
+  "loops": [],
+  "ambient": null,
+  "from": "emilkowal.ski",
+  "scrub": [],
+  "pins": [],
+  "scrollFrom": null
+ },
+ "controls": [
+  {
+   "kind": "link",
+   "nav": false,
+   "w": 329,
+   "h": 17,
+   "icon": false,
+   "style": {
+    "font": "400 14px/23.1px Sans",
+    "fam": "Sans",
+    "size": "14px",
+    "weight": "400",
+    "ls": "normal",
+    "tt": "none",
+    "color": "rgb(33, 32, 28)",
+    "bg": "rgba(0, 0, 0, 0)",
+    "bgImage": "none",
+    "border": "0px solid rgb(249, 249, 248)",
+    "radius": "0px",
+    "pad": "0px 0px 0px 0px",
+    "shadow": "none",
+    "deco": "underline"
+   },
+   "hover": {},
+   "press": {},
+   "transition": null
+  }
+ ],
+ "imagery": 0.007
+}

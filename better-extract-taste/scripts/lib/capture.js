@@ -1,0 +1,425 @@
+// Capture one reference (URL, image or video) into capture.json + pictures. Runs in parallel per ref.
+import { mkdirSync, writeFileSync, readFileSync, copyFileSync, existsSync, readdirSync, rmSync, linkSync } from 'node:fs'
+import { join, extname, basename } from 'node:path'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { INIT, CONSENT, STILL, UNROLL, SCAN, TARGETS, SNAP, DIGEST, EXPORT } from './inpage.js'
+import { analyse } from './motion.js'
+import { kmeans, hex } from './color.js'
+import { momentTiming, host } from './render.js'
+import { bezier } from './fit.js'
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const IMG = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif' }
+const VID = ['.mp4', '.mov', '.webm', '.m4v']
+
+export const kindOf = (ref) => (/^(https?|file):\/\//i.test(ref) ? 'url' : IMG[extname(ref).toLowerCase()] ? 'image' : VID.includes(extname(ref).toLowerCase()) ? 'video' : /^[\w-]+(\.[\w-]+)+/.test(ref) ? 'url' : 'unknown')
+export const slugOf = (ref) => (/^file:/.test(ref) ? ref.split('/').slice(-2, -1)[0] : kindOf(ref) === 'url' ? ref.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[/?#].*$/, '') : basename(ref, extname(ref))).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const hasFfmpeg = () => spawnSync('ffmpeg', ['-version']).status === 0
+
+/** decode image buffers in the browser, downsampled; returns [[r,g,b],...] per buffer */
+const decoders = new WeakMap()
+async function pixels(ctx, bufs, maxDim = 200, crop = null) {
+  // one decoding page per context, reused: a new page per call cost 100ms+ each
+  let page = decoders.get(ctx)
+  if (!page || page.isClosed()) { page = await ctx.newPage(); decoders.set(ctx, page) }
+  {
+    return await page.evaluate(async ({ urls, maxDim, crop }) => Promise.all(urls.map(async (u) => {
+      const img = new Image(); img.src = u; await img.decode()
+      // crop: [x0, y0, x1, y1] as fractions of the image, so only that region is decoded into cells
+      const [cx0, cy0, cx1, cy1] = crop || [0, 0, 1, 1], iw = img.width * (cx1 - cx0), ih = img.height * (cy1 - cy0)
+      const s = Math.min(1, maxDim / Math.max(iw, ih)), w = Math.max(1, Math.round(iw * s)), h = Math.max(1, Math.round(ih * s))
+      const c = new OffscreenCanvas(w, h), x = c.getContext('2d'); x.drawImage(img, img.width * cx0, img.height * cy0, iw, ih, 0, 0, w, h)
+      const d = x.getImageData(0, 0, w, h).data, out = []
+      for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) out.push([d[i], d[i + 1], d[i + 2]])
+      return { w: img.width, h: img.height, px: out, sw: w, sh: h }
+    })), { urls: bufs.map(([b, mime]) => `data:${mime};base64,${b.toString('base64')}`), maxDim, crop })
+  }
+}
+
+/** a region of each image as packed RGB bytes (one Buffer per image): fast to move out of the page, for frame differences */
+async function regionBytes(ctx, bufs, maxDim, crop) {
+  let page = decoders.get(ctx)
+  if (!page || page.isClosed()) { page = await ctx.newPage(); decoders.set(ctx, page) }
+  const out = await page.evaluate(async ({ urls, maxDim, crop }) => Promise.all(urls.map(async (u) => {
+    const img = new Image(); img.src = u; await img.decode()
+    const [cx0, cy0, cx1, cy1] = crop, iw = img.width * (cx1 - cx0), ih = img.height * (cy1 - cy0)
+    const s = Math.min(1, maxDim / Math.max(iw, ih)), w = Math.max(1, Math.round(iw * s)), h = Math.max(1, Math.round(ih * s))
+    const c = new OffscreenCanvas(w, h), x = c.getContext('2d'); x.drawImage(img, img.width * cx0, img.height * cy0, iw, ih, 0, 0, w, h)
+    const d = x.getImageData(0, 0, w, h).data, rgb = new Uint8Array(w * h * 3)
+    for (let i = 0, j = 0; i < d.length; i += 4, j += 3) { rgb[j] = d[i]; rgb[j + 1] = d[i + 1]; rgb[j + 2] = d[i + 2] }
+    let bin = ''; for (let i = 0; i < rgb.length; i += 8192) bin += String.fromCharCode.apply(null, rgb.subarray(i, i + 8192))
+    return btoa(bin)
+  })), { urls: bufs.map((b) => `data:image/jpeg;base64,${b}`), maxDim, crop })
+  return out.map((b) => Buffer.from(b, 'base64'))
+}
+
+function energy(frames) {
+  // mean absolute difference between consecutive downsampled frames, 0..1
+  const e = []
+  for (let i = 1; i < frames.length; i++) {
+    const a = frames[i - 1].px, b = frames[i].px, n = Math.min(a.length, b.length)
+    let s = 0, moved = 0
+    for (let j = 0; j < n; j++) { const d = (Math.abs(a[j][0] - b[j][0]) + Math.abs(a[j][1] - b[j][1]) + Math.abs(a[j][2] - b[j][2])) / 765; s += d; if (d > 0.04) moved++ }
+    e.push({ mean: s / n, moved: moved / n })
+  }
+  return e
+}
+
+/** canvases and videos big enough to carry a scene: a quarter of the screen or more. y in page coordinates */
+function MEDIA() {
+  const out = []
+  for (const el of document.querySelectorAll('canvas, video')) {
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el)
+    if (cs.display === 'none' || cs.visibility === 'hidden' || r.width < 1 || r.right <= 0 || r.left >= innerWidth) continue
+    const area = (Math.min(r.right, innerWidth) - Math.max(r.left, 0)) * Math.min(r.height, innerHeight)
+    if (area < innerWidth * innerHeight * 0.25) continue
+    let pinned = false
+    for (let a = el; a && a !== document.body; a = a.parentElement) { const p = getComputedStyle(a).position; if (p === 'sticky' || p === 'fixed') { pinned = true; break } }
+    out.push({ tag: el.tagName.toLowerCase(), x: Math.round(r.left), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height), pinned })
+  }
+  return out.slice(0, 6)
+}
+
+/** the cubic-bezier nearest to samples [x 0..1, progress] on a fixed span: a grid, then a finer grid around the best */
+function fitSpan(pts) {
+  const err = (c) => { const f = bezier(...c); return Math.sqrt(pts.reduce((s, [x, p]) => s + (f(x) - p) ** 2, 0) / pts.length) }
+  let best = null
+  const grid = (cs) => { for (const c of cs) { const e = err(c); if (!best || e < best.e) best = { c, e } } }
+  const G = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], Y = [-0.2, 0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4]
+  const all = []
+  for (const x1 of G) for (const y1 of Y) for (const x2 of G) for (const y2 of Y) all.push([x1, y1, x2, y2])
+  grid(all)
+  for (let step = 0.05; step >= 0.0125; step /= 2) {
+    const [a, b, c, d] = best.c, near = []
+    for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const k of [-1, 0, 1]) for (const l of [-1, 0, 1]) near.push([Math.min(1, Math.max(0, a + i * step)), b + j * step, Math.min(1, Math.max(0, c + k * step)), d + l * step])
+    grid(near)
+  }
+  const r = (v) => Math.round(v * 100) / 100
+  return { css: `cubic-bezier(${best.c.map(r).join(', ')})`, rmse: +best.e.toFixed(3) }
+}
+
+/**
+ * motion the DOM cannot report (a <canvas> or <video> scene), read from the screencast: for each still stretch of the film where
+ * the element is on screen, the share of its cells that change frame to frame. Change that settles is timed and its progress
+ * fitted (1 − distance to the settled frame); change that never settles, or that only happens while scrolling a pinned scene,
+ * is named as unmeasured.
+ */
+async function mediaMotion(ctx, frames, media, vh = 900) {
+  const out = []
+  if (!media.length || frames.length < 6) return out
+  const runs = []
+  for (let i = 0; i < frames.length; i++) { const l = runs.at(-1); if (l && Math.abs(frames[l.i1].sy - frames[i].sy) <= 2) l.i1 = i; else runs.push({ i0: i, i1: i }) }
+  // cells as [[r,g,b]...] or packed RGB bytes
+  const d = (a, b) => {
+    let s = 0, mv = 0, n
+    if (a instanceof Uint8Array) { n = Math.min(a.length, b.length) / 3; for (let j = 0; j < n * 3; j += 3) { const v = (Math.abs(a[j] - b[j]) + Math.abs(a[j + 1] - b[j + 1]) + Math.abs(a[j + 2] - b[j + 2])) / 765; s += v; if (v > 0.06) mv++ } }
+    else { n = Math.min(a.length, b.length); for (let j = 0; j < n; j++) { const v = (Math.abs(a[j][0] - b[j][0]) + Math.abs(a[j][1] - b[j][1]) + Math.abs(a[j][2] - b[j][2])) / 765; s += v; if (v > 0.06) mv++ } }
+    return { mean: s / (n || 1), moved: mv / (n || 1) }
+  }
+  if (process.env.TASTE_DEBUG) console.error('media', JSON.stringify(media), JSON.stringify(runs.map((r) => [r.i0, r.i1, frames[r.i0].sy, +(frames[r.i1].ts - frames[r.i0].ts).toFixed(2)])))
+  // a time budget: 3 s an element, 6 s in all
+  const t0 = Date.now()
+  let e0 = t0
+  const late = () => Date.now() - e0 > 3000 || Date.now() - t0 > 6000
+  for (const m of media) {
+    e0 = Date.now()
+    if (Date.now() - t0 > 6000) break
+    let best = null
+    for (const run of runs) {
+      if (late()) break
+      const sy = frames[run.i0].sy, dur = frames[run.i1].ts - frames[run.i0].ts
+      const top = Math.max(0, m.y - sy), bot = Math.min(vh, m.y + m.h - sy)
+      if (dur < 0.06 || run.i1 - run.i0 < 2 || bot - top < vh * 0.25) continue
+      const N = Math.min(40, run.i1 - run.i0 + 1)
+      const idx = Array.from(new Set(Array.from({ length: N }, (_, k) => run.i0 + Math.round((k * (run.i1 - run.i0)) / Math.max(1, N - 1)))))
+      const box = [Math.max(0, m.x) / 1440, top / vh, Math.min(1440, m.x + m.w) / 1440, bot / vh]
+      const cells = await regionBytes(ctx, idx.map((i) => frames[i].data), 96, box)
+      const steps = cells.slice(1).map((c, k) => d(cells[k], c).moved)
+      const moving = steps.map((v) => v > 0.02)
+      if (!moving.some(Boolean)) continue
+      const ts = idx.map((i) => frames[i].ts)
+      const lastMove = moving.lastIndexOf(true), firstMove = moving.indexOf(true)
+      const settled = ts.at(-1) - ts[lastMove + 1] >= 0.25
+      const found = { y: m.y, tag: m.tag, sy, run: [+(ts[0] - frames[0].ts).toFixed(2), +(ts.at(-1) - frames[0].ts).toFixed(2)] }
+      if (settled && lastMove - firstMove >= 1) {
+        // every frame of the change, from the still frame before it to one well after it settled
+        const a0 = idx[Math.max(0, firstMove)], a1 = Math.min(run.i1, idx[Math.min(idx.length - 1, lastMove + 1)] + Math.round((run.i1 - run.i0) / 8) + 2)
+        const all = Array.from({ length: a1 - a0 + 1 }, (_, k) => a0 + k).filter((_, k, arr) => arr.length <= 90 || k % Math.ceil(arr.length / 90) === 0)
+        // at 480px a cell is 3 css px: an ease-out's last few pixels of travel still register
+        const fc = []
+        for (let k = 0; k < all.length; k += 30) fc.push(...(await regionBytes(ctx, all.slice(k, k + 30).map((i) => frames[i].data), 480, box)))
+        const end = fc.at(-1), from = d(fc[0], end).mean || 1
+        const pts = fc.map((c, k) => ({ t: (frames[all[k]].ts - frames[a0].ts) * 1000, p: Math.max(-0.2, Math.min(1.3, 1 - d(c, end).mean / from)) }))
+        // the visible span: from the last still frame to the first that is within 0.5% of the end (pixels cannot see the
+        // sub-pixel tail of an ease-out, so this reads shorter than a CSS duration would), and the curve over that span
+        const t0 = pts.findLast((q) => q.p <= 0.005)?.t ?? 0, t1 = pts.find((q) => q.t > t0 && q.p >= 0.995)?.t ?? pts.at(-1).t
+        const ms = Math.round(t1 - t0)
+        const fit = ms >= 60 ? fitSpan(pts.filter((q) => q.t >= t0 && q.t <= t1 + 1).map((q) => [(q.t - t0) / ms, q.p])) : null
+        Object.assign(found, { measured: true, duration: ms, easing: fit && fit.rmse < 0.06 ? fit : null, share: +Math.max(...steps).toFixed(3), samples: pts.filter((q, k) => k % Math.ceil(pts.length / 24) === 0).map((q) => [Math.round(q.t), +q.p.toFixed(3)]) })
+      } else Object.assign(found, { measured: false, keeps: !settled, share: +(moving.filter(Boolean).length / moving.length).toFixed(2) })
+      if (!best || (found.measured && !best.measured)) best = found
+      if (best.measured) break
+    }
+    if (process.env.TASTE_DEBUG) console.error('media', m.tag, m.y, Date.now() - e0, 'ms')
+    if (!best && !m.pinned) {
+      // while scrolling: the same stretch of the element in consecutive frames, lined up by each frame's own scroll offset
+      const pairs = []
+      for (let i = 1; i < frames.length && pairs.length < 24; i++) {
+        const a = frames[i - 1], b = frames[i]
+        const y0 = Math.max(m.y, a.sy, b.sy), y1 = Math.min(m.y + m.h, a.sy + vh, b.sy + vh)
+        if (y1 - y0 >= vh * 0.2 && b.sy !== a.sy) pairs.push([a, b, y0, y1])
+      }
+      let changed = 0
+      for (const [a, b, y0, y1] of pairs) {
+        if (late()) break
+        const box = (f) => [Math.max(0, m.x) / 1440, (y0 - f.sy) / vh, Math.min(1440, m.x + m.w) / 1440, (y1 - f.sy) / vh]
+        const [pa] = await pixels(ctx, [[Buffer.from(a.data, 'base64'), 'image/jpeg']], 96, box(a)), [pb] = await pixels(ctx, [[Buffer.from(b.data, 'base64'), 'image/jpeg']], 96, box(b))
+        if (pa.sw === pb.sw && pa.sh === pb.sh && d(pa.px, pb.px).moved > 0.05) changed++
+      }
+      if (pairs.length >= 3 && changed / pairs.length >= 0.5) best = { y: m.y, tag: m.tag, measured: false, keeps: true, scrolling: true, share: +(changed / pairs.length).toFixed(2) }
+    }
+    if (best) out.push(best)
+    else if (m.pinned) out.push({ y: m.y, tag: m.tag, measured: false, pinned: true })
+  }
+  return out
+}
+
+export async function captureUrl(browser, ref, dir, log) {
+  const url = /^(https?|file):/i.test(ref) ? ref : 'https://' + ref
+  const t0 = Date.now()
+  const dbg = (w) => process.env.TASTE_DEBUG && log(`${ref}: ${w} at ${Date.now() - t0}ms`)
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: 'en-US', userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36', reducedMotion: 'no-preference' })
+  const page = await ctx.newPage()
+  const errors = []
+  page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 160)))
+  await page.addInitScript(INIT)
+  // screencast the first seconds: the load-in, and any canvas/WebGL hero
+  const cdp = await ctx.newCDPSession(page)
+  const frames = []
+  cdp.on('Page.screencastFrame', (f) => { frames.push({ data: f.data, ts: f.metadata.timestamp, sy: Math.round(f.metadata.scrollOffsetY || 0) }); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}) })
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 70, maxWidth: 1440, maxHeight: 900, everyNthFrame: 1 })
+  const nav = Date.now()
+  try { await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }) } catch (e) { if (!/Timeout/.test(e.message)) throw e }
+  await Promise.race([page.waitForLoadState('load').catch(() => {}), sleep(8000)])
+  await Promise.race([page.evaluate(() => document.fonts.ready.then(() => 1)).catch(() => {}), sleep(3000)])
+  const loadStart = Date.now()
+  await sleep(900)
+  while (Date.now() - loadStart < 4500) { if (await page.evaluate(STILL, 260).catch(() => true)) break; await sleep(120) }
+  const consent = await page.evaluate(CONSENT).catch(() => '')
+  // banners are hidden from their first frame (INIT), so the click needs no time to fade out
+  if (consent) { await sleep(200); await page.evaluate(() => document.activeElement?.blur?.()).catch(() => {}) }
+  await sleep(350)
+  const again = await page.evaluate(CONSENT).catch(() => '')
+  if (again && !consent) await sleep(500)
+  await page.mouse.move(2, 2)
+  const source = await page.screenshot({ type: 'png' })
+  // the logo marks, as source.png shows them: pictures in the top band that link home or are named logo (check compares drawn shapes against them)
+  // where the first screen's text sits, so check never takes a glyph for a drawn shape
+  const textBoxes = await page.evaluate(() => { const out = [], tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode()) && out.length < 600) { if (!n.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const b of rg.getClientRects()) if (b.width > 0 && b.bottom > 0 && b.top < innerHeight) out.push([b.left, b.top, b.width, b.height].map(Math.round)) } return out }).catch(() => [])
+  const marks = await page.evaluate(() => {
+    const out = []
+    const named = (el) => /logo|brand/i.test([el.id, typeof el.className === 'string' ? el.className : el.className?.baseVal, el.getAttribute('aria-label'), el.getAttribute('alt')].join(' '))
+    for (const el of document.querySelectorAll('svg, img')) {
+      const r = el.getBoundingClientRect()
+      if (r.top > 160 || r.left > innerWidth * 0.6 || r.width < 12 || r.height < 12 || r.width > 400 || r.height > 160) continue
+      if (el.closest('svg') !== el && el.tagName.toLowerCase() === 'svg') continue
+      const a = el.closest('a'), home = a?.getAttribute('href')
+      const core = location.hostname.replace(/^www\./, '').split('.').slice(0, -1).join('').toLowerCase()
+      const label = [el.getAttribute('aria-label'), el.getAttribute('alt'), a?.getAttribute('aria-label'), el.querySelector?.('title')?.textContent].join(' ').toLowerCase().replace(/[^a-z0-9]/g, '')
+      if (!(/^\/(home|index(\.html?)?)?$/.test(home || '') || /^https?:\/\/[^/]+\/?$/.test(home || '') || named(el) || (a && named(a)) || (core.length >= 3 && label.includes(core)))) continue
+      out.push({ x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) })
+    }
+    return out.slice(0, 4)
+  }).catch((e) => { dbg('marks failed: ' + e.message); return [] })
+  writeFileSync(join(dir, 'source.png'), source)
+  await sleep(Math.max(0, 1600 - (Date.now() - loadStart - 900)))
+  // keep filming through the scroll scan (every 2nd frame, smaller) so moments can be shown beside their source
+  // the blank white frames before first paint go: a film (and its first clip) never opens on a flash
+  const big = Math.max(0, ...frames.map((f) => f.data.length)), first = frames[0]?.ts
+  while (frames.length > 2 && frames[0].data.length < big * 0.2 && frames[0].ts - first < 3) frames.shift()
+  const loadEnd = frames.length
+  await cdp.send('Page.stopScreencast').catch(() => {})
+  // wall-clock ms of capture time 0 (CDP frame stamps are wall clock; performance.timeOrigin can sit 100ms+ off it)
+  const origin = await page.evaluate(() => Date.now() - performance.now() + (window.__taste?.t0 || 0)).catch(() => 0)
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 60, maxWidth: 960, maxHeight: 600, everyNthFrame: 2 }).catch(() => {})
+  const loadMs = Date.now() - nav
+  log(`${ref}: loaded, ${frames.length} frames${consent ? ', consent ' + consent : ''}`)
+
+  // scroll passes
+  const scroll1 = await page.evaluate(() => window.__taste.now())
+  const inner = await page.evaluate(UNROLL).catch(() => null)
+  if (inner) { log(`${ref}: scrolls inside ${inner.el}, unrolled to ${inner.page}px`); await sleep(200) }
+  const scan = await page.evaluate(SCAN, { cap: 9000, jump: 750, step: 80 })
+  log(`${ref}: scanned ${scan.height} of ${scan.full}px in ${scan.stops.length} stops`)
+  dbg(`pass 1 took ${Math.round(scan.pass1 - scan.stops[0].t)}ms, pass 2 ${Math.round(scan.pass2.t1 - scan.pass2.t0)}ms`)
+  await cdp.send('Page.stopScreencast').catch(() => {})
+
+  dbg('scan done')
+  // full page in slices. Sections drawn only near the viewport (content-visibility, observers) paint blank in a full-page shot,
+  // so each slice is scrolled through first and content-visibility is turned off; a slice that still comes out flat is reported
+  await page.addStyleTag({ content: '*{content-visibility:visible!important}' }).catch(() => {})
+  const H = Math.min(scan.full, 7200)
+  const pages = [], flat = []
+  for (let y = 0, i = 1; y < H && i <= 4; y += 1800, i++) {
+    for (const yy of [y, y + 900]) { await page.evaluate((v) => scrollTo(0, v), yy).catch(() => {}); await sleep(250) }
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))).catch(() => {})
+    const buf = await page.screenshot({ type: 'jpeg', quality: 82, fullPage: true, clip: { x: 0, y, width: 1440, height: Math.min(1800, H - y) } }).catch(() => null)
+    if (buf) { writeFileSync(join(dir, `page-${i}.jpg`), buf); pages.push(buf) }
+  }
+  // the page's own words (gitignored with the rest of capture/): check fails a proof that copies them
+  const text = await page.evaluate(() => (document.body?.innerText || '').replace(/[ \t]+/g, ' ').slice(0, 40000)).catch(() => '')
+
+  dbg('pages done')
+  // hover and press on the first screen's actions
+  await page.evaluate(() => { scrollTo(0, 0); addEventListener('click', (e) => e.preventDefault(), true) })
+  await sleep(250)
+  const media = await page.evaluate(MEDIA).catch(() => [])
+  const targets = await page.evaluate(TARGETS).catch(() => [])
+  const hover = []
+  for (const [i, tg] of targets.entries()) {
+    try {
+      const rest = await page.evaluate(SNAP, i)
+      if (!rest) continue
+      const sel = `[data-taste-target="${i}"]`
+      const h0 = await page.evaluate(() => window.__taste.now())
+      await page.hover(sel, { timeout: 1500, force: true })
+      await sleep(440)
+      const over = await page.evaluate(SNAP, i)
+      await page.mouse.down(); await sleep(130)
+      const press = await page.evaluate(SNAP, i)
+      await page.mouse.up(); await page.mouse.move(2, 2); await sleep(200)
+      const h1 = await page.evaluate(() => window.__taste.now())
+      hover.push({ ...tg, i, el: rest.id, t0: h0, t1: h1, rest, over, press })
+    } catch {}
+  }
+  dbg('hover done (' + hover.length + ')')
+  const digest = await page.evaluate(DIGEST)
+  const raw = await page.evaluate(EXPORT)
+  await ctx.close()
+
+  const motion = analyse(raw, { scroll1, scroll2: [scan.pass2.t0, scan.pass2.t1], hover: hover.map((h) => ({ i: h.i, el: h.el, t0: h.t0, t1: h.t1 })), stops: scan.stops }, scan.sections)
+  writeFileSync(join(dir, 'raw.json'), JSON.stringify({ raw: { ...raw, tracks: raw.tracks.slice(0, 200) }, scan: { ...scan, sections: scan.sections.slice(0, 10) } }))
+
+  dbg('analysed')
+  // pictures: palette shares from pixels, ambient motion and a loop of the load-in
+  const actx = await browser.newContext()
+  const pagePx = await pixels(actx, pages.map((b) => [b, 'image/jpeg']), 200)
+  const srcPx = (await pixels(actx, [[source, 'image/png']], 260))[0]
+  // an honest log: a slice that is one flat colour did not draw (lazy content the scroll did not wake)
+  const blank = pagePx.map((p, i) => { const px = p.px; if (!px.length) return null; const m = [0, 1, 2].map((k) => px.reduce((s, c) => s + c[k], 0) / px.length); const sd = Math.sqrt(px.reduce((s, c) => s + [0, 1, 2].reduce((t, k) => t + (c[k] - m[k]) ** 2, 0), 0) / px.length / 3); return sd < 2 ? i + 1 : null }).filter(Boolean)
+  if (blank.length) log(`${ref}: page-${blank.join(', page-')} came out blank (content that draws only when seen); palette shares skip ${blank.length > 1 ? 'them' : 'it'}`)
+  let ambient = null, video = null
+  dbg('pixels done')
+  if (frames.length > 4) {
+    const fdir = join(dir, 'frames'); mkdirSync(fdir, { recursive: true })
+    frames.forEach((f, i) => writeFileSync(join(fdir, `f-${String(i).padStart(3, '0')}.jpg`), Buffer.from(f.data, 'base64')))
+    const loadFrames = frames.slice(0, loadEnd)
+    const tail0 = loadFrames.filter((f) => f.ts > loadFrames.at(-1).ts - 1.5)
+    // 16 frames are enough to tell a still page from a moving one
+    const tail = tail0.length > 16 ? Array.from({ length: 16 }, (_, i) => tail0[Math.round((i * (tail0.length - 1)) / 15)]) : tail0
+    if (tail.length > 3) {
+      const fp = await pixels(actx, tail.map((f) => [Buffer.from(f.data, 'base64'), 'image/jpeg']), 96)
+      const e = energy(fp)
+      const moved = median(e.map((x) => x.moved))
+      if (moved > 0.01) ambient = { moved: +moved.toFixed(3), mean: +median(e.map((x) => x.mean)).toFixed(4), fps: +(tail0.length / (tail0.at(-1).ts - tail0[0].ts || 1)).toFixed(1) }
+    }
+    dbg('ambient done, ' + frames.length + ' frames')
+    // scan frames are 960 wide: pixels() works in fractions of the frame, so both sizes read the same
+    try { motion.media = await mediaMotion(actx, frames, media) } catch (e) { dbg('media motion failed: ' + e.message) }
+    dbg('media done')
+    if (hasFfmpeg()) {
+      // a constant 30 fps sequence, each tick showing the frame live at that time: the concat demuxer rounded every 17ms frame to its
+      // 40ms timebase and squeezed the load-in, so the film ran up to 1.5 s ahead of the page clock
+      const sdir = join(fdir, 'seq'); mkdirSync(sdir, { recursive: true })
+      const T0 = frames[0].ts, n = Math.ceil((frames.at(-1).ts - T0 + 0.5) * 30)
+      for (let k = 0, j = 0; k < n; k++) {
+        while (j + 1 < frames.length && frames[j + 1].ts - T0 <= k / 30) j++
+        linkSync(join(fdir, `f-${String(j).padStart(3, '0')}.jpg`), join(sdir, `s-${String(k).padStart(5, '0')}.jpg`))
+      }
+      const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', join(sdir, 's-%05d.jpg'), '-vf', 'scale=960:-2', '-c:v', 'libvpx', '-deadline', 'realtime', '-cpu-used', '8', '-b:v', '1200k', '-crf', '12', '-g', '30', '-auto-alt-ref', '0', '-pix_fmt', 'yuv420p', '../source.webm'], { cwd: fdir })
+      // VP8, not VP9: Chrome on macOS fails to decode these VP9 files (PIPELINE_ERROR_DECODE) even with one player
+      // the frames only exist to make the video: once it is written they go
+      if (r.status === 0) { video = 'source.webm'; rmSync(fdir, { recursive: true, force: true }) }
+    }
+  }
+  await actx.close()
+  dbg('video done')
+  return {
+    ref, kind: 'url', url, title: digest.title, size: [1440, 900], digest, motion, hover, errors: errors.slice(0, 5),
+    pixels: { page: kmeans(pagePx.filter((_, i) => !blank.includes(i + 1)).flatMap((p) => p.px), 12).map((c) => ({ hex: hex(c.rgb), share: +c.share.toFixed(4) })), first: kmeans(srcPx.px, 10).map((c) => ({ hex: hex(c.rgb), share: +c.share.toFixed(4) })) },
+    ambient, consent: consent || again,
+    // capture time (ms since the init script ran, the clock every move uses) of the video's first frame: a moment at page time t sits at (t - videoStart) / 1000 s
+    // the film is a constant 30 fps sequence from the first frame, so film time is frame time
+    videoStart: frames.length && origin ? Math.round(frames[0].ts * 1000 - origin) : null,
+    // film: where the film sits on the page, [from s, to s, scrollY] runs read from each frame's own scroll offset
+    shots: { source: 'source.png', video, pages: pages.map((_, i) => `page-${i + 1}.jpg`), film: video ? frames.reduce((a, f) => { const t = +(f.ts - frames[0].ts).toFixed(2), l = a.at(-1); if (l && Math.abs(l[2] - f.sy) <= 2) l[1] = t; else { if (l) l[1] = t; a.push([t, t, f.sy]) } return a }, []).filter((r) => r[1] - r[0] >= 0.05).slice(0, 200) : null },
+    timing: { load: loadMs, total: Date.now() - t0, scanned: scan.height, page: scan.full, ...(inner ? { container: inner.el } : {}) },
+    text, marks, textBoxes, ...(blank.length ? { blank } : {}),
+  }
+}
+
+export async function captureImage(browser, file, dir) {
+  const t0 = Date.now()
+  const ext = extname(file).toLowerCase()
+  copyFileSync(file, join(dir, 'source' + ext))
+  const ctx = await browser.newContext()
+  const [p] = await pixels(ctx, [[readFileSync(file), IMG[ext]]], 240)
+  await ctx.close()
+  return { ref: file, kind: 'image', title: basename(file), size: [p.w, p.h], pixels: { first: kmeans(p.px, 12).map((c) => ({ hex: hex(c.rgb), share: +c.share.toFixed(4) })) }, shots: { source: 'source' + ext }, timing: { total: Date.now() - t0 } }
+}
+
+export async function captureVideo(browser, file, dir) {
+  const t0 = Date.now()
+  if (!hasFfmpeg()) throw new Error('Video refs need ffmpeg on PATH.')
+  const ext = extname(file).toLowerCase()
+  copyFileSync(file, join(dir, 'source' + ext))
+  const fdir = join(dir, 'frames'); mkdirSync(fdir, { recursive: true })
+  const dur = parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).toString()) || 0
+  const fps = Math.min(8, Math.max(1, 48 / Math.max(1, dur)))
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', file, '-vf', `fps=${fps.toFixed(3)},scale=480:-2`, join(fdir, 'f-%03d.jpg')])
+  const cuts = (spawnSync('ffmpeg', ['-i', file, '-vf', "select='gt(scene,0.32)',showinfo", '-f', 'null', '-'], { encoding: 'utf8' }).stderr.match(/pts_time:([\d.]+)/g) || []).map((s) => +s.split(':')[1])
+  const names = readdirSync(fdir).filter((n) => n.endsWith('.jpg')).sort()
+  const ctx = await browser.newContext()
+  const px = await pixels(ctx, names.map((n) => [readFileSync(join(fdir, n)), 'image/jpeg']), 96)
+  await ctx.close()
+  const e = energy(px)
+  const [w, h] = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', file]).toString().trim().split(',').map(Number)
+  return {
+    ref: file, kind: 'video', title: basename(file), size: [w, h], duration: dur,
+    pixels: { first: kmeans(px.flatMap((p) => p.px), 12).map((c) => ({ hex: hex(c.rgb), share: +c.share.toFixed(4) })) },
+    video: { cuts: cuts.length, shot: cuts.length ? +(dur / (cuts.length + 1)).toFixed(2) : dur, energy: +median(e.map((x) => x.mean)).toFixed(4), moved: +median(e.map((x) => x.moved)).toFixed(3) },
+    shots: { source: 'source' + ext }, timing: { total: Date.now() - t0 },
+  }
+}
+
+/**
+ * One short clip per moment, cut from the capture film: no two players ever decode one file, and each starts where its move does.
+ * VP8 with a keyframe every 15 frames (Chrome on macOS fails on these VP9 files). dirOf(ref) is the ref's capture folder.
+ */
+export function cutClips(t, dirOf) {
+  const m = t.motion
+  if (!m?.moments?.length) return
+  const ref = t.refs.find((r) => host(r.ref) === m.from)
+  const src = ref?.shots?.video ? join(dirOf(ref), ref.shots.video) : null
+  // the scan jumps a screen at a time: a clip keeps to the stretch of film where the page sat still around its move
+  // (each frame's own scroll offset says where) and holds the first and last frame for the rest, so it never flicks to other sections
+  const film = ref?.shots?.film
+  m.moments.forEach((mo, k) => {
+    delete mo.clip
+    if (!src || !existsSync(src) || mo.clipAt == null || !hasFfmpeg()) return
+    const { lead, cycle } = momentTiming(mo), name = `moment-${k + 1}.webm`, to = join(dirOf(ref), name)
+    const len = cycle / 1000 + 0.2, at = mo.clipAt, a0 = Math.max(0, at - lead / 1000)
+    const seg = (film || []).find((r) => r[0] <= at + 0.05 && at <= r[1])
+    const a = seg ? Math.max(a0, seg[0] + 0.04) : a0, b = seg ? Math.min(a0 + len, seg[1] - 0.04) : a0 + len
+    const pre = Math.max(0, a - a0), post = Math.max(0, len - pre - (b - a))
+    const vf = pre > 0.02 || post > 0.02 ? ['-vf', `tpad=start_mode=clone:start_duration=${pre.toFixed(3)}:stop_mode=clone:stop_duration=${post.toFixed(3)}`] : []
+    const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', a.toFixed(3), '-t', Math.max(0.1, b - a).toFixed(3), '-i', src, ...vf, '-t', len.toFixed(3), '-an', '-c:v', 'libvpx', '-deadline', 'realtime', '-cpu-used', '8', '-b:v', '1500k', '-crf', '10', '-g', '15', '-auto-alt-ref', '0', '-pix_fmt', 'yuv420p', to])
+    if (r.status !== 0) return
+    // the poster is the move's end state, what the clip holds longest
+    spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', Math.min(len - 0.1, (lead + (momentTiming(mo).n - 1) * momentTiming(mo).st + mo.duration) / 1000 + 0.1).toFixed(3), '-i', to, '-frames:v', '1', '-q:v', '4', to.replace(/\.webm$/, '.jpg')])
+    mo.clip = name
+  })
+}
+
+function median(a) { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 }
+export { existsSync }

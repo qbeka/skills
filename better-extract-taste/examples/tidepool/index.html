@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · harbour paper</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500&family=Inter:wght@400;500&display=swap">
+<style id="taste-tokens">
+:root {
+  --taste-ground:      #f4f0e8;                               /* 27%, page */
+  --taste-surface:     #fffdf8;                               /* 3%, cards, panels */
+  --taste-band:        #22324a;                               /* 63%, inverted sections */
+  --taste-ink:         #1c1a16;                               /* 1%, headings, body */
+  --taste-ink-soft:    #6b655a;                               /* 1%, secondary text */
+  --taste-line:        #ddd5c6;                               /* 1%, 1px borders */
+  --taste-accent:      #d9482b;                               /* 2%, fills */
+  --taste-accent-2:    #2e4262;                               /* 3%, fills */
+  --taste-sans:        "Inter", system-ui, sans-serif;        /* Inter */
+  --taste-display:     "Fraunces", Georgia, serif;            /* Fraunces */
+  --taste-radius:      10px;                                  /* controls */
+  --taste-radius-card: 18px;                                  /* cards, media */
+  --taste-shadow:      rgb(221, 213, 198) 0px 0px 0px 1px;    /* 1px ring */
+  --taste-measure:     1200px;                                /* content width */
+  --taste-section:     72px;                                  /* between sections */
+  --taste-gap:         28px;                                  /* between items */
+  --taste-hover:       160ms ease-out;                        /* hover and state changes */
+  --taste-ease:        cubic-bezier(0.3, 1.35, 0.6, 1);       /* entrances, exact */
+  --taste-enter:       260ms;                                 /* entrance duration */
+  --taste-stagger:     65ms;                                  /* between siblings */
+  --taste-moment-1:    900ms cubic-bezier(0.2, 1.25, 0.4, 1); /* scales in from 0.06, overshooting */
+  --taste-moment-2:    260ms cubic-bezier(0.3, 1.35, 0.6, 1); /* 3 items slides 90px left, overshooting, 65ms apart */
+}
+</style>
+<script src="canvas.js"></script>
+</head>
+<body data-theme="light">
+<script type="application/json" id="taste-data">{"name":"harbour paper","refs":[{"ref":"../site/index.html","kind":"url","w":100,"i":0,"size":[1440,900],"ground":"#f4f0e8","dark":false,"slug":"site","shots":{"source":"source.png","video":"source.webm","pages":["page-1.jpg","page-2.jpg","page-3.jpg"],"film":[[0,2.75,0],[2.75,3.05,750],[3.05,3.38,2250],[3.38,3.68,0],[3.68,3.75,160],[3.75,3.82,320],[3.82,3.88,480],[3.88,3.95,640],[3.95,4.02,800],[4.02,4.07,960],[4.92,4.98,3120]]},"videoStart":null,"s":{"structure":1,"ink":0.85,"accent":1,"display":1,"body":0.7,"measure":0.6,"motion":0.79,"scroll":1,"shape":1,"density":1},"L":{"ground":0.956,"ink":0.219},"nameHash":["6049f87e3fa3945e"]}],"dark":false,"film":null,"owner":{"structure":0,"ink":0,"accent":0,"display":0,"body":0,"measure":0,"motion":0,"scroll":0,"shape":0,"density":0},"diff":null,"shared":[],"facets":null}</script>
+<!-- generated from taste.json and taste.md by taste.mjs: edit taste.md, not these -->
+<template id="brief" data-auto data-name="Taste · harbour paper" data-w="560" data-col="1">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .wrap { padding: 36px 36px 32px; }
+  h1 { margin: 0 0 18px; font: 400 76px/0.98 'Fraunces', system-ui, sans-serif; letter-spacing: -0.03em; font-size: 52px; line-height: 1.02; text-wrap: balance; }
+  .feels { margin: 0 0 26px; font-size: 17px; line-height: 1.45; color: var(--taste-ink); text-wrap: pretty; max-width: 30em; }
+  ol { margin: 0; padding: 18px 0 0; list-style: none; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); display: grid; gap: 9px; counter-reset: r; }
+  li { counter-increment: r; display: grid; grid-template-columns: 22px 1fr; font-size: 13px; line-height: 1.45; color: var(--taste-ink-soft, var(--taste-ink)); }
+  li::before { content: counter(r, decimal-leading-zero); font-variant-numeric: tabular-nums; opacity: .55; font-size: 11px; padding-top: 1px; }
+  .avoid { margin-top: 16px; font-size: 13px; color: var(--taste-ink-soft, var(--taste-ink)); }
+  .avoid b { font-weight: 500; color: var(--taste-ink); }
+  .w { display: flex; gap: 6px; margin-top: 26px; }
+  .w span { display: grid; gap: 7px; font-size: 12px; color: var(--taste-ink-soft, var(--taste-ink)); font-variant-numeric: tabular-nums; }
+  .w i { display: block; height: 3px; border-radius: 2px; }
+  .w b { font-weight: 500; color: var(--taste-ink); }
+  .one { margin-top: 24px; }
+</style>
+<div class="wrap">
+  <h1>harbour paper</h1>
+  <p class="feels">warm paper, serif headlines and cards that land with a small bounce</p>
+  <ol><li>Paper #f4f0e8 fills about 70% of a light screen; the navy band takes whole sections, never chips</li><li>Headlines in Fraunces 400 at 44 to 76px, −0.03em; everything else Inter 14 to 19px</li><li>Red #d9482b shows at most twice per screen, on a small mark or a label</li><li>Cards get 18px corners and a 1px #ddd5c6 ring, no drop shadow</li><li>Things arrive with a bounce: 260ms cubic-bezier(0.3, 1.35, 0.6, 1), 65ms apart; one hero piece scales in from 0.06 over 900ms</li><li>At most 1 section per page pins and scrolls sideways</li></ol>
+  <div class="avoid"><b>Avoid</b> Gradients on text, pill buttons, grey cards on grey, any move longer than 900ms</div>
+  <div class="cap one">site</div>
+</div>
+</template>
+<template id="source-1" data-auto data-name="Source · site" data-w="560" data-col="1">
+<style>
+  :host { display: block; background: #f4f0e8; }
+  .m { position: relative; width: 100%; height: 350px; overflow: hidden; }
+  img, video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; background: #fff0; }
+  .missing { position: absolute; inset: 0; display: grid; place-items: center; font: 12px system-ui; color: #888; background: #f4f4f2; }
+  .missing[hidden] { display: none; }
+</style>
+<div class="m"><video src="capture/site/source.webm" poster="capture/site/source.png" autoplay muted loop playsinline></video><div class="missing" hidden>source not on disk</div></div>
+</template>
+<template id="palette" data-auto data-name="Palette · 8 colours, two accents" data-w="640" data-col="2">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .wrap { padding: 28px; }
+  .strip { display: flex; gap: 3px; height: 148px; }
+  .strip div { flex: none; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(127,127,127,.2); }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 16px; margin-top: 22px; }
+  .k { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
+  .k i { width: 30px; height: 30px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(127,127,127,.22); }
+  .k b { display: block; font: 500 13px/16px var(--taste-mono, var(--taste-sans)); letter-spacing: 0; color: var(--taste-ink); }
+  .k span { display: block; font-size: 12px; line-height: 16px; color: var(--taste-ink-soft, var(--taste-ink)); }
+</style>
+<div class="wrap"><div class="strip"><div data-share="0.27" style="width:150.2px;background:var(--taste-ground)"></div><div data-share="0.03" style="width:16.7px;background:var(--taste-surface)"></div><div data-share="0.63" style="width:350.4px;background:var(--taste-band)"></div><div data-share="0.01" style="width:6.0px;background:var(--taste-line)"></div><div data-share="0.01" style="width:6.0px;background:var(--taste-ink)"></div><div data-share="0.01" style="width:6.0px;background:var(--taste-ink-soft)"></div><div data-share="0.02" style="width:11.1px;background:var(--taste-accent)"></div><div data-share="0.03" style="width:16.7px;background:var(--taste-accent-2)"></div></div><div class="keys"><div class="k"><i style="background: var(--taste-ground)"></i><div><b>#f4f0e8</b><span>ground · 27%</span><span>page</span></div></div><div class="k"><i style="background: var(--taste-surface)"></i><div><b>#fffdf8</b><span>surface · 3%</span><span>cards, panels</span></div></div><div class="k"><i style="background: var(--taste-band)"></i><div><b>#22324a</b><span>band · 63%</span><span>inverted sections</span></div></div><div class="k"><i style="background: var(--taste-line)"></i><div><b>#ddd5c6</b><span>line · 1%</span><span>1px borders</span></div></div><div class="k"><i style="background: var(--taste-ink)"></i><div><b>#1c1a16</b><span>ink · 1%</span><span>headings, body</span></div></div><div class="k"><i style="background: var(--taste-ink-soft)"></i><div><b>#6b655a</b><span>ink-soft · 1%</span><span>secondary text</span></div></div><div class="k"><i style="background: var(--taste-accent)"></i><div><b>#d9482b</b><span>accent · 2%</span><span>fills</span></div></div><div class="k"><i style="background: var(--taste-accent-2)"></i><div><b>#2e4262</b><span>accent-2 · 3%</span><span>fills</span></div></div></div></div>
+</template>
+<template id="surfaces" data-auto data-name="Corners and depth · 10px controls, 18px cards" data-w="560" data-col="1">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .b1, .b2 { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; transition: background-color var(--taste-hover, 150ms ease), color var(--taste-hover, 150ms ease), box-shadow var(--taste-hover, 150ms ease), transform 120ms cubic-bezier(.2,.8,.2,1); }
+  .b1:focus-visible, .b2:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+  .b1 { font: 500 14px/1.15 var(--taste-sans); letter-spacing: 0; text-transform: none; color: var(--taste-ground); background: var(--taste-ink);  border: 0; border-radius: var(--taste-radius, 10px); padding: 0px 18px 0px 18px; box-shadow: none; text-decoration: none; }
+  .b2 { font: 600 20px/1.15 var(--taste-sans); letter-spacing: -0.2px; text-transform: none; color: var(--taste-ink); background: rgba(0, 0, 0, 0);  border: 0; border-radius: 0px; padding: 0px 0px 0px 0px; box-shadow: none; text-decoration: none; }
+  .b1, .b2 { border-radius: var(--taste-radius) !important; }
+  .g { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; padding: 28px; align-items: start; }
+  .card { background: var(--taste-surface, var(--taste-ground)); border-radius: var(--taste-radius-card, var(--taste-radius)); box-shadow: var(--taste-shadow, none); border: 0; padding: 18px; display: grid; gap: 12px; }
+  .card .t { font-weight: 500; font-size: 15px; line-height: 1.3; color: var(--taste-ink); }
+  .card .m { height: 72px; border-radius: calc(var(--taste-radius-card, var(--taste-radius)) * .6); background: var(--taste-surface-2, var(--taste-band, rgba(127,127,127,.12))); }
+  .field { display: flex; align-items: center; height: 38px; padding: 0 12px; border-radius: var(--taste-radius); border: 1px solid var(--taste-line, rgba(127,127,127,.3)); background: var(--taste-ground); color: var(--taste-ink-soft, var(--taste-ink)); font-size: 14px; }
+  .col { display: grid; gap: 12px; justify-items: start; }
+  .tag { font-size: 12px; padding: 4px 10px; border-radius: var(--taste-radius); background: var(--taste-surface-2, rgba(127,127,127,.12)); color: var(--taste-ink); }
+</style>
+<div class="g">
+  <div class="card"><div class="m"></div><div class="t">Plans that hold in rough weather</div><span class="cap">card · 18px · 1px ring</span></div>
+  <div class="col"><button class="b1" type="button" >Plot a course</button><button class="b2" type="button">Plans that hold in rough weather</button><div class="field">Charts for calm water</div><span class="tag">Logbook</span><span class="cap">controls · 10px</span></div>
+</div>
+</template>
+<template id="fonts" data-auto data-name="Fonts · Fraunces and Inter" data-w="640" data-col="2">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .f { padding: 28px; display: grid; grid-template-columns: auto 1fr; gap: 4px 26px; align-items: end; }
+  .f + .f { border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); }
+  .aa { font-size: 112px; line-height: 1; letter-spacing: -0.03em; margin-bottom: -.12em; }
+  .meta b { display: block; font-weight: 500; font-size: 15px; font-family: var(--taste-sans); }
+  .meta span { font: 12px/16px var(--taste-sans); color: var(--taste-ink-soft, var(--taste-ink)); }
+  .set { margin-top: 10px; font-size: 15px; line-height: 22px; padding-bottom: 2px; color: var(--taste-ink-soft, var(--taste-ink)); word-break: break-all; }
+  .ws { grid-column: 1 / -1; margin-top: 20px; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); }
+  .ws div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--taste-line, rgba(127,127,127,.2)); font-size: 21px; letter-spacing: -0.01em; }
+  .ws div:last-child { border-bottom: 0; padding-bottom: 0; }
+  .ws em { font-style: inherit; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; padding-bottom: .15em; }
+  .ws span { font: 400 12px var(--taste-sans); letter-spacing: 0; color: var(--taste-ink-soft, var(--taste-ink)); white-space: nowrap; }
+</style>
+<div class="f" style="font-family:'Fraunces', system-ui">
+  <div class="aa" style="font-weight:400">Aa</div>
+  <div class="meta"><b>Fraunces</b><span>open, used as is</span><div class="set">ABCDEFGHIJKLM abcdefghijklm 0123456789</div></div>
+  <div class="ws"><div style="font-weight:400"><em>Each release lands quietly, with notes kept beside the work for whoever sails next.</em><span>400 · display, heading</span></div></div>
+</div><div class="f" style="font-family:'Inter', system-ui">
+  <div class="aa" style="font-weight:500">Aa</div>
+  <div class="meta"><b>Inter</b><span>open, used as is</span><div class="set">ABCDEFGHIJKLM abcdefghijklm 0123456789</div></div>
+  <div class="ws"><div style="font-weight:400"><em>Each release lands quietly, with notes kept beside the work for whoever sails next.</em><span>400 · body</span></div><div style="font-weight:500"><em>Each release lands quietly, with notes kept beside the work for whoever sails next.</em><span>500 · label</span></div></div>
+</div>
+</template>
+<template id="type" data-auto data-name="Type scale · 4 styles, display to label" data-w="720" data-col="2">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .row { display: grid; grid-template-columns: 1fr 170px; align-items: baseline; gap: 20px; padding: 16px 28px; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); }
+  .row:first-child { border-top: 0; padding-top: 28px; }
+  .row:last-child { padding-bottom: 28px; }
+  .s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--taste-ink); padding: .06em 0 .16em; line-height: 1.3 !important; }
+  .cap { text-align: right; }
+</style>
+<div class="row"><span class="s" style="font: 400 44.8px/0.98 'Fraunces', system-ui, sans-serif; letter-spacing: -0.03em;">Charts for calm water</span><span class="cap">display · 400 · 76/74 · −0.03em · shown 59%</span></div><div class="row"><span class="s" style="font: 400 29.4px/1.05 'Fraunces', system-ui, sans-serif; letter-spacing: -0.02em;">Plans that hold in rough weather</span><span class="cap">heading · 400 · 44/46 · −0.02em · shown 67%</span></div><div class="row"><span class="s" style="font: 400 11.3px/1.55 'Inter', system-ui, sans-serif; letter-spacing: 0em;">Each release lands quietly, with notes kept beside the work for whoever sails next.</span><span class="cap">body · 400 · 14/22 · 0 · shown 81%</span></div><div class="row"><span class="s" style="font: 500 12px/1 'Inter', system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase;">Logbook</span><span class="cap">label · 500 · 12/12 · 0.08em</span></div>
+</template>
+<template id="motion-enter" data-auto data-name="Motion · enter, 65ms stagger" data-w="560" data-col="3">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .stage { position: relative; height: 280px; overflow: hidden; background: var(--taste-ground); }
+  .foot { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; padding: 16px 20px; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); background: var(--taste-ground); }
+  .plot .ax { stroke: var(--taste-line, rgba(127,127,127,.3)); stroke-width: 1; fill: none; stroke-dasharray: 2 3; }
+  .plot .cv { stroke: var(--taste-ink); stroke-opacity: .35; stroke-width: 2; fill: none; }
+  .plot .dots { fill: var(--taste-ink); }
+  .nums { display: flex; gap: 22px; }
+  .nums div { display: grid; gap: 2px; }
+  .nums b { font-weight: 500; font-size: 22px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--taste-ink); line-height: 1.1; }
+  .ease { margin-top: 6px; font: 11px/14px var(--taste-mono, ui-monospace, monospace); color: var(--taste-ink-soft, var(--taste-ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 330px; }
+  .pause { position: absolute; right: 10px; top: 10px; z-index: 2; font: 500 11px var(--taste-sans); color: var(--taste-ink-soft, var(--taste-ink)); background: var(--taste-ground); border: 1px solid var(--taste-line, rgba(127,127,127,.25)); border-radius: 999px; padding: 4px 9px; cursor: pointer; opacity: 0; transition: opacity 160ms; }
+  :host(:hover) .pause, .pause:focus-visible { opacity: 1; }
+  .pause:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+  .b1, .b2 { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; transition: background-color var(--taste-hover, 150ms ease), color var(--taste-hover, 150ms ease), box-shadow var(--taste-hover, 150ms ease), transform 120ms cubic-bezier(.2,.8,.2,1); }
+  .b1:focus-visible, .b2:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+  .b1 { font: 500 14px/1.15 var(--taste-sans); letter-spacing: 0; text-transform: none; color: var(--taste-ground); background: var(--taste-ink);  border: 0; border-radius: var(--taste-radius, 10px); padding: 0px 18px 0px 18px; box-shadow: none; text-decoration: none; }
+  .b2 { font: 600 20px/1.15 var(--taste-sans); letter-spacing: -0.2px; text-transform: none; color: var(--taste-ink); background: rgba(0, 0, 0, 0);  border: 0; border-radius: 0px; padding: 0px 0px 0px 0px; box-shadow: none; text-decoration: none; }
+  .hero { position: absolute; inset: 0; padding: 40px 36px; display: flex; flex-direction: column; gap: 14px; justify-content: center; }
+  .it { will-change: transform, opacity; }
+  .h { color: var(--taste-ink); text-wrap: balance; max-width: 11em; }
+  .p { color: var(--taste-ink-soft, var(--taste-ink)); max-width: 30em; font-size: min(16px, 1em); }
+  .lab { color: var(--taste-ink-soft, var(--taste-ink)); }
+  .row { display: flex; gap: 10px; margin-top: 6px; }
+</style>
+<div class="stage"><button class="pause" type="button">Pause</button><div class="hero">
+    <div data-anim="{&quot;from&quot;:{&quot;opacity&quot;:0,&quot;transform&quot;:&quot;translate(90px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;to&quot;:{&quot;opacity&quot;:1,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;d&quot;:260,&quot;e&quot;:&quot;cubic-bezier(0.3, 1.35, 0.6, 1)&quot;,&quot;delay&quot;:500,&quot;cycle&quot;:3055,&quot;tok&quot;:&quot;enter&quot;}" class="it lab" style="font: 500 12px/1 'Inter', system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase;">Logbook</div>
+    <div data-anim="{&quot;from&quot;:{&quot;opacity&quot;:0,&quot;transform&quot;:&quot;translate(90px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;to&quot;:{&quot;opacity&quot;:1,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;d&quot;:260,&quot;e&quot;:&quot;cubic-bezier(0.3, 1.35, 0.6, 1)&quot;,&quot;delay&quot;:565,&quot;cycle&quot;:3055,&quot;tok&quot;:&quot;enter&quot;}" class="it h" style="font: 400 40px/0.98 'Fraunces', system-ui, sans-serif; letter-spacing: -0.03em;">Plans that hold in rough weather</div>
+    <div data-anim="{&quot;from&quot;:{&quot;opacity&quot;:0,&quot;transform&quot;:&quot;translate(90px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;to&quot;:{&quot;opacity&quot;:1,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;d&quot;:260,&quot;e&quot;:&quot;cubic-bezier(0.3, 1.35, 0.6, 1)&quot;,&quot;delay&quot;:630,&quot;cycle&quot;:3055,&quot;tok&quot;:&quot;enter&quot;}" class="it p" style="font: 400 14px/1.55 'Inter', system-ui, sans-serif; letter-spacing: 0em;">Each release lands quietly, with notes kept beside the work for whoever sails next.</div>
+    <div data-anim="{&quot;from&quot;:{&quot;opacity&quot;:0,&quot;transform&quot;:&quot;translate(90px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;to&quot;:{&quot;opacity&quot;:1,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;d&quot;:260,&quot;e&quot;:&quot;cubic-bezier(0.3, 1.35, 0.6, 1)&quot;,&quot;delay&quot;:695,&quot;cycle&quot;:3055,&quot;tok&quot;:&quot;enter&quot;}" class="it row"><button class="b1" type="button" >Plot a course</button><button class="b2" type="button">Plans that hold in rough weather</button></div>
+</div></div>
+<div class="foot"><svg class="plot" viewBox="0 0 132 84" width="132" height="84" aria-hidden="true"><path class="ax" d="M8 74H124M8 12H124"/><path class="cv" d="M8.0 74.0L10.4 68.4L12.8 63.0L15.3 58.1L17.7 53.4L20.1 49.0L22.5 44.9L24.9 41.1L27.3 37.6L29.8 34.4L32.2 31.4L34.6 28.7L37.0 26.2L39.4 23.9L41.8 21.8L44.3 20.0L46.7 18.3L49.1 16.8L51.5 15.5L53.9 14.3L56.3 13.3L58.8 12.5L61.2 11.7L63.6 11.1L66.0 10.6L68.4 10.2L70.8 9.9L73.3 9.7L75.7 9.6L78.1 9.5L80.5 9.5L82.9 9.5L85.3 9.6L87.8 9.7L90.2 9.8L92.6 10.0L95.0 10.2L97.4 10.4L99.8 10.6L102.3 10.8L104.7 11.0L107.1 11.2L109.5 11.4L111.9 11.6L114.3 11.7L116.8 11.8L119.2 11.9L121.6 12.0L124.0 12.0"/><g class="dots"></g></svg><div><div class="nums"><div><b>260ms</b><span class="cap">duration</span></div><div><b>65ms</b><span class="cap">stagger</span></div></div><div class="ease">cubic-bezier(0.3, 1.35, 0.6, 1) · exact</div></div></div>
+</template>
+<template id="motion-hover" data-auto data-name="Motion · hover and press, 160ms" data-w="560" data-col="3">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .stage { position: relative; height: 280px; overflow: hidden; background: var(--taste-ground); }
+  .foot { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; padding: 16px 20px; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); background: var(--taste-ground); }
+  .plot .ax { stroke: var(--taste-line, rgba(127,127,127,.3)); stroke-width: 1; fill: none; stroke-dasharray: 2 3; }
+  .plot .cv { stroke: var(--taste-ink); stroke-opacity: .35; stroke-width: 2; fill: none; }
+  .plot .dots { fill: var(--taste-ink); }
+  .nums { display: flex; gap: 22px; }
+  .nums div { display: grid; gap: 2px; }
+  .nums b { font-weight: 500; font-size: 22px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--taste-ink); line-height: 1.1; }
+  .ease { margin-top: 6px; font: 11px/14px var(--taste-mono, ui-monospace, monospace); color: var(--taste-ink-soft, var(--taste-ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 330px; }
+  .pause { position: absolute; right: 10px; top: 10px; z-index: 2; font: 500 11px var(--taste-sans); color: var(--taste-ink-soft, var(--taste-ink)); background: var(--taste-ground); border: 1px solid var(--taste-line, rgba(127,127,127,.25)); border-radius: 999px; padding: 4px 9px; cursor: pointer; opacity: 0; transition: opacity 160ms; }
+  :host(:hover) .pause, .pause:focus-visible { opacity: 1; }
+  .pause:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+  .b1, .b2 { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; transition: background-color var(--taste-hover, 150ms ease), color var(--taste-hover, 150ms ease), box-shadow var(--taste-hover, 150ms ease), transform 120ms cubic-bezier(.2,.8,.2,1); }
+  .b1:focus-visible, .b2:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+  .b1 { font: 500 14px/1.15 var(--taste-sans); letter-spacing: 0; text-transform: none; color: var(--taste-ground); background: var(--taste-ink);  border: 0; border-radius: var(--taste-radius, 10px); padding: 0px 18px 0px 18px; box-shadow: none; text-decoration: none; }
+  .b2 { font: 600 20px/1.15 var(--taste-sans); letter-spacing: -0.2px; text-transform: none; color: var(--taste-ink); background: rgba(0, 0, 0, 0);  border: 0; border-radius: 0px; padding: 0px 0px 0px 0px; box-shadow: none; text-decoration: none; }
+  .stage { height: 200px; }
+  .center { position: absolute; inset: 0; display: grid; place-items: center; }
+  .wrap { position: relative; }
+  .cursor { position: absolute; left: 50%; top: 50%; width: 18px; height: 22px; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+</style>
+<div class="stage"><button class="pause" type="button">Pause</button><div class="center"><div class="wrap"><button class="b1" type="button" data-anim="{&quot;kf&quot;:[{&quot;backgroundColor&quot;:&quot;rgb(28, 26, 22)&quot;,&quot;color&quot;:&quot;rgb(244, 240, 232)&quot;,&quot;boxShadow&quot;:&quot;none&quot;,&quot;transform&quot;:&quot;scale(1)&quot;,&quot;offset&quot;:0},{&quot;backgroundColor&quot;:&quot;rgb(28, 26, 22)&quot;,&quot;color&quot;:&quot;rgb(244, 240, 232)&quot;,&quot;boxShadow&quot;:&quot;none&quot;,&quot;transform&quot;:&quot;scale(1)&quot;,&quot;offset&quot;:0.25,&quot;easing&quot;:&quot;ease-out&quot;},{&quot;backgroundColor&quot;:&quot;rgb(58, 54, 46)&quot;,&quot;color&quot;:&quot;rgb(244, 240, 232)&quot;,&quot;boxShadow&quot;:&quot;none&quot;,&quot;transform&quot;:&quot;scale(1)&quot;,&quot;offset&quot;:0.29444444444444445},{&quot;backgroundColor&quot;:&quot;rgb(58, 54, 46)&quot;,&quot;color&quot;:&quot;rgb(244, 240, 232)&quot;,&quot;boxShadow&quot;:&quot;none&quot;,&quot;transform&quot;:&quot;scale(1)&quot;,&quot;offset&quot;:0.5277777777777778,&quot;easing&quot;:&quot;cubic-bezier(.2,.8,.2,1)&quot;},{&quot;backgroundColor&quot;:&quot;rgb(58, 54, 46)&quot;,&quot;color&quot;:&quot;rgb(244, 240, 232)&quot;,&quot;boxShadow&quot;:&quot;none&quot;,&quot;transform&quot;:&quot;scale(0.97)&quot;,&quot;offset&quot;:0.5611111111111111,&quot;easing&quot;:&quot;cubic-bezier(.2,.8,.2,1)&quot;},{&quot;backgroundColor&quot;:&quot;rgb(58, 54, 46)&quot;,&quot;color&quot;:&quot;rgb(244, 240, 232)&quot;,&quot;boxShadow&quot;:&quot;none&quot;,&quot;transform&quot;:&quot;scale(1)&quot;,&quot;offset&quot;:0.6111111111111112},{&quot;backgroundColor&quot;:&quot;rgb(58, 54, 46)&quot;,&quot;color&quot;:&quot;rgb(244, 240, 232)&quot;,&quot;boxShadow&quot;:&quot;none&quot;,&quot;transform&quot;:&quot;scale(1)&quot;,&quot;offset&quot;:0.7777777777777778,&quot;easing&quot;:&quot;ease-out&quot;},{&quot;backgroundColor&quot;:&quot;rgb(28, 26, 22)&quot;,&quot;color&quot;:&quot;rgb(244, 240, 232)&quot;,&quot;boxShadow&quot;:&quot;none&quot;,&quot;transform&quot;:&quot;scale(1)&quot;,&quot;offset&quot;:0.8222222222222222},{&quot;backgroundColor&quot;:&quot;rgb(28, 26, 22)&quot;,&quot;color&quot;:&quot;rgb(244, 240, 232)&quot;,&quot;boxShadow&quot;:&quot;none&quot;,&quot;transform&quot;:&quot;scale(1)&quot;,&quot;offset&quot;:1}],&quot;cycle&quot;:3600}">Plot a course</button>
+  <svg class="cursor" viewBox="0 0 18 22" data-anim="{&quot;kf&quot;:[{&quot;transform&quot;:&quot;translate(150px, 90px)&quot;,&quot;offset&quot;:0},{&quot;transform&quot;:&quot;translate(150px, 90px)&quot;,&quot;offset&quot;:0.08,&quot;easing&quot;:&quot;cubic-bezier(.32,.72,0,1)&quot;},{&quot;transform&quot;:&quot;translate(8px, 6px)&quot;,&quot;offset&quot;:0.25},{&quot;transform&quot;:&quot;translate(8px, 6px) scale(1)&quot;,&quot;offset&quot;:0.5277777777777778},{&quot;transform&quot;:&quot;translate(8px, 6px) scale(.86)&quot;,&quot;offset&quot;:0.5611111111111111},{&quot;transform&quot;:&quot;translate(8px, 6px) scale(1)&quot;,&quot;offset&quot;:0.6111111111111112},{&quot;transform&quot;:&quot;translate(8px, 6px)&quot;,&quot;offset&quot;:0.74,&quot;easing&quot;:&quot;cubic-bezier(.32,.72,0,1)&quot;},{&quot;transform&quot;:&quot;translate(150px, 90px)&quot;,&quot;offset&quot;:0.92},{&quot;transform&quot;:&quot;translate(150px, 90px)&quot;,&quot;offset&quot;:1}],&quot;cycle&quot;:3600}"><path d="M1 1v17l4.5-4.2 3 6.7 3-1.3-3-6.6H15z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg></div></div></div>
+<div class="foot"><svg class="plot" viewBox="0 0 132 84" width="132" height="84" aria-hidden="true"><path class="ax" d="M8 74H124M8 12H124"/><path class="cv" d="M8.0 74.0L10.4 71.8L12.8 69.7L15.3 67.7L17.7 65.6L20.1 63.6L22.5 61.7L24.9 59.8L27.3 57.9L29.8 56.0L32.2 54.1L34.6 52.3L37.0 50.6L39.4 48.8L41.8 47.1L44.3 45.4L46.7 43.7L49.1 42.1L51.5 40.5L53.9 38.9L56.3 37.4L58.8 35.9L61.2 34.4L63.6 33.0L66.0 31.6L68.4 30.2L70.8 28.9L73.3 27.6L75.7 26.3L78.1 25.1L80.5 23.9L82.9 22.8L85.3 21.7L87.8 20.6L90.2 19.6L92.6 18.7L95.0 17.8L97.4 17.0L99.8 16.2L102.3 15.4L104.7 14.8L107.1 14.2L109.5 13.6L111.9 13.1L114.3 12.7L116.8 12.4L119.2 12.2L121.6 12.0L124.0 12.0"/><g class="dots"></g></svg><div><div class="nums"><div><b>160ms</b><span class="cap">hover</span></div><div><b>0.97</b><span class="cap">press scale</span></div></div><div class="ease">ease-out · background-color · exact</div></div></div>
+</template>
+<template id="moment-1" data-auto data-name="Moment 1 · scales in from 0.06, overshooting, 900ms" data-w="960" data-col="3">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .stage { position: relative; height: 280px; overflow: hidden; background: var(--taste-ground); }
+  .foot { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; padding: 16px 20px; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); background: var(--taste-ground); }
+  .plot .ax { stroke: var(--taste-line, rgba(127,127,127,.3)); stroke-width: 1; fill: none; stroke-dasharray: 2 3; }
+  .plot .cv { stroke: var(--taste-ink); stroke-opacity: .35; stroke-width: 2; fill: none; }
+  .plot .dots { fill: var(--taste-ink); }
+  .nums { display: flex; gap: 22px; }
+  .nums div { display: grid; gap: 2px; }
+  .nums b { font-weight: 500; font-size: 22px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--taste-ink); line-height: 1.1; }
+  .ease { margin-top: 6px; font: 11px/14px var(--taste-mono, ui-monospace, monospace); color: var(--taste-ink-soft, var(--taste-ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 330px; }
+  .pause { position: absolute; right: 10px; top: 10px; z-index: 2; font: 500 11px var(--taste-sans); color: var(--taste-ink-soft, var(--taste-ink)); background: var(--taste-ground); border: 1px solid var(--taste-line, rgba(127,127,127,.25)); border-radius: 999px; padding: 4px 9px; cursor: pointer; opacity: 0; transition: opacity 160ms; }
+  :host(:hover) .pause, .pause:focus-visible { opacity: 1; }
+  .pause:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+  .stage { height: 300px; display: grid; grid-template-columns: 1fr 1fr; }
+  .stage.solo { grid-template-columns: 1fr; }
+  .stage.solo .src { display: none; }
+  .src { position: relative; background: #000; overflow: hidden; }
+  .src video { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .tag { position: absolute; left: 12px; top: 12px; z-index: 1; font: 500 11px/1 var(--taste-sans); color: #fff; background: rgba(0,0,0,.6); padding: 5px 8px; border-radius: 6px; }
+  .re { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 28px; overflow: hidden; }
+  .re .tag { background: var(--taste-ink); color: var(--taste-ground); }
+  .card { width: 220px; background: var(--taste-surface, var(--taste-ground)); border-radius: var(--taste-radius-card, var(--taste-radius, 10px)); box-shadow: var(--taste-shadow, 0 0 0 1px var(--taste-line)); padding: 12px; display: grid; gap: 10px; will-change: transform, opacity; box-sizing: border-box; }
+  .card.big { width: 250px; }
+  .re .set { position: relative; width: 0px; height: 0px; }
+  .bx { position: absolute; box-sizing: border-box; overflow: hidden; border-radius: var(--taste-radius-card, var(--taste-radius, 8px)); background: color-mix(in oklab, var(--taste-ink) 12%, var(--taste-surface, var(--taste-ground))); will-change: transform, opacity; }
+  .bx i { position: absolute; left: 14%; top: 50%; translate: 0 -50%; border-radius: 50%; background: var(--taste-accent, var(--taste-ink)); }
+  .bx i + i { left: auto; right: 12%; border-radius: var(--taste-radius-card, 6px); background: var(--taste-ink); opacity: .35; }
+  .bx.fr { background: none; box-shadow: inset 0 0 0 1px var(--taste-line, rgba(127,127,127,.25)); }
+  .bx.ch:nth-child(3n+2) { background: var(--taste-accent, var(--taste-surface-2, var(--taste-band))); }
+  .bx.tx { background: none; border-radius: 0; color: var(--taste-ink); font-family: var(--taste-display, var(--taste-sans)); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; }
+  .card .m { height: 110px; border-radius: calc(var(--taste-radius-card, 10px) * .6); background: var(--taste-surface-2, var(--taste-surface, color-mix(in oklab, var(--taste-ink) 22%, var(--taste-ground)))); }
+  
+  .card b { font-weight: 500; font-size: 14px; line-height: 1.3; color: var(--taste-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .missing { position: absolute; inset: 0; display: grid; place-items: center; font: 12px system-ui; color: #aaa; background: #111; }
+  .missing[hidden] { display: none; }
+  .foot { grid-template-columns: auto 1fr auto; }
+  .lg { display: grid; gap: 4px; font: 11px/14px var(--taste-sans); color: var(--taste-ink-soft, var(--taste-ink)); }
+  .lg i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 6px; background: var(--taste-ink); }
+  .lg i { opacity: .35; }
+  .lg i.d { height: 5px; width: 5px; border-radius: 50%; background: var(--taste-ink); opacity: 1; margin: 0 10px 0 4px; }
+  .ease { max-width: 560px; }
+</style>
+<div class="stage"><button class="pause" type="button">Pause</button><div class="src"><video muted playsinline preload="none" data-src="capture/site/moment-1.webm" poster="capture/site/moment-1.jpg" data-clip="{&quot;at&quot;:0,&quot;cycle&quot;:2600}"></video><span class="tag">source · site</span><div class="missing" hidden>clip failed to play</div></div><div class="re"><span class="tag">rebuilt · --taste-moment-1</span><div class="card big" data-anim="{&quot;from&quot;:{&quot;opacity&quot;:0,&quot;transform&quot;:&quot;translate(0px, 0px) scale(0.06)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;to&quot;:{&quot;opacity&quot;:1,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;d&quot;:900,&quot;e&quot;:&quot;cubic-bezier(0.2, 1.25, 0.4, 1)&quot;,&quot;delay&quot;:200,&quot;cycle&quot;:2600}"><div class="m"></div><b class="lbl">Plans that hold in rough weather</b></div></div></div>
+<div class="foot"><svg class="plot" viewBox="0 0 180 96" width="180" height="96" aria-hidden="true"><path class="ax" d="M8 86H172M8 12H172"/><path class="cv" d="M8.0 86.0L11.4 76.8L14.8 68.3L18.3 60.7L21.7 53.9L25.1 47.8L28.5 42.3L31.9 37.6L35.3 33.4L38.8 29.8L42.2 26.6L45.6 23.9L49.0 21.5L52.4 19.5L55.8 17.8L59.3 16.4L62.7 15.1L66.1 14.1L69.5 13.3L72.9 12.6L76.3 12.0L79.8 11.6L83.2 11.2L86.6 10.9L90.0 10.8L93.4 10.6L96.8 10.5L100.3 10.5L103.7 10.5L107.1 10.5L110.5 10.6L113.9 10.6L117.3 10.7L120.8 10.8L124.2 10.9L127.6 11.0L131.0 11.2L134.4 11.3L137.8 11.4L141.3 11.5L144.7 11.6L148.1 11.7L151.5 11.8L154.9 11.8L158.3 11.9L161.8 11.9L165.2 12.0L168.6 12.0L172.0 12.0"/><g class="dots"></g></svg><div><div class="nums"><div><b>900ms</b><span class="cap">duration</span></div><div><b>0.06 → 1</b><span class="cap">scale</span></div></div><div class="ease">cubic-bezier(0.2, 1.25, 0.4, 1) · exact</div></div><div class="lg"><span><i></i>exact curve, read from CSS</span></div></div>
+</template>
+<template id="moment-2" data-auto data-name="Moment 2 · 3 items slides 90px left, overshooting, 65ms apart, 260ms" data-w="960" data-col="3">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .stage { position: relative; height: 280px; overflow: hidden; background: var(--taste-ground); }
+  .foot { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; padding: 16px 20px; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); background: var(--taste-ground); }
+  .plot .ax { stroke: var(--taste-line, rgba(127,127,127,.3)); stroke-width: 1; fill: none; stroke-dasharray: 2 3; }
+  .plot .cv { stroke: var(--taste-ink); stroke-opacity: .35; stroke-width: 2; fill: none; }
+  .plot .dots { fill: var(--taste-ink); }
+  .nums { display: flex; gap: 22px; }
+  .nums div { display: grid; gap: 2px; }
+  .nums b { font-weight: 500; font-size: 22px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--taste-ink); line-height: 1.1; }
+  .ease { margin-top: 6px; font: 11px/14px var(--taste-mono, ui-monospace, monospace); color: var(--taste-ink-soft, var(--taste-ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 330px; }
+  .pause { position: absolute; right: 10px; top: 10px; z-index: 2; font: 500 11px var(--taste-sans); color: var(--taste-ink-soft, var(--taste-ink)); background: var(--taste-ground); border: 1px solid var(--taste-line, rgba(127,127,127,.25)); border-radius: 999px; padding: 4px 9px; cursor: pointer; opacity: 0; transition: opacity 160ms; }
+  :host(:hover) .pause, .pause:focus-visible { opacity: 1; }
+  .pause:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+  .stage { height: 300px; display: grid; grid-template-columns: 1fr 1fr; }
+  .stage.solo { grid-template-columns: 1fr; }
+  .stage.solo .src { display: none; }
+  .src { position: relative; background: #000; overflow: hidden; }
+  .src video { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .tag { position: absolute; left: 12px; top: 12px; z-index: 1; font: 500 11px/1 var(--taste-sans); color: #fff; background: rgba(0,0,0,.6); padding: 5px 8px; border-radius: 6px; }
+  .re { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 28px; overflow: hidden; }
+  .re .tag { background: var(--taste-ink); color: var(--taste-ground); }
+  .card { width: 112px; background: var(--taste-surface, var(--taste-ground)); border-radius: var(--taste-radius-card, var(--taste-radius, 10px)); box-shadow: var(--taste-shadow, 0 0 0 1px var(--taste-line)); padding: 12px; display: grid; gap: 10px; will-change: transform, opacity; box-sizing: border-box; }
+  .card.big { width: 250px; }
+  .re .set { position: relative; width: 0px; height: 0px; }
+  .bx { position: absolute; box-sizing: border-box; overflow: hidden; border-radius: var(--taste-radius-card, var(--taste-radius, 8px)); background: color-mix(in oklab, var(--taste-ink) 12%, var(--taste-surface, var(--taste-ground))); will-change: transform, opacity; }
+  .bx i { position: absolute; left: 14%; top: 50%; translate: 0 -50%; border-radius: 50%; background: var(--taste-accent, var(--taste-ink)); }
+  .bx i + i { left: auto; right: 12%; border-radius: var(--taste-radius-card, 6px); background: var(--taste-ink); opacity: .35; }
+  .bx.fr { background: none; box-shadow: inset 0 0 0 1px var(--taste-line, rgba(127,127,127,.25)); }
+  .bx.ch:nth-child(3n+2) { background: var(--taste-accent, var(--taste-surface-2, var(--taste-band))); }
+  .bx.tx { background: none; border-radius: 0; color: var(--taste-ink); font-family: var(--taste-display, var(--taste-sans)); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; }
+  .card .m { height: 70px; border-radius: calc(var(--taste-radius-card, 10px) * .6); background: var(--taste-surface-2, var(--taste-surface, color-mix(in oklab, var(--taste-ink) 22%, var(--taste-ground)))); }
+  .card:nth-child(3n+2) .m { background: var(--taste-accent, var(--taste-band)); }
+  .card b { font-weight: 500; font-size: 14px; line-height: 1.3; color: var(--taste-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .missing { position: absolute; inset: 0; display: grid; place-items: center; font: 12px system-ui; color: #aaa; background: #111; }
+  .missing[hidden] { display: none; }
+  .foot { grid-template-columns: auto 1fr auto; }
+  .lg { display: grid; gap: 4px; font: 11px/14px var(--taste-sans); color: var(--taste-ink-soft, var(--taste-ink)); }
+  .lg i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 6px; background: var(--taste-ink); }
+  .lg i { opacity: .35; }
+  .lg i.d { height: 5px; width: 5px; border-radius: 50%; background: var(--taste-ink); opacity: 1; margin: 0 10px 0 4px; }
+  .ease { max-width: 560px; }
+</style>
+<div class="stage"><button class="pause" type="button">Pause</button><div class="src"><video muted playsinline preload="none" data-src="capture/site/moment-2.webm" poster="capture/site/moment-2.jpg" data-clip="{&quot;at&quot;:0,&quot;cycle&quot;:2600}"></video><span class="tag">source · site</span><div class="missing" hidden>clip failed to play</div></div><div class="re"><span class="tag">rebuilt · --taste-moment-2</span><div class="card" data-anim="{&quot;from&quot;:{&quot;opacity&quot;:0,&quot;transform&quot;:&quot;translate(90px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;to&quot;:{&quot;opacity&quot;:1,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;d&quot;:260,&quot;e&quot;:&quot;cubic-bezier(0.3, 1.35, 0.6, 1)&quot;,&quot;delay&quot;:30,&quot;cycle&quot;:2600}"><div class="m"></div><b class="lbl">Logbook</b></div><div class="card" data-anim="{&quot;from&quot;:{&quot;opacity&quot;:0,&quot;transform&quot;:&quot;translate(90px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;to&quot;:{&quot;opacity&quot;:1,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;d&quot;:260,&quot;e&quot;:&quot;cubic-bezier(0.3, 1.35, 0.6, 1)&quot;,&quot;delay&quot;:95,&quot;cycle&quot;:2600}"><div class="m"></div><b class="lbl">Plot a course</b></div><div class="card" data-anim="{&quot;from&quot;:{&quot;opacity&quot;:0,&quot;transform&quot;:&quot;translate(90px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;to&quot;:{&quot;opacity&quot;:1,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;d&quot;:260,&quot;e&quot;:&quot;cubic-bezier(0.3, 1.35, 0.6, 1)&quot;,&quot;delay&quot;:160,&quot;cycle&quot;:2600}"><div class="m"></div><b class="lbl">Charts for calm water</b></div></div></div>
+<div class="foot"><svg class="plot" viewBox="0 0 180 96" width="180" height="96" aria-hidden="true"><path class="ax" d="M8 86H172M8 12H172"/><path class="cv" d="M8.0 86.0L11.4 79.3L14.8 72.9L18.3 67.0L21.7 61.4L25.1 56.2L28.5 51.3L31.9 46.8L35.3 42.6L38.8 38.7L42.2 35.2L45.6 31.9L49.0 28.9L52.4 26.2L55.8 23.7L59.3 21.5L62.7 19.5L66.1 17.7L69.5 16.2L72.9 14.8L76.3 13.6L79.8 12.6L83.2 11.7L86.6 11.0L90.0 10.4L93.4 9.9L96.8 9.5L100.3 9.3L103.7 9.1L107.1 9.0L110.5 9.0L113.9 9.0L117.3 9.1L120.8 9.3L124.2 9.4L127.6 9.6L131.0 9.9L134.4 10.1L137.8 10.3L141.3 10.6L144.7 10.8L148.1 11.1L151.5 11.3L154.9 11.5L158.3 11.7L161.8 11.8L165.2 11.9L168.6 12.0L172.0 12.0"/><g class="dots"></g></svg><div><div class="nums"><div><b>260ms</b><span class="cap">duration</span></div><div><b>90px</b><span class="cap">travel</span></div><div><b>65ms</b><span class="cap">stagger</span></div></div><div class="ease">cubic-bezier(0.3, 1.35, 0.6, 1) · exact</div></div><div class="lg"><span><i></i>exact curve, read from CSS</span></div></div>
+</template>
+<template id="scroll" data-auto data-name="Scroll · horizontal track, 1179px sideways while pinned for 1920px" data-w="560" data-col="3">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .stage { position: relative; height: 280px; overflow: hidden; background: var(--taste-ground); }
+  .foot { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; padding: 16px 20px; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); background: var(--taste-ground); }
+  .plot .ax { stroke: var(--taste-line, rgba(127,127,127,.3)); stroke-width: 1; fill: none; stroke-dasharray: 2 3; }
+  .plot .cv { stroke: var(--taste-ink); stroke-opacity: .35; stroke-width: 2; fill: none; }
+  .plot .dots { fill: var(--taste-ink); }
+  .nums { display: flex; gap: 22px; }
+  .nums div { display: grid; gap: 2px; }
+  .nums b { font-weight: 500; font-size: 22px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--taste-ink); line-height: 1.1; }
+  .ease { margin-top: 6px; font: 11px/14px var(--taste-mono, ui-monospace, monospace); color: var(--taste-ink-soft, var(--taste-ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 330px; }
+  .pause { position: absolute; right: 10px; top: 10px; z-index: 2; font: 500 11px var(--taste-sans); color: var(--taste-ink-soft, var(--taste-ink)); background: var(--taste-ground); border: 1px solid var(--taste-line, rgba(127,127,127,.25)); border-radius: 999px; padding: 4px 9px; cursor: pointer; opacity: 0; transition: opacity 160ms; }
+  :host(:hover) .pause, .pause:focus-visible { opacity: 1; }
+  .pause:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+  .stage { height: 300px; }
+  .page { position: absolute; left: 0; right: 0; top: 0; }
+  .stage { -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
+  .dr { margin: 0 0 16px; color: var(--taste-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc { margin: 0 0 16px; padding: 16px 18px; background: var(--taste-surface, var(--taste-ground)); border-radius: var(--taste-radius-card, 10px); box-shadow: var(--taste-shadow, 0 0 0 1px var(--taste-line, rgba(127,127,127,.2))); }
+  .sc b { display: block; font-weight: 500; font-size: 15px; line-height: 1.3; color: var(--taste-ink); }
+  .sc p { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--taste-ink-soft, var(--taste-ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fig { position: relative; height: 130px; margin: 0 0 16px; border-radius: var(--taste-radius-card, 10px); background: var(--taste-surface-2, color-mix(in oklab, var(--taste-ink) 10%, var(--taste-ground))); overflow: hidden; }
+  .fig i { position: absolute; bottom: 0; width: 22%; border-radius: var(--taste-radius-card, 10px) var(--taste-radius-card, 10px) 0 0; background: var(--taste-accent, var(--taste-ink)); opacity: .85; }
+  .fig i:nth-child(1) { left: 12%; height: 45%; } .fig i:nth-child(2) { left: 39%; height: 70%; opacity: .55; } .fig i:nth-child(3) { left: 66%; height: 30%; opacity: .35; }
+  .fig.lo { height: 90px; }
+  .sw { position: relative; }
+  .cap.on { position: absolute; left: 10px; top: 8px; z-index: 3; background: var(--taste-ground); padding: 3px 7px; border-radius: 5px; }
+  .pg { position: absolute; left: 0; width: 560px; display: block; }
+  .fb { position: absolute; left: 0; right: 0; top: 373.3px; padding: 24px 28px; display: none; }
+  .gone .fb { display: block; }
+  .patch { position: absolute; background: rgb(34 50 74); }
+  .mv { position: absolute; left: 0; top: 0; width: 560px; z-index: 2; }
+  .crop { position: absolute; }
+  .ghost { background: rgb(34 50 74); background-image: repeating-linear-gradient(135deg, rgba(127, 127, 127, .14) 0 1px, transparent 1px 9px); box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .35); }
+  .gone .pg, .gone .patch { display: none; }
+  .gone .crop { background: var(--taste-surface, var(--taste-ground)) !important; border-radius: var(--taste-radius-card, 10px); box-shadow: var(--taste-shadow, 0 0 0 1px var(--taste-line)); }
+</style>
+<div class="sw"><span class="cap on">site, scrolled</span><div class="stage" data-shots><button class="pause" type="button">Pause</button><div class="page" data-anim="{&quot;kf&quot;:[{&quot;transform&quot;:&quot;translateY(-373.3px)&quot;,&quot;offset&quot;:0},{&quot;transform&quot;:&quot;translateY(-373.4px)&quot;,&quot;offset&quot;:0.016666666666666666},{&quot;transform&quot;:&quot;translateY(-374.1px)&quot;,&quot;offset&quot;:0.03333333333333333},{&quot;transform&quot;:&quot;translateY(-375.8px)&quot;,&quot;offset&quot;:0.05},{&quot;transform&quot;:&quot;translateY(-379.2px)&quot;,&quot;offset&quot;:0.06666666666666667},{&quot;transform&quot;:&quot;translateY(-384.9px)&quot;,&quot;offset&quot;:0.08333333333333333},{&quot;transform&quot;:&quot;translateY(-393.2px)&quot;,&quot;offset&quot;:0.1},{&quot;transform&quot;:&quot;translateY(-405.0px)&quot;,&quot;offset&quot;:0.11666666666666667},{&quot;transform&quot;:&quot;translateY(-420.5px)&quot;,&quot;offset&quot;:0.13333333333333333},{&quot;transform&quot;:&quot;translateY(-440.5px)&quot;,&quot;offset&quot;:0.15},{&quot;transform&quot;:&quot;translateY(-465.5px)&quot;,&quot;offset&quot;:0.16666666666666666},{&quot;transform&quot;:&quot;translateY(-496.0px)&quot;,&quot;offset&quot;:0.18333333333333332},{&quot;transform&quot;:&quot;translateY(-532.6px)&quot;,&quot;offset&quot;:0.2},{&quot;transform&quot;:&quot;translateY(-575.9px)&quot;,&quot;offset&quot;:0.21666666666666667},{&quot;transform&quot;:&quot;translateY(-626.3px)&quot;,&quot;offset&quot;:0.23333333333333334},{&quot;transform&quot;:&quot;translateY(-684.4px)&quot;,&quot;offset&quot;:0.25},{&quot;transform&quot;:&quot;translateY(-742.6px)&quot;,&quot;offset&quot;:0.26666666666666666},{&quot;transform&quot;:&quot;translateY(-793.0px)&quot;,&quot;offset&quot;:0.2833333333333333},{&quot;transform&quot;:&quot;translateY(-836.3px)&quot;,&quot;offset&quot;:0.3},{&quot;transform&quot;:&quot;translateY(-872.9px)&quot;,&quot;offset&quot;:0.31666666666666665},{&quot;transform&quot;:&quot;translateY(-903.4px)&quot;,&quot;offset&quot;:0.3333333333333333},{&quot;transform&quot;:&quot;translateY(-928.4px)&quot;,&quot;offset&quot;:0.35},{&quot;transform&quot;:&quot;translateY(-948.4px)&quot;,&quot;offset&quot;:0.36666666666666664},{&quot;transform&quot;:&quot;translateY(-963.9px)&quot;,&quot;offset&quot;:0.38333333333333336},{&quot;transform&quot;:&quot;translateY(-975.6px)&quot;,&quot;offset&quot;:0.4},{&quot;transform&quot;:&quot;translateY(-984.0px)&quot;,&quot;offset&quot;:0.4166666666666667},{&quot;transform&quot;:&quot;translateY(-989.7px)&quot;,&quot;offset&quot;:0.43333333333333335},{&quot;transform&quot;:&quot;translateY(-993.1px)&quot;,&quot;offset&quot;:0.45},{&quot;transform&quot;:&quot;translateY(-994.8px)&quot;,&quot;offset&quot;:0.4666666666666667},{&quot;transform&quot;:&quot;translateY(-995.5px)&quot;,&quot;offset&quot;:0.48333333333333334},{&quot;transform&quot;:&quot;translateY(-995.6px)&quot;,&quot;offset&quot;:0.5},{&quot;transform&quot;:&quot;translateY(-995.5px)&quot;,&quot;offset&quot;:0.5166666666666667},{&quot;transform&quot;:&quot;translateY(-994.8px)&quot;,&quot;offset&quot;:0.5333333333333333},{&quot;transform&quot;:&quot;translateY(-993.1px)&quot;,&quot;offset&quot;:0.55},{&quot;transform&quot;:&quot;translateY(-989.7px)&quot;,&quot;offset&quot;:0.5666666666666667},{&quot;transform&quot;:&quot;translateY(-984.0px)&quot;,&quot;offset&quot;:0.5833333333333334},{&quot;transform&quot;:&quot;translateY(-975.6px)&quot;,&quot;offset&quot;:0.6},{&quot;transform&quot;:&quot;translateY(-963.9px)&quot;,&quot;offset&quot;:0.6166666666666667},{&quot;transform&quot;:&quot;translateY(-948.4px)&quot;,&quot;offset&quot;:0.6333333333333333},{&quot;transform&quot;:&quot;translateY(-928.4px)&quot;,&quot;offset&quot;:0.65},{&quot;transform&quot;:&quot;translateY(-903.4px)&quot;,&quot;offset&quot;:0.6666666666666666},{&quot;transform&quot;:&quot;translateY(-872.9px)&quot;,&quot;offset&quot;:0.6833333333333333},{&quot;transform&quot;:&quot;translateY(-836.3px)&quot;,&quot;offset&quot;:0.7},{&quot;transform&quot;:&quot;translateY(-793.0px)&quot;,&quot;offset&quot;:0.7166666666666667},{&quot;transform&quot;:&quot;translateY(-742.6px)&quot;,&quot;offset&quot;:0.7333333333333333},{&quot;transform&quot;:&quot;translateY(-684.4px)&quot;,&quot;offset&quot;:0.75},{&quot;transform&quot;:&quot;translateY(-626.3px)&quot;,&quot;offset&quot;:0.7666666666666667},{&quot;transform&quot;:&quot;translateY(-575.9px)&quot;,&quot;offset&quot;:0.7833333333333333},{&quot;transform&quot;:&quot;translateY(-532.6px)&quot;,&quot;offset&quot;:0.8},{&quot;transform&quot;:&quot;translateY(-496.0px)&quot;,&quot;offset&quot;:0.8166666666666667},{&quot;transform&quot;:&quot;translateY(-465.5px)&quot;,&quot;offset&quot;:0.8333333333333334},{&quot;transform&quot;:&quot;translateY(-440.5px)&quot;,&quot;offset&quot;:0.85},{&quot;transform&quot;:&quot;translateY(-420.5px)&quot;,&quot;offset&quot;:0.8666666666666667},{&quot;transform&quot;:&quot;translateY(-405.0px)&quot;,&quot;offset&quot;:0.8833333333333333},{&quot;transform&quot;:&quot;translateY(-393.2px)&quot;,&quot;offset&quot;:0.9},{&quot;transform&quot;:&quot;translateY(-384.9px)&quot;,&quot;offset&quot;:0.9166666666666666},{&quot;transform&quot;:&quot;translateY(-379.2px)&quot;,&quot;offset&quot;:0.9333333333333333},{&quot;transform&quot;:&quot;translateY(-375.8px)&quot;,&quot;offset&quot;:0.95},{&quot;transform&quot;:&quot;translateY(-374.1px)&quot;,&quot;offset&quot;:0.9666666666666667},{&quot;transform&quot;:&quot;translateY(-373.4px)&quot;,&quot;offset&quot;:0.9833333333333333},{&quot;transform&quot;:&quot;translateY(-373.3px)&quot;,&quot;offset&quot;:1}],&quot;cycle&quot;:7000}">
+  <div class="fb"><p class="dr" style="font: 400 30px/0.98 'Fraunces', system-ui, sans-serif; letter-spacing: -0.03em;">Charts for calm water</p><div class="sc"><b>Plans that hold in rough weather</b><p>Each release lands quietly, with notes kept beside the work for whoever sails next.</p></div><div class="fig"><i></i><i></i><i></i></div><div class="sc"><b>Logbook</b><p>Plot a course</p></div><div class="fig lo"></div></div><img class="pg" alt="" src="capture/site/page-1.jpg" style="top:0.0px"><img class="pg" alt="" src="capture/site/page-2.jpg" style="top:700.0px">
+  <div class="patch" data-cover style="left:62.2px;top:514.1px;width:458.9px;height:116.7px"></div>
+  <div class="mv" data-anim="{&quot;kf&quot;:[{&quot;transform&quot;:&quot;translate(0.0px, 0.0px)&quot;,&quot;offset&quot;:0},{&quot;transform&quot;:&quot;translate(-0.0px, 0.1px)&quot;,&quot;offset&quot;:0.016666666666666666},{&quot;transform&quot;:&quot;translate(-0.3px, 0.7px)&quot;,&quot;offset&quot;:0.03333333333333333},{&quot;transform&quot;:&quot;translate(-1.1px, 2.5px)&quot;,&quot;offset&quot;:0.05},{&quot;transform&quot;:&quot;translate(-2.6px, 5.9px)&quot;,&quot;offset&quot;:0.06666666666666667},{&quot;transform&quot;:&quot;translate(-5.1px, 11.5px)&quot;,&quot;offset&quot;:0.08333333333333333},{&quot;transform&quot;:&quot;translate(-8.8px, 19.9px)&quot;,&quot;offset&quot;:0.1},{&quot;transform&quot;:&quot;translate(-14.1px, 31.6px)&quot;,&quot;offset&quot;:0.11666666666666667},{&quot;transform&quot;:&quot;translate(-23.2px, 47.2px)&quot;,&quot;offset&quot;:0.13333333333333333},{&quot;transform&quot;:&quot;translate(-35.1px, 67.2px)&quot;,&quot;offset&quot;:0.15},{&quot;transform&quot;:&quot;translate(-50.2px, 92.2px)&quot;,&quot;offset&quot;:0.16666666666666666},{&quot;transform&quot;:&quot;translate(-68.2px, 122.7px)&quot;,&quot;offset&quot;:0.18333333333333332},{&quot;transform&quot;:&quot;translate(-89.9px, 159.3px)&quot;,&quot;offset&quot;:0.2},{&quot;transform&quot;:&quot;translate(-115.8px, 202.5px)&quot;,&quot;offset&quot;:0.21666666666666667},{&quot;transform&quot;:&quot;translate(-146.0px, 252.9px)&quot;,&quot;offset&quot;:0.23333333333333334},{&quot;transform&quot;:&quot;translate(-180.7px, 311.1px)&quot;,&quot;offset&quot;:0.25},{&quot;transform&quot;:&quot;translate(-215.0px, 369.3px)&quot;,&quot;offset&quot;:0.26666666666666666},{&quot;transform&quot;:&quot;translate(-245.2px, 419.7px)&quot;,&quot;offset&quot;:0.2833333333333333},{&quot;transform&quot;:&quot;translate(-271.1px, 462.9px)&quot;,&quot;offset&quot;:0.3},{&quot;transform&quot;:&quot;translate(-292.8px, 499.5px)&quot;,&quot;offset&quot;:0.31666666666666665},{&quot;transform&quot;:&quot;translate(-311.2px, 530.0px)&quot;,&quot;offset&quot;:0.3333333333333333},{&quot;transform&quot;:&quot;translate(-325.9px, 555.0px)&quot;,&quot;offset&quot;:0.35},{&quot;transform&quot;:&quot;translate(-337.7px, 575.0px)&quot;,&quot;offset&quot;:0.36666666666666664},{&quot;transform&quot;:&quot;translate(-346.9px, 590.6px)&quot;,&quot;offset&quot;:0.38333333333333336},{&quot;transform&quot;:&quot;translate(-354.0px, 602.3px)&quot;,&quot;offset&quot;:0.4},{&quot;transform&quot;:&quot;translate(-359.0px, 610.7px)&quot;,&quot;offset&quot;:0.4166666666666667},{&quot;transform&quot;:&quot;translate(-362.4px, 616.3px)&quot;,&quot;offset&quot;:0.43333333333333335},{&quot;transform&quot;:&quot;translate(-364.5px, 619.7px)&quot;,&quot;offset&quot;:0.45},{&quot;transform&quot;:&quot;translate(-365.6px, 621.5px)&quot;,&quot;offset&quot;:0.4666666666666667},{&quot;transform&quot;:&quot;translate(-366.0px, 622.1px)&quot;,&quot;offset&quot;:0.48333333333333334},{&quot;transform&quot;:&quot;translate(-366.0px, 622.2px)&quot;,&quot;offset&quot;:0.5},{&quot;transform&quot;:&quot;translate(-366.0px, 622.1px)&quot;,&quot;offset&quot;:0.5166666666666667},{&quot;transform&quot;:&quot;translate(-365.6px, 621.5px)&quot;,&quot;offset&quot;:0.5333333333333333},{&quot;transform&quot;:&quot;translate(-364.5px, 619.7px)&quot;,&quot;offset&quot;:0.55},{&quot;transform&quot;:&quot;translate(-362.4px, 616.3px)&quot;,&quot;offset&quot;:0.5666666666666667},{&quot;transform&quot;:&quot;translate(-359.0px, 610.7px)&quot;,&quot;offset&quot;:0.5833333333333334},{&quot;transform&quot;:&quot;translate(-354.0px, 602.3px)&quot;,&quot;offset&quot;:0.6},{&quot;transform&quot;:&quot;translate(-346.9px, 590.6px)&quot;,&quot;offset&quot;:0.6166666666666667},{&quot;transform&quot;:&quot;translate(-337.7px, 575.0px)&quot;,&quot;offset&quot;:0.6333333333333333},{&quot;transform&quot;:&quot;translate(-325.9px, 555.0px)&quot;,&quot;offset&quot;:0.65},{&quot;transform&quot;:&quot;translate(-311.2px, 530.0px)&quot;,&quot;offset&quot;:0.6666666666666666},{&quot;transform&quot;:&quot;translate(-292.8px, 499.5px)&quot;,&quot;offset&quot;:0.6833333333333333},{&quot;transform&quot;:&quot;translate(-271.1px, 462.9px)&quot;,&quot;offset&quot;:0.7},{&quot;transform&quot;:&quot;translate(-245.2px, 419.7px)&quot;,&quot;offset&quot;:0.7166666666666667},{&quot;transform&quot;:&quot;translate(-215.0px, 369.3px)&quot;,&quot;offset&quot;:0.7333333333333333},{&quot;transform&quot;:&quot;translate(-180.7px, 311.1px)&quot;,&quot;offset&quot;:0.75},{&quot;transform&quot;:&quot;translate(-146.0px, 252.9px)&quot;,&quot;offset&quot;:0.7666666666666667},{&quot;transform&quot;:&quot;translate(-115.8px, 202.5px)&quot;,&quot;offset&quot;:0.7833333333333333},{&quot;transform&quot;:&quot;translate(-89.9px, 159.3px)&quot;,&quot;offset&quot;:0.8},{&quot;transform&quot;:&quot;translate(-68.2px, 122.7px)&quot;,&quot;offset&quot;:0.8166666666666667},{&quot;transform&quot;:&quot;translate(-50.2px, 92.2px)&quot;,&quot;offset&quot;:0.8333333333333334},{&quot;transform&quot;:&quot;translate(-35.1px, 67.2px)&quot;,&quot;offset&quot;:0.85},{&quot;transform&quot;:&quot;translate(-23.2px, 47.2px)&quot;,&quot;offset&quot;:0.8666666666666667},{&quot;transform&quot;:&quot;translate(-14.1px, 31.6px)&quot;,&quot;offset&quot;:0.8833333333333333},{&quot;transform&quot;:&quot;translate(-8.8px, 19.9px)&quot;,&quot;offset&quot;:0.9},{&quot;transform&quot;:&quot;translate(-5.1px, 11.5px)&quot;,&quot;offset&quot;:0.9166666666666666},{&quot;transform&quot;:&quot;translate(-2.6px, 5.9px)&quot;,&quot;offset&quot;:0.9333333333333333},{&quot;transform&quot;:&quot;translate(-1.1px, 2.5px)&quot;,&quot;offset&quot;:0.95},{&quot;transform&quot;:&quot;translate(-0.3px, 0.7px)&quot;,&quot;offset&quot;:0.9666666666666667},{&quot;transform&quot;:&quot;translate(-0.0px, 0.1px)&quot;,&quot;offset&quot;:0.9833333333333333},{&quot;transform&quot;:&quot;translate(0.0px, 0.0px)&quot;,&quot;offset&quot;:1}],&quot;cycle&quot;:7000}"><div class="crop" style="left:62.2px;top:514.1px;width:458.9px;height:116.7px;background:url(capture/site/page-1.jpg) -62.2px -514.1px / 560px auto no-repeat"></div><div class="crop ghost" style="left:528.9px;top:514.1px;width:147.8px;height:116.7px"></div><div class="crop ghost" style="left:684.4px;top:514.1px;width:147.8px;height:116.7px"></div><div class="crop ghost" style="left:840.0px;top:514.1px;width:147.8px;height:116.7px"></div></div>
+</div></div></div>
+<div class="foot"><svg class="plot" viewBox="0 0 150 84" width="150" height="84" aria-hidden="true"><path class="ax" d="M8 68H142M8 12H142"/><path class="cv" d="M8.0 68.0L13.4 66.3L18.7 64.1L24.1 61.8L29.4 59.5L29.4 59.5L34.8 57.3L40.2 55.0L45.5 52.8L50.9 50.5L50.9 50.5L56.2 48.2L61.6 45.9L67.0 43.7L72.3 41.5L72.3 41.5L77.7 39.2L83.0 36.9L88.4 34.6L93.8 32.4L93.8 32.4L99.1 30.1L104.5 27.8L109.8 25.6L115.2 23.3L115.2 23.3L120.6 21.1L125.9 18.8L131.3 16.5L136.6 14.2L142.0 12.0L142.0 12.0"/><g class="dots"><circle cx="8.0" cy="68.0" r="1.6"/><circle cx="13.4" cy="66.3" r="1.6"/><circle cx="18.7" cy="64.1" r="1.6"/><circle cx="24.1" cy="61.8" r="1.6"/><circle cx="29.4" cy="59.5" r="1.6"/><circle cx="29.4" cy="59.5" r="1.6"/><circle cx="34.8" cy="57.3" r="1.6"/><circle cx="40.2" cy="55.0" r="1.6"/><circle cx="45.5" cy="52.8" r="1.6"/><circle cx="50.9" cy="50.5" r="1.6"/><circle cx="50.9" cy="50.5" r="1.6"/><circle cx="56.2" cy="48.2" r="1.6"/><circle cx="61.6" cy="45.9" r="1.6"/><circle cx="67.0" cy="43.7" r="1.6"/><circle cx="72.3" cy="41.5" r="1.6"/><circle cx="72.3" cy="41.5" r="1.6"/><circle cx="77.7" cy="39.2" r="1.6"/><circle cx="83.0" cy="36.9" r="1.6"/><circle cx="88.4" cy="34.6" r="1.6"/><circle cx="93.8" cy="32.4" r="1.6"/><circle cx="93.8" cy="32.4" r="1.6"/><circle cx="99.1" cy="30.1" r="1.6"/><circle cx="104.5" cy="27.8" r="1.6"/><circle cx="109.8" cy="25.6" r="1.6"/><circle cx="115.2" cy="23.3" r="1.6"/><circle cx="115.2" cy="23.3" r="1.6"/><circle cx="120.6" cy="21.1" r="1.6"/><circle cx="125.9" cy="18.8" r="1.6"/><circle cx="131.3" cy="16.5" r="1.6"/><circle cx="136.6" cy="14.2" r="1.6"/><circle cx="142.0" cy="12.0" r="1.6"/><circle cx="142.0" cy="12.0" r="1.6"/></g><text x="8" y="81" font-size="9" fill="currentColor" opacity=".6">scroll → track x</text></svg><div><div class="nums"><div><b>1179px</b><span class="cap">track</span></div><div><b>1920px</b><span class="cap">pinned for</span></div><div><b>0.59×</b><span class="cap">rate</span></div></div><div class="ease">32 measured samples, on the source page</div></div></div>
+</template>
+<template id="controls" data-auto data-name="Controls · link, filled, every state" data-w="848" data-col="3">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .g { padding: 26px 26px 22px; display: grid; gap: 0; }
+  .r, .hd { display: grid; grid-template-columns: 84px repeat(4, 164px); align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); }
+  .hd { border-top: 0; padding-top: 0; }
+  .r.dk { background: var(--taste-band); margin: 0 -26px; padding: 12px 26px; }
+  .r.dk .cap { color: rgba(255,255,255,.6); }
+  button { cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; width: max-content; }
+  button:focus-visible, .is-focus { outline: 2px solid var(--taste-accent, var(--taste-ink)); outline-offset: 2px; }
+  .c0 { font: 600 20px/1.15 var(--taste-sans); letter-spacing: -0.2px; text-transform: none; color: var(--taste-ink); background: rgba(0, 0, 0, 0);  border: 0; border-radius: 0px; padding: 2px 0; box-shadow: none; text-decoration: none;  }
+  .c0:hover, .c0.is-hover {  background: color-mix(in oklab, var(--taste-line, transparent) 84%, var(--taste-ink)); }
+  .c0:active, .c0.is-press {  background: color-mix(in oklab, var(--taste-line, transparent) 84%, var(--taste-ink)); background: color-mix(in oklab, var(--taste-line, transparent) 72%, var(--taste-ink)); scale: 0.98; }
+  .c1 { font: 500 14px/1.15 var(--taste-sans); letter-spacing: 0; text-transform: none; color: var(--taste-ground); background: var(--taste-ink);  border: 0; border-radius: var(--taste-radius, 10px); padding: 0px 18px 0px 18px; box-shadow: none; text-decoration: none; transition: background-color 0.16s ease-out, transform 0.12s ease-out; }
+  .c1:hover, .c1.is-hover { background-color: rgb(58, 54, 46); }
+  .c1:active, .c1.is-press { background-color: rgb(58, 54, 46); transform: matrix(0.970043, 0, 0, 0.970043, 0, 0); }
+</style>
+<div class="g"><div class="hd"><span></span><span class="cap">rest</span><span class="cap">hover</span><span class="cap">press</span><span class="cap">focus</span></div><div class="r"><span class="cap">link, nav</span><div><button type="button" class="c0 ">Plot a course</button></div><div><button type="button" class="c0 is-hover">Plot a course</button></div><div><button type="button" class="c0 is-press">Plot a course</button></div><div><button type="button" class="c0 is-focus">Plot a course</button></div></div><div class="r"><span class="cap">filled, nav</span><div><button type="button" class="c1 ">Plot a course</button></div><div><button type="button" class="c1 is-hover">Plot a course</button></div><div><button type="button" class="c1 is-press">Plot a course</button></div><div><button type="button" class="c1 is-focus">Plot a course</button></div></div></div>
+</template>
+<!-- your pieces: kept when the canvas is rebuilt -->
+<!-- Signature: the hero card lands from almost nothing with a bounce, then the deck cards snap in one after another -->
+<template id="signature" data-name="Signature · the hero card bounces in, then the deck cards snap in" data-w="960" data-col="4">
+<style>
+  :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .s { padding: 52px 56px 48px; display: grid; grid-template-columns: .9fr 1.1fr; gap: 56px; align-items: center; }
+  .k { font: 500 12px/1 var(--taste-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--taste-accent); }
+  h3 { font: 400 64px/0.98 var(--taste-display); letter-spacing: -0.03em; margin: 16px 0 18px; }
+  p { margin: 0 0 24px; font-size: 17px; line-height: 1.5; color: var(--taste-ink-soft); max-width: 25em; }
+  .b { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border-radius: var(--taste-radius); background: var(--taste-ink); color: var(--taste-ground); font: 500 14px/1 var(--taste-sans); border: 0; cursor: pointer; transition: transform 120ms ease-out, background-color var(--taste-hover); }
+  .b:active { transform: scale(0.97); }
+  .b:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+  .t { background: var(--taste-surface); border-radius: var(--taste-radius-card); box-shadow: var(--taste-shadow); padding: 18px; transform-origin: 50% 60%; }
+  .t .pic { height: 260px; border-radius: 12px; background: var(--taste-band); position: relative; overflow: hidden; }
+  .t .pic svg { position: absolute; inset: auto 0 0 0; width: 100%; height: 150px; }
+  .t b { display: block; margin-top: 14px; font: 600 16px/1.3 var(--taste-sans); }
+  .t span { font-size: 13px; color: var(--taste-ink-soft); }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 0 56px 52px; }
+  .c { background: var(--taste-surface); border-radius: 14px; box-shadow: var(--taste-shadow); padding: 16px; display: grid; gap: 4px; }
+  .c i { width: 10px; height: 10px; border-radius: 999px; display: block; margin-bottom: 18px; }
+  .c b { font: 600 15px/1.3 var(--taste-sans); }
+  .c span { font-size: 13px; color: var(--taste-ink-soft); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+<div class="s">
+  <div class="t" data-anim="{&quot;from&quot;: {&quot;opacity&quot;: 0, &quot;transform&quot;: &quot;scale(0.06)&quot;}, &quot;to&quot;: {&quot;opacity&quot;: 1, &quot;transform&quot;: &quot;scale(1)&quot;}, &quot;d&quot;: 900, &quot;e&quot;: &quot;cubic-bezier(0.2, 1.25, 0.4, 1)&quot;, &quot;delay&quot;: 300, &quot;cycle&quot;: 4200}"><div class="pic"><svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 C70 2 120 52 210 30 S340 8 400 26 V90 H0Z" fill="var(--taste-ground)" opacity=".1"/><path d="M0 48 C90 30 150 70 250 52 S360 40 400 56 V90 H0Z" fill="var(--taste-ground)" opacity=".18"/><path d="M0 72 C60 62 170 84 260 70 S370 66 400 76 V90 H0Z" fill="var(--taste-ground)" opacity=".3"/></svg></div><b>Tide tables for the north shore</b><span>Moment 1 · 900ms, from 0.06</span></div>
+  <div><div class="k">Spring release</div><h3>Charts for calm water</h3><p>Each release lands quietly, with notes kept beside the work for whoever sails next.</p><button class="b" type="button">Plot a course</button></div>
+</div>
+<div class="row"><div class="c" data-anim="{&quot;from&quot;: {&quot;opacity&quot;: 0, &quot;transform&quot;: &quot;translateX(90px)&quot;}, &quot;to&quot;: {&quot;opacity&quot;: 1, &quot;transform&quot;: &quot;translateX(0px)&quot;}, &quot;d&quot;: 260, &quot;e&quot;: &quot;cubic-bezier(0.3, 1.35, 0.6, 1)&quot;, &quot;delay&quot;: 1250, &quot;cycle&quot;: 4200}"><i style="background:var(--taste-accent)"></i><b>Soundings</b><span>Depth read before each launch</span></div><div class="c" data-anim="{&quot;from&quot;: {&quot;opacity&quot;: 0, &quot;transform&quot;: &quot;translateX(90px)&quot;}, &quot;to&quot;: {&quot;opacity&quot;: 1, &quot;transform&quot;: &quot;translateX(0px)&quot;}, &quot;d&quot;: 260, &quot;e&quot;: &quot;cubic-bezier(0.3, 1.35, 0.6, 1)&quot;, &quot;delay&quot;: 1315, &quot;cycle&quot;: 4200}"><i style="background:var(--taste-band)"></i><b>Moorings</b><span>Where every release ties up</span></div><div class="c" data-anim="{&quot;from&quot;: {&quot;opacity&quot;: 0, &quot;transform&quot;: &quot;translateX(90px)&quot;}, &quot;to&quot;: {&quot;opacity&quot;: 1, &quot;transform&quot;: &quot;translateX(0px)&quot;}, &quot;d&quot;: 260, &quot;e&quot;: &quot;cubic-bezier(0.3, 1.35, 0.6, 1)&quot;, &quot;delay&quot;: 1380, &quot;cycle&quot;: 4200}"><i style="background:var(--taste-ink)"></i><b>Crew notes</b><span>Kept beside the work</span></div></div>
+</template>
+<!-- end of your pieces -->
+<template id="proof" data-auto data-name="Application · proof screen, built from taste.md alone" data-w="960" data-col="4">
+<style>
+  :host { display: block; background: var(--taste-ground); }
+  .f { width: 960px; height: 600px; overflow: hidden; }
+  iframe { width: 1440px; height: 900px; border: 0; transform: scale(0.6667); transform-origin: 0 0; display: block; }
+</style>
+<div class="f"><iframe src="proof.html" title="Proof screen" loading="eager"></iframe></div>
+</template>
+</body>
+</html>

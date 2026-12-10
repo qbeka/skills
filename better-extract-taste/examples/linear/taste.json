@@ -1,0 +1,1178 @@
+{
+ "name": "midnight ledger",
+ "weights": [
+  1
+ ],
+ "refs": [
+  {
+   "ref": "https://linear.app",
+   "kind": "url",
+   "w": 100,
+   "i": 0,
+   "size": [
+    1440,
+    900
+   ],
+   "ground": "#08090a",
+   "dark": true,
+   "slug": "linear-app",
+   "shots": {
+    "source": "source.png",
+    "video": "source.webm",
+    "pages": [
+     "page-1.jpg",
+     "page-2.jpg",
+     "page-3.jpg",
+     "page-4.jpg"
+    ],
+    "film": [
+     [
+      0,
+      4.5,
+      0
+     ],
+     [
+      4.5,
+      4.67,
+      750
+     ],
+     [
+      4.67,
+      4.83,
+      1500
+     ],
+     [
+      4.83,
+      4.97,
+      2250
+     ],
+     [
+      4.97,
+      5.07,
+      3000
+     ],
+     [
+      5.07,
+      5.17,
+      3750
+     ],
+     [
+      5.17,
+      5.4,
+      4500
+     ],
+     [
+      5.4,
+      5.63,
+      6000
+     ],
+     [
+      5.63,
+      5.75,
+      7500
+     ],
+     [
+      5.75,
+      5.9,
+      8019
+     ],
+     [
+      5.9,
+      6.15,
+      0
+     ],
+     [
+      6.8,
+      6.87,
+      1680
+     ],
+     [
+      6.87,
+      6.93,
+      1840
+     ],
+     [
+      6.93,
+      7,
+      2000
+     ],
+     [
+      7,
+      7.07,
+      2160
+     ],
+     [
+      7.07,
+      7.13,
+      2320
+     ],
+     [
+      7.13,
+      7.2,
+      2480
+     ],
+     [
+      7.2,
+      7.27,
+      2640
+     ],
+     [
+      7.27,
+      7.33,
+      2800
+     ],
+     [
+      7.33,
+      7.4,
+      2960
+     ],
+     [
+      7.4,
+      7.47,
+      3120
+     ],
+     [
+      7.47,
+      7.53,
+      3280
+     ],
+     [
+      7.53,
+      7.6,
+      3440
+     ],
+     [
+      7.6,
+      7.67,
+      3600
+     ],
+     [
+      7.67,
+      7.73,
+      3760
+     ],
+     [
+      7.73,
+      7.8,
+      3920
+     ],
+     [
+      7.8,
+      7.87,
+      4080
+     ],
+     [
+      7.87,
+      7.93,
+      4240
+     ],
+     [
+      7.93,
+      8,
+      4400
+     ],
+     [
+      8,
+      8.07,
+      4560
+     ],
+     [
+      8.07,
+      8.13,
+      4720
+     ],
+     [
+      8.13,
+      8.2,
+      4880
+     ],
+     [
+      8.2,
+      8.27,
+      5040
+     ],
+     [
+      8.27,
+      8.33,
+      5200
+     ],
+     [
+      8.33,
+      8.4,
+      5360
+     ],
+     [
+      8.4,
+      8.47,
+      5520
+     ],
+     [
+      8.47,
+      8.53,
+      5680
+     ],
+     [
+      8.53,
+      8.6,
+      5840
+     ],
+     [
+      8.6,
+      8.67,
+      6000
+     ],
+     [
+      8.67,
+      8.73,
+      6160
+     ],
+     [
+      8.73,
+      8.8,
+      6320
+     ],
+     [
+      8.8,
+      8.87,
+      6480
+     ],
+     [
+      8.87,
+      8.93,
+      6640
+     ],
+     [
+      8.93,
+      9,
+      6800
+     ],
+     [
+      9,
+      9.07,
+      6960
+     ],
+     [
+      9.07,
+      9.13,
+      7120
+     ],
+     [
+      9.13,
+      9.2,
+      7280
+     ],
+     [
+      9.2,
+      9.27,
+      7440
+     ],
+     [
+      9.27,
+      9.33,
+      7600
+     ],
+     [
+      9.37,
+      9.45,
+      7840
+     ],
+     [
+      9.48,
+      9.8,
+      0
+     ]
+    ]
+   },
+   "videoStart": null,
+   "s": {
+    "structure": 1,
+    "ink": 0.625,
+    "accent": 0,
+    "display": 0.92,
+    "body": 0.7,
+    "measure": 0.6,
+    "motion": 0.92,
+    "scroll": 0.8,
+    "shape": 1,
+    "density": 1
+   },
+   "L": {
+    "ground": 0.139,
+    "ink": 0.978
+   },
+   "nameHash": []
+  }
+ ],
+ "lead": "https://linear.app",
+ "dark": true,
+ "blendMap": {
+  "structure": "linear.app",
+  "ink": "linear.app",
+  "accent": null,
+  "display": "linear.app",
+  "body": "linear.app",
+  "measure": "linear.app",
+  "motion": "linear.app",
+  "scroll": "linear.app",
+  "shape": "linear.app",
+  "density": "linear.app"
+ },
+ "owner": {
+  "structure": 0,
+  "ink": 0,
+  "accent": null,
+  "display": 0,
+  "body": 0,
+  "measure": 0,
+  "motion": 0,
+  "scroll": 0,
+  "shape": 0,
+  "density": 0
+ },
+ "diff": null,
+ "shared": [],
+ "palette": [
+  {
+   "hex": "#08090a",
+   "css": "#08090a",
+   "a": 1,
+   "rgb": [
+    8,
+    9,
+    10
+   ],
+   "role": "ground",
+   "where": "page",
+   "share": 0.7238,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#101112",
+   "css": "#101112",
+   "a": 1,
+   "rgb": [
+    16,
+    17,
+    18
+   ],
+   "role": "surface",
+   "where": "cards, panels",
+   "share": 0.1392,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#ffffff",
+   "css": "#ffffff",
+   "a": 1,
+   "rgb": [
+    255,
+    255,
+    255
+   ],
+   "role": "band",
+   "where": "inverted sections",
+   "share": 0.0951,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#ffffff",
+   "css": "rgba(255, 255, 255, 0.08)",
+   "a": 0.08,
+   "rgb": [
+    255,
+    255,
+    255
+   ],
+   "role": "line",
+   "where": "1px borders",
+   "share": 0.0099,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#f7f8f8",
+   "css": "#f7f8f8",
+   "a": 1,
+   "rgb": [
+    247,
+    248,
+    248
+   ],
+   "role": "ink",
+   "where": "headings, body",
+   "share": 0.0198,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#8a8f98",
+   "css": "#8a8f98",
+   "a": 1,
+   "rgb": [
+    138,
+    143,
+    152
+   ],
+   "role": "ink-soft",
+   "where": "secondary text",
+   "share": 0.0122,
+   "from": [
+    0
+   ]
+  }
+ ],
+ "type": [
+  {
+   "role": "display",
+   "fam": "Inter",
+   "stack": "\"Inter Variable\", \"SF Pro Display\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Open Sans\", \"Helvetica Neue\", sans-serif",
+   "size": 44,
+   "weight": 590,
+   "lh": 1,
+   "ls": -0.01,
+   "upper": false,
+   "italic": false,
+   "n": 44,
+   "features": "\"cv01\", \"ss03\""
+  },
+  {
+   "role": "heading",
+   "fam": "Inter",
+   "stack": "\"Inter Variable\", \"SF Pro Display\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Open Sans\", \"Helvetica Neue\", sans-serif",
+   "size": 32,
+   "weight": 590,
+   "lh": 1.25,
+   "ls": -0.005,
+   "upper": false,
+   "italic": false,
+   "n": 293,
+   "features": "\"cv01\", \"ss03\""
+  },
+  {
+   "role": "body",
+   "fam": "Inter",
+   "stack": "\"Inter Variable\", \"SF Pro Display\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Open Sans\", \"Helvetica Neue\", sans-serif",
+   "size": 18,
+   "weight": 400,
+   "lh": 1.56,
+   "ls": 0,
+   "upper": false,
+   "italic": false,
+   "n": 626,
+   "features": "\"cv01\", \"ss03\""
+  },
+  {
+   "role": "small",
+   "fam": "Inter",
+   "stack": "\"Inter Variable\", \"SF Pro Display\", -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Open Sans\", \"Helvetica Neue\", sans-serif",
+   "size": 15,
+   "weight": 400,
+   "lh": 1.6,
+   "ls": 0,
+   "upper": false,
+   "italic": false,
+   "n": 462,
+   "features": "\"cv01\", \"ss03\""
+  },
+  {
+   "role": "label",
+   "fam": "Berkeley Mono",
+   "stack": "\"Berkeley Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+   "size": 12,
+   "weight": 400,
+   "lh": 1.4,
+   "ls": 0,
+   "upper": true,
+   "italic": false,
+   "n": 35,
+   "features": "\"cv01\", \"ss02\""
+  }
+ ],
+ "fonts": {
+  "Inter": {
+   "source": "Inter",
+   "swap": "Inter",
+   "kind": "sans",
+   "kept": true,
+   "weights": [
+    400,
+    590
+   ]
+  },
+  "Berkeley Mono": {
+   "source": "Berkeley Mono",
+   "swap": "JetBrains Mono",
+   "kind": "mono",
+   "kept": false,
+   "weights": [
+    400
+   ]
+  }
+ },
+ "shape": {
+  "control": 999,
+  "card": 20,
+  "pill": true,
+  "shadow": "rgba(255, 255, 255, 0.14) 0px 0px 0px 1px, rgba(0, 0, 0, 0.3) 0px 0.5px 1px 1px",
+  "blur": "blur(8px)"
+ },
+ "space": {
+  "width": 1250,
+  "section": 128,
+  "gap": 8
+ },
+ "motion": {
+  "enter": {
+   "duration": 700,
+   "easing": "cubic-bezier(0.455, 0.03, 0.515, 0.955)",
+   "kind": "css",
+   "stagger": 200,
+   "rise": 0,
+   "slide": 0,
+   "blur": 0,
+   "scale": 1,
+   "fade": true,
+   "samples": null,
+   "exact": true
+  },
+  "alt": {
+   "members": 9,
+   "stagger": 0,
+   "duration": 1000,
+   "easing": {
+    "css": "cubic-bezier(0.25, 0.1, 0.25, 1)",
+    "kind": "css",
+    "exact": true
+   },
+   "exact": true,
+   "dom": "o",
+   "props": {
+    "o": [
+     0,
+     1
+    ],
+    "ty": [
+     20,
+     0
+    ]
+   },
+   "start": 363,
+   "score": 36.75164077969853,
+   "els": [
+    {
+     "el": 3,
+     "t": 0,
+     "tag": "span",
+     "text": true,
+     "h": 103,
+     "fs": 44
+    },
+    {
+     "el": 4,
+     "t": 30,
+     "tag": "span",
+     "text": true,
+     "h": 103,
+     "fs": 44
+    },
+    {
+     "el": 5,
+     "t": 60,
+     "tag": "span",
+     "text": true,
+     "h": 103,
+     "fs": 44
+    },
+    {
+     "el": 6,
+     "t": 90,
+     "tag": "span",
+     "text": true,
+     "h": 103,
+     "fs": 44
+    },
+    {
+     "el": 7,
+     "t": 120,
+     "tag": "span",
+     "text": true,
+     "h": 103,
+     "fs": 44
+    },
+    {
+     "el": 8,
+     "t": 150,
+     "tag": "span",
+     "text": true,
+     "h": 103,
+     "fs": 44
+    },
+    {
+     "el": 9,
+     "t": 180,
+     "tag": "span",
+     "text": true,
+     "h": 103,
+     "fs": 44
+    },
+    {
+     "el": 10,
+     "t": 210,
+     "tag": "span",
+     "text": true,
+     "h": 103,
+     "fs": 44
+    },
+    {
+     "el": 11,
+     "t": 400,
+     "tag": "div",
+     "text": true,
+     "h": 40,
+     "fs": 16
+    }
+   ]
+  },
+  "hover": {
+   "ms": 100,
+   "ease": "ease",
+   "prop": "color"
+  },
+  "press": 0.972,
+  "load": {
+   "members": 6,
+   "stagger": 200,
+   "duration": 700,
+   "easing": {
+    "css": "cubic-bezier(0.455, 0.03, 0.515, 0.955)",
+    "kind": "css",
+    "exact": true
+   },
+   "exact": true,
+   "dom": "o",
+   "props": {
+    "o": [
+     0,
+     1
+    ]
+   },
+   "start": 1263,
+   "score": 129.11266707802145,
+   "els": [
+    {
+     "el": 16,
+     "t": 0,
+     "tag": "div",
+     "text": false,
+     "h": 712,
+     "fs": 16
+    },
+    {
+     "el": 17,
+     "t": 0,
+     "tag": "div",
+     "text": true,
+     "h": 712,
+     "fs": 16
+    },
+    {
+     "el": 18,
+     "t": 0,
+     "tag": "div",
+     "text": true,
+     "h": 712,
+     "fs": 16
+    },
+    {
+     "el": 19,
+     "t": 0,
+     "tag": "div",
+     "text": true,
+     "h": 696,
+     "fs": 16
+    },
+    {
+     "el": 20,
+     "t": 0,
+     "tag": "div",
+     "text": false,
+     "h": 710,
+     "fs": 16
+    },
+    {
+     "el": 15,
+     "t": 200,
+     "tag": "div",
+     "text": false,
+     "h": 712,
+     "fs": 16
+    }
+   ]
+  },
+  "reveal": null,
+  "hoverMoves": [
+   {
+    "el": 46,
+    "self": false,
+    "duration": 180,
+    "easing": {
+     "css": "ease",
+     "kind": "css",
+     "exact": true
+    },
+    "props": {
+     "o": [
+      0,
+      1
+     ],
+     "s": [
+      0.98,
+      1
+     ]
+    },
+    "dom": "o"
+   },
+   {
+    "el": 46,
+    "self": false,
+    "duration": 180,
+    "easing": {
+     "css": "ease",
+     "kind": "css",
+     "exact": true
+    },
+    "props": {
+     "o": [
+      1,
+      0
+     ]
+    },
+    "dom": "o"
+   },
+   {
+    "el": 47,
+    "self": true,
+    "duration": 160,
+    "easing": {
+     "css": "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+     "kind": "css",
+     "exact": true
+    },
+    "props": {
+     "s": [
+      1,
+      0.97
+     ]
+    },
+    "dom": "s"
+   },
+   {
+    "el": 47,
+    "self": true,
+    "duration": 148,
+    "easing": {
+     "css": "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+     "kind": "css",
+     "exact": true
+    },
+    "props": {
+     "s": [
+      0.972,
+      1
+     ]
+    },
+    "dom": "s"
+   }
+  ],
+  "moments": [
+   {
+    "members": 2,
+    "stagger": 0,
+    "duration": 1600,
+    "easing": {
+     "css": "cubic-bezier(0.23, 1, 0.32, 1)",
+     "kind": "css",
+     "exact": true
+    },
+    "exact": true,
+    "dom": "ty",
+    "props": {
+     "o": [
+      0,
+      1
+     ],
+     "ty": [
+      48,
+      0
+     ],
+     "blur": [
+      6,
+      0
+     ]
+    },
+    "start": 1163,
+    "score": 32.883380848081906,
+    "els": [
+     {
+      "el": 14,
+      "t": 0,
+      "tag": "div",
+      "text": true,
+      "h": 712,
+      "fs": 16
+     },
+     {
+      "el": 25,
+      "t": 0,
+      "tag": "span",
+      "text": false,
+      "h": 593,
+      "fs": 16
+     }
+    ],
+    "what": "2 items rises 48px, unblurs from 6px",
+    "clipAt": 0.98,
+    "phase": "load",
+    "clip": "moment-1.webm"
+   },
+   {
+    "members": 9,
+    "stagger": 0,
+    "duration": 1000,
+    "easing": {
+     "css": "cubic-bezier(0.25, 0.1, 0.25, 1)",
+     "kind": "css",
+     "exact": true
+    },
+    "exact": true,
+    "dom": "o",
+    "props": {
+     "o": [
+      0,
+      1
+     ],
+     "ty": [
+      20,
+      0
+     ]
+    },
+    "start": 363,
+    "score": 36.75164077969853,
+    "els": [
+     {
+      "el": 3,
+      "t": 0,
+      "tag": "span",
+      "text": true,
+      "h": 103,
+      "fs": 44
+     },
+     {
+      "el": 4,
+      "t": 30,
+      "tag": "span",
+      "text": true,
+      "h": 103,
+      "fs": 44
+     },
+     {
+      "el": 5,
+      "t": 60,
+      "tag": "span",
+      "text": true,
+      "h": 103,
+      "fs": 44
+     },
+     {
+      "el": 6,
+      "t": 90,
+      "tag": "span",
+      "text": true,
+      "h": 103,
+      "fs": 44
+     },
+     {
+      "el": 7,
+      "t": 120,
+      "tag": "span",
+      "text": true,
+      "h": 103,
+      "fs": 44
+     },
+     {
+      "el": 8,
+      "t": 150,
+      "tag": "span",
+      "text": true,
+      "h": 103,
+      "fs": 44
+     },
+     {
+      "el": 9,
+      "t": 180,
+      "tag": "span",
+      "text": true,
+      "h": 103,
+      "fs": 44
+     },
+     {
+      "el": 10,
+      "t": 210,
+      "tag": "span",
+      "text": true,
+      "h": 103,
+      "fs": 44
+     },
+     {
+      "el": 11,
+      "t": 400,
+      "tag": "div",
+      "text": true,
+      "h": 40,
+      "fs": 16
+     }
+    ],
+    "what": "9 items rises 20px",
+    "clipAt": 0.18,
+    "phase": "load",
+    "clip": "moment-2.webm"
+   }
+  ],
+  "loops": [
+   {
+    "name": "fades in",
+    "duration": 1000,
+    "easing": "ease",
+    "dom": "o",
+    "props": {
+     "o": [
+      0,
+      1
+     ]
+    },
+    "ambient": true
+   }
+  ],
+  "ambient": null,
+  "from": "linear.app",
+  "media": [],
+  "scrub": [
+   {
+    "el": 2,
+    "ch": "ty",
+    "from": 40,
+    "to": 0,
+    "css": true,
+    "range": "none → none",
+    "timeline": "ScrollTimeline",
+    "score": 2,
+    "samples": [
+     [
+      0,
+      0
+     ],
+     [
+      0.05,
+      0.05
+     ],
+     [
+      0.1,
+      0.1
+     ],
+     [
+      0.15,
+      0.15
+     ],
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.25,
+      0.25
+     ],
+     [
+      0.3,
+      0.3
+     ],
+     [
+      0.35,
+      0.35
+     ],
+     [
+      0.4,
+      0.4
+     ],
+     [
+      0.45,
+      0.45
+     ],
+     [
+      0.5,
+      0.5
+     ],
+     [
+      0.55,
+      0.55
+     ],
+     [
+      0.6,
+      0.6
+     ],
+     [
+      0.65,
+      0.65
+     ],
+     [
+      0.7,
+      0.7
+     ],
+     [
+      0.75,
+      0.75
+     ],
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.85,
+      0.85
+     ],
+     [
+      0.9,
+      0.9
+     ],
+     [
+      0.95,
+      0.95
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "tag": "div",
+    "x": 718,
+    "y": 761,
+    "w": 694,
+    "h": 225
+   }
+  ],
+  "pins": [],
+  "scrollFrom": "linear.app"
+ },
+ "controls": [
+  {
+   "kind": "link",
+   "nav": true,
+   "w": 71,
+   "h": 32,
+   "icon": false,
+   "style": {
+    "font": "400 13px/19.5px Inter",
+    "fam": "Inter",
+    "size": "13px",
+    "weight": "400",
+    "ls": "normal",
+    "tt": "none",
+    "color": "rgb(138, 143, 152)",
+    "bg": "rgba(0, 0, 0, 0)",
+    "bgImage": "none",
+    "border": "0px none rgb(138, 143, 152)",
+    "radius": "9999px",
+    "pad": "0px 12px 0px 12px",
+    "shadow": "none",
+    "deco": "none"
+   },
+   "hover": {
+    "color": "rgb(247, 248, 248)",
+    "backgroundColor": "rgba(255, 255, 255, 0.08)",
+    "borderTopColor": "rgb(247, 248, 248)"
+   },
+   "press": {},
+   "transition": {
+    "prop": "color, background",
+    "dur": "0.1s",
+    "ease": "cubic-bezier(0.25, 0.46, 0.45, 0.94)"
+   }
+  },
+  {
+   "kind": "filled",
+   "nav": true,
+   "w": 72,
+   "h": 32,
+   "icon": false,
+   "style": {
+    "font": "510 13px/32px Inter",
+    "fam": "Inter",
+    "size": "13px",
+    "weight": "510",
+    "ls": "normal",
+    "tt": "none",
+    "color": "rgb(8, 9, 10)",
+    "bg": "rgb(229, 229, 230)",
+    "bgImage": "none",
+    "border": "1px solid rgb(229, 229, 230)",
+    "radius": "9999px",
+    "pad": "0px 12px 0px 12px",
+    "shadow": "rgba(0, 0, 0, 0) 0px 8px 2px 0px, rgba(0, 0, 0, 0.01) 0px 5px 2px 0px, rgba(0, 0, 0, 0.04) 0px 3px 2px 0px, rgba(0, 0, 0, 0.07) 0px 1px 1px 0px, rgba(0, 0, 0, 0.08) 0px 0px 1px 0px",
+    "deco": "none"
+   },
+   "hover": {
+    "backgroundColor": "rgb(255, 255, 255)"
+   },
+   "press": {
+    "transform": "matrix(0.972195, 0, 0, 0.972195, 0, 0)"
+   },
+   "transition": {
+    "prop": "border, background-color, color, box-shadow, opacity, filter, transform",
+    "dur": "0.16s",
+    "ease": "cubic-bezier(0.25, 0.46, 0.45, 0.94)"
+   }
+  },
+  {
+   "kind": "filled",
+   "nav": false,
+   "w": 113,
+   "h": 40,
+   "icon": false,
+   "style": {
+    "font": "510 15px/40px Inter",
+    "fam": "Inter",
+    "size": "15px",
+    "weight": "510",
+    "ls": "normal",
+    "tt": "none",
+    "color": "rgb(8, 9, 10)",
+    "bg": "rgb(229, 229, 230)",
+    "bgImage": "none",
+    "border": "1px solid rgb(229, 229, 230)",
+    "radius": "9999px",
+    "pad": "0px 16px 0px 16px",
+    "shadow": "rgba(0, 0, 0, 0) 0px 8px 2px 0px, rgba(0, 0, 0, 0.01) 0px 5px 2px 0px, rgba(0, 0, 0, 0.04) 0px 3px 2px 0px, rgba(0, 0, 0, 0.07) 0px 1px 1px 0px, rgba(0, 0, 0, 0.08) 0px 0px 1px 0px",
+    "deco": "none"
+   },
+   "hover": {
+    "backgroundColor": "rgb(255, 255, 255)"
+   },
+   "press": {
+    "transform": "matrix(0.972201, 0, 0, 0.972201, 0, 0)"
+   },
+   "transition": {
+    "prop": "border, background-color, color, box-shadow, opacity, filter, transform",
+    "dur": "0.16s",
+    "ease": "cubic-bezier(0.25, 0.46, 0.45, 0.94)"
+   }
+  }
+ ],
+ "imagery": 0.02
+}

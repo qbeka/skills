@@ -1,0 +1,11 @@
+{
+  "name": "better-extract-taste-scripts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test --test-concurrency=3 test/*.test.mjs && node --test test/cheats/*.test.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.57.0"
+  }
+}

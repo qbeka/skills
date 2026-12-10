@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · quiet notebook</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style id="taste-tokens">
+:root {
+  --taste-ground:   #fdfdfc;                                        /* 93%, page */
+  --taste-ink:      #21201c;                                        /* 2%, headings, body */
+  --taste-ink-soft: #63635e;                                        /* 2%, secondary text */
+  --taste-line:     #e9e9e7;                                        /* 3%, 1px borders */
+  --taste-sans:     "Inter", system-ui, sans-serif;                 /* Inter */
+  --taste-features: "cv01", "ss03";                                 /* font-feature-settings on body */
+  --taste-radius:   8px;                                            /* controls */
+  --taste-measure:  692px;                                          /* content width */
+  --taste-gap:      8px;                                            /* between items */
+  --taste-ease:     var(--taste-spring);                            /* entrances, exact */
+  --taste-spring:   linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1); /* spring as linear() */
+  --taste-enter:    550ms;                                          /* entrance duration */
+}
+</style>
+<script src="canvas.js"></script>
+</head>
+<body data-theme="light">
+<script type="application/json" id="taste-data">{"name":"quiet notebook","refs":[{"ref":"https://emilkowal.ski","kind":"url","w":100,"i":0,"size":[1440,900],"ground":"#fdfdfc","dark":false,"slug":"emilkowal-ski","shots":{"source":"source.png","video":"source.webm","pages":["page-1.jpg","page-2.jpg"],"film":[[0,3.08,0],[3.08,3.48,750],[3.48,3.54,80],[3.54,3.61,240],[3.61,3.68,400],[3.68,3.74,560],[3.74,3.81,720]]},"videoStart":null,"s":{"structure":0.7,"ink":0.878,"accent":0,"display":0,"body":0.7,"measure":1,"motion":0.238,"scroll":0,"shape":1,"density":1},"L":{"ground":0.994,"ink":0.243},"nameHash":["9cba06a2f7309243"]}],"dark":false,"film":null,"owner":{"structure":0,"ink":0,"accent":null,"display":null,"body":0,"measure":0,"motion":0,"scroll":null,"shape":0,"density":0},"diff":null,"shared":[],"facets":null}</script>
+<!-- generated from taste.json and taste.md by taste.mjs: edit taste.md, not these -->
+<template id="brief" data-auto data-name="Taste · quiet notebook" data-w="560" data-col="1">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .wrap { padding: 36px 36px 32px; }
+  h1 { margin: 0 0 18px; font: 400 16px/1.5 'Inter', system-ui, sans-serif; letter-spacing: 0em; font-size: 36px; line-height: 1.02; text-wrap: balance; }
+  .feels { margin: 0 0 26px; font-size: 17px; line-height: 1.45; color: var(--taste-ink); text-wrap: pretty; max-width: 30em; }
+  ol { margin: 0; padding: 18px 0 0; list-style: none; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); display: grid; gap: 9px; counter-reset: r; }
+  li { counter-increment: r; display: grid; grid-template-columns: 22px 1fr; font-size: 13px; line-height: 1.45; color: var(--taste-ink-soft, var(--taste-ink)); }
+  li::before { content: counter(r, decimal-leading-zero); font-variant-numeric: tabular-nums; opacity: .55; font-size: 11px; padding-top: 1px; }
+  .avoid { margin-top: 16px; font-size: 13px; color: var(--taste-ink-soft, var(--taste-ink)); }
+  .avoid b { font-weight: 500; color: var(--taste-ink); }
+  .w { display: flex; gap: 6px; margin-top: 26px; }
+  .w span { display: grid; gap: 7px; font-size: 12px; color: var(--taste-ink-soft, var(--taste-ink)); font-variant-numeric: tabular-nums; }
+  .w i { display: block; height: 3px; border-radius: 2px; }
+  .w b { font-weight: 500; color: var(--taste-ink); }
+  .one { margin-top: 24px; }
+</style>
+<div class="wrap">
+  <h1>quiet notebook</h1>
+  <p class="feels">quiet and literate; one narrow column of 16px text, two greys and almost nothing else</p>
+  <ol><li>Every line is 16/24; hierarchy comes from ink (#21201c titles, #63635e text), never from size or weight above 500</li><li>One left-aligned column 692px wide, centred in the page; nothing breaks out of it, not even media</li><li>Sections sit about 6× the 24px line apart; a title and its one-line description stack with 0 gap</li><li>Links are underlined in --taste-line, 1px, with the text in ink; hover changes nothing but the cursor</li><li>The page fades in once in 550ms on the spring; no stagger, no movement on scroll</li></ol>
+  <div class="avoid"><b>Avoid</b> Cards, borders around content, icons, images in the flow, colour, bold, centred text, hover motion</div>
+  <div class="cap one">emilkowal.ski</div>
+</div>
+</template>
+<template id="source-1" data-auto data-name="Source · emilkowal.ski" data-w="560" data-col="1">
+<style>
+  :host { display: block; background: #fdfdfc; }
+  .m { position: relative; width: 100%; height: 350px; overflow: hidden; }
+  img, video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; background: #fff0; }
+  .missing { position: absolute; inset: 0; display: grid; place-items: center; font: 12px system-ui; color: #888; background: #f4f4f2; }
+  .missing[hidden] { display: none; }
+</style>
+<div class="m"><video src="capture/emilkowal-ski/source.webm" poster="capture/emilkowal-ski/source.png" autoplay muted loop playsinline></video><div class="missing" hidden>source not on disk</div></div>
+</template>
+<template id="palette" data-auto data-name="Palette · 4 colours, no accent" data-w="640" data-col="2">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .wrap { padding: 28px; }
+  .strip { display: flex; gap: 3px; height: 148px; }
+  .strip div { flex: none; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(127,127,127,.2); }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 16px; margin-top: 22px; }
+  .k { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
+  .k i { width: 30px; height: 30px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(127,127,127,.22); }
+  .k b { display: block; font: 500 13px/16px var(--taste-mono, var(--taste-sans)); letter-spacing: 0; color: var(--taste-ink); }
+  .k span { display: block; font-size: 12px; line-height: 16px; color: var(--taste-ink-soft, var(--taste-ink)); }
+</style>
+<div class="wrap"><div class="strip"><div data-share="0.93" style="width:534.8px;background:var(--taste-ground)"></div><div data-share="0.03" style="width:17.3px;background:var(--taste-line)"></div><div data-share="0.02" style="width:11.5px;background:var(--taste-ink)"></div><div data-share="0.02" style="width:11.5px;background:var(--taste-ink-soft)"></div></div><div class="keys"><div class="k"><i style="background: var(--taste-ground)"></i><div><b>#fdfdfc</b><span>ground · 93%</span><span>page</span></div></div><div class="k"><i style="background: var(--taste-line)"></i><div><b>#e9e9e7</b><span>line · 3%</span><span>1px borders</span></div></div><div class="k"><i style="background: var(--taste-ink)"></i><div><b>#21201c</b><span>ink · 2%</span><span>headings, body</span></div></div><div class="k"><i style="background: var(--taste-ink-soft)"></i><div><b>#63635e</b><span>ink-soft · 2%</span><span>secondary text</span></div></div></div></div>
+</template>
+<template id="surfaces" data-auto data-name="Corners and depth · 8px controls, 8px cards" data-w="560" data-col="1">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .b1, .b2 { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; transition: background-color var(--taste-hover, 150ms ease), color var(--taste-hover, 150ms ease), box-shadow var(--taste-hover, 150ms ease), transform 120ms cubic-bezier(.2,.8,.2,1); }
+  .b1:focus-visible, .b2:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+  .b1 { font: 500 14px/1 var(--taste-sans); padding: 11px 16px; border-radius: var(--taste-radius, 8px); border: 1px solid transparent; background: var(--taste-ink); color: var(--taste-ground); }
+  .b2 { font: 400 14px/1.15 var(--taste-sans); letter-spacing: 0; text-transform: none; color: var(--taste-ink); background: rgba(0, 0, 0, 0);  border: 0; border-radius: 0px; padding: 0px 0px 0px 0px; box-shadow: none; text-decoration: underline; }
+  .b1, .b2 { border-radius: var(--taste-radius) !important; }
+  .g { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; padding: 28px; align-items: start; }
+  .card { background: var(--taste-surface, var(--taste-ground)); border-radius: var(--taste-radius-card, var(--taste-radius)); box-shadow: var(--taste-shadow, none); border: 1px solid var(--taste-line, rgba(127,127,127,.25)); padding: 18px; display: grid; gap: 12px; }
+  .card .t { font-weight: 500; font-size: 15px; line-height: 1.3; color: var(--taste-ink); }
+  .card .m { height: 72px; border-radius: calc(var(--taste-radius-card, var(--taste-radius)) * .6); background: var(--taste-surface-2, var(--taste-band, rgba(127,127,127,.12))); }
+  .field { display: flex; align-items: center; height: 38px; padding: 0 12px; border-radius: var(--taste-radius); border: 1px solid var(--taste-line, rgba(127,127,127,.3)); background: var(--taste-ground); color: var(--taste-ink-soft, var(--taste-ink)); font-size: 14px; }
+  .col { display: grid; gap: 12px; justify-items: start; }
+  .tag { font-size: 12px; padding: 4px 10px; border-radius: var(--taste-radius); background: var(--taste-surface-2, rgba(127,127,127,.12)); color: var(--taste-ink); }
+</style>
+<div class="g">
+  <div class="card"><div class="m"></div><div class="t">Why the drawer feels heavy</div><span class="cap">card · 8px · line only</span></div>
+  <div class="col"><button class="b1" type="button" >Read it</button><button class="b2" type="button">Why the drawer feels heavy</button><div class="field">Notes on small details</div><span class="tag">Essay</span><span class="cap">controls · 8px</span></div>
+</div>
+</template>
+<template id="fonts" data-auto data-name="Fonts · Inter" data-w="640" data-col="2">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .f { padding: 28px; display: grid; grid-template-columns: auto 1fr; gap: 4px 26px; align-items: end; }
+  .f + .f { border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); }
+  .aa { font-size: 112px; line-height: 1; letter-spacing: -0.03em; margin-bottom: -.12em; }
+  .meta b { display: block; font-weight: 500; font-size: 15px; font-family: var(--taste-sans); }
+  .meta span { font: 12px/16px var(--taste-sans); color: var(--taste-ink-soft, var(--taste-ink)); }
+  .set { margin-top: 10px; font-size: 15px; line-height: 22px; padding-bottom: 2px; color: var(--taste-ink-soft, var(--taste-ink)); word-break: break-all; }
+  .ws { grid-column: 1 / -1; margin-top: 20px; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); }
+  .ws div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--taste-line, rgba(127,127,127,.2)); font-size: 21px; letter-spacing: -0.01em; }
+  .ws div:last-child { border-bottom: 0; padding-bottom: 0; }
+  .ws em { font-style: inherit; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; padding-bottom: .15em; }
+  .ws span { font: 400 12px var(--taste-sans); letter-spacing: 0; color: var(--taste-ink-soft, var(--taste-ink)); white-space: nowrap; }
+</style>
+<div class="f" style="font-family:'Inter', system-ui">
+  <div class="aa" style="font-weight:500">Aa</div>
+  <div class="meta"><b>Inter</b><span>open, used as is</span><div class="set">ABCDEFGHIJKLM abcdefghijklm 0123456789</div></div>
+  <div class="ws"><div style="font-weight:400"><em>A short essay about easing, written slowly and read in one sitting.</em><span>400 · body</span></div><div style="font-weight:500"><em>A short essay about easing, written slowly and read in one sitting.</em><span>500 · small</span></div></div>
+</div>
+</template>
+<template id="type" data-auto data-name="Type scale · 2 styles, body to small" data-w="720" data-col="2">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .row { display: grid; grid-template-columns: 1fr 170px; align-items: baseline; gap: 20px; padding: 16px 28px; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); }
+  .row:first-child { border-top: 0; padding-top: 28px; }
+  .row:last-child { padding-bottom: 28px; }
+  .s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--taste-ink); padding: .06em 0 .16em; line-height: 1.3 !important; }
+  .cap { text-align: right; }
+</style>
+<div class="row"><span class="s" style="font: 400 14px/1.5 'Inter', system-ui, sans-serif; letter-spacing: 0em;">A short essay about easing, written slowly and read in one sitting.</span><span class="cap">body · 400 · 16/24 · 0 · shown 88%</span></div><div class="row"><span class="s" style="font: 500 14px/1.65 'Inter', system-ui, sans-serif; letter-spacing: 0em;">Essay</span><span class="cap">small · 500 · 14/23 · 0</span></div>
+</template>
+<template id="motion-enter" data-auto data-name="Motion · enter, one move" data-w="560" data-col="3">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .stage { position: relative; height: 280px; overflow: hidden; background: var(--taste-ground); }
+  .foot { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; padding: 16px 20px; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); background: var(--taste-ground); }
+  .plot .ax { stroke: var(--taste-line, rgba(127,127,127,.3)); stroke-width: 1; fill: none; stroke-dasharray: 2 3; }
+  .plot .cv { stroke: var(--taste-ink); stroke-opacity: .35; stroke-width: 2; fill: none; }
+  .plot .dots { fill: var(--taste-ink); }
+  .nums { display: flex; gap: 22px; }
+  .nums div { display: grid; gap: 2px; }
+  .nums b { font-weight: 500; font-size: 22px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--taste-ink); line-height: 1.1; }
+  .ease { margin-top: 6px; font: 11px/14px var(--taste-mono, ui-monospace, monospace); color: var(--taste-ink-soft, var(--taste-ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 330px; }
+  .pause { position: absolute; right: 10px; top: 10px; z-index: 2; font: 500 11px var(--taste-sans); color: var(--taste-ink-soft, var(--taste-ink)); background: var(--taste-ground); border: 1px solid var(--taste-line, rgba(127,127,127,.25)); border-radius: 999px; padding: 4px 9px; cursor: pointer; opacity: 0; transition: opacity 160ms; }
+  :host(:hover) .pause, .pause:focus-visible { opacity: 1; }
+  .pause:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+  .b1, .b2 { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; transition: background-color var(--taste-hover, 150ms ease), color var(--taste-hover, 150ms ease), box-shadow var(--taste-hover, 150ms ease), transform 120ms cubic-bezier(.2,.8,.2,1); }
+  .b1:focus-visible, .b2:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+  .b1 { font: 500 14px/1 var(--taste-sans); padding: 11px 16px; border-radius: var(--taste-radius, 8px); border: 1px solid transparent; background: var(--taste-ink); color: var(--taste-ground); }
+  .b2 { font: 400 14px/1.15 var(--taste-sans); letter-spacing: 0; text-transform: none; color: var(--taste-ink); background: rgba(0, 0, 0, 0);  border: 0; border-radius: 0px; padding: 0px 0px 0px 0px; box-shadow: none; text-decoration: underline; }
+  .hero { position: absolute; inset: 0; padding: 40px 36px; display: flex; flex-direction: column; gap: 14px; justify-content: center; }
+  .it { will-change: transform, opacity; }
+  .h { color: var(--taste-ink); text-wrap: balance; max-width: 11em; }
+  .p { color: var(--taste-ink-soft, var(--taste-ink)); max-width: 30em; font-size: min(16px, 1em); }
+  .lab { color: var(--taste-ink-soft, var(--taste-ink)); }
+  .row { display: flex; gap: 10px; margin-top: 6px; }
+</style>
+<div class="stage"><button class="pause" type="button">Pause</button><div class="hero">
+    <div data-anim="{&quot;from&quot;:{&quot;opacity&quot;:0,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;to&quot;:{&quot;opacity&quot;:1,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;d&quot;:550,&quot;e&quot;:&quot;linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1)&quot;,&quot;delay&quot;:500,&quot;cycle&quot;:3290,&quot;tok&quot;:&quot;enter&quot;}" class="it h" style="">Why the drawer feels heavy</div>
+    <div data-anim="{&quot;from&quot;:{&quot;opacity&quot;:0,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;to&quot;:{&quot;opacity&quot;:1,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;d&quot;:550,&quot;e&quot;:&quot;linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1)&quot;,&quot;delay&quot;:570,&quot;cycle&quot;:3290,&quot;tok&quot;:&quot;enter&quot;}" class="it p" style="font: 400 16px/1.5 'Inter', system-ui, sans-serif; letter-spacing: 0em;">A short essay about easing, written slowly and read in one sitting.</div>
+    <div data-anim="{&quot;from&quot;:{&quot;opacity&quot;:0,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;to&quot;:{&quot;opacity&quot;:1,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;d&quot;:550,&quot;e&quot;:&quot;linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1)&quot;,&quot;delay&quot;:640,&quot;cycle&quot;:3290,&quot;tok&quot;:&quot;enter&quot;}" class="it row"><button class="b1" type="button" >Read it</button><button class="b2" type="button">Why the drawer feels heavy</button></div>
+</div></div>
+<div class="foot"><svg class="plot" viewBox="0 0 132 84" width="132" height="84" aria-hidden="true"><path class="ax" d="M8 74H124M8 12H124"/><path class="cv" d="M8.0 74.0L10.4 72.2L12.8 70.3L15.3 66.6L17.7 62.8L20.1 58.4L22.5 54.1L24.9 49.9L27.3 45.8L29.8 42.1L32.2 38.5L34.6 35.4L37.0 32.4L39.4 29.9L41.8 27.5L44.3 25.6L46.7 23.7L49.1 22.2L51.5 20.7L53.9 19.6L56.3 18.4L58.8 17.6L61.2 16.7L63.6 16.1L66.0 15.5L68.4 15.0L70.8 14.5L73.3 14.1L75.7 13.8L78.1 13.6L80.5 13.3L82.9 13.1L85.3 12.9L87.8 12.8L90.2 12.7L92.6 12.6L95.0 12.5L97.4 12.4L99.8 12.4L102.3 12.3L104.7 12.2L107.1 12.2L109.5 12.2L111.9 12.2L114.3 12.1L116.8 12.1L119.2 12.1L121.6 12.0L124.0 12.0"/><g class="dots"></g></svg><div><div class="nums"><div><b>550ms</b><span class="cap">duration</span></div></div><div class="ease">spring, as linear() · exact</div></div></div>
+</template>
+<template id="controls" data-auto data-name="Controls · link, every state" data-w="640" data-col="3">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .g { padding: 26px 26px 22px; display: grid; gap: 0; }
+  .r, .hd { display: grid; grid-template-columns: 84px repeat(4, 96px); align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); }
+  .hd { border-top: 0; padding-top: 0; }
+  .r.dk { background: #111; margin: 0 -26px; padding: 12px 26px; }
+  .r.dk .cap { color: rgba(255,255,255,.6); }
+  button { cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; width: max-content; }
+  button:focus-visible, .is-focus { outline: 2px solid var(--taste-accent, var(--taste-ink)); outline-offset: 2px; }
+  .c0 { font: 400 14px/1.15 var(--taste-sans); letter-spacing: 0; text-transform: none; color: var(--taste-ink); background: rgba(0, 0, 0, 0);  border: 0; border-radius: 0px; padding: 2px 0; box-shadow: none; text-decoration: underline;  }
+  .c0:hover, .c0.is-hover {  background: color-mix(in oklab, var(--taste-line, transparent) 84%, var(--taste-ink)); }
+  .c0:active, .c0.is-press {  background: color-mix(in oklab, var(--taste-line, transparent) 84%, var(--taste-ink)); background: color-mix(in oklab, var(--taste-line, transparent) 72%, var(--taste-ink)); scale: 0.98; }
+</style>
+<div class="g"><div class="hd"><span></span><span class="cap">rest</span><span class="cap">hover</span><span class="cap">press</span><span class="cap">focus</span></div><div class="r"><span class="cap">link</span><div><button type="button" class="c0 ">Read it</button></div><div><button type="button" class="c0 is-hover">Read it</button></div><div><button type="button" class="c0 is-press">Read it</button></div><div><button type="button" class="c0 is-focus">Read it</button></div></div></div>
+</template>
+<!-- your pieces: kept when the canvas is rebuilt -->
+<template id="signature" data-name="Signature · one essay in the single column, fading in on the spring" data-w="960" data-col="4">
+<style>
+  :host { display: block; background: var(--taste-ground); color: var(--taste-ink-soft); font: 400 16px/24px var(--taste-sans); font-feature-settings: var(--taste-features); -webkit-font-smoothing: antialiased; }
+  .page { width: 692px; margin: 0 auto; padding: 72px 0 88px; animation: in var(--taste-enter) var(--taste-spring) both; animation-delay: 200ms; }
+  h1 { margin: 0; font: inherit; color: var(--taste-ink); }
+  .when { display: block; }
+  .body { margin-top: 72px; display: grid; gap: 24px; }
+  p { margin: 0; text-wrap: pretty; }
+  dl { margin: 0; display: grid; grid-template-columns: 120px 1fr; row-gap: 0; }
+  dt { color: var(--taste-ink); }
+  dd { margin: 0; }
+  a { color: var(--taste-ink); text-decoration: underline; text-decoration-color: var(--taste-line); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; border-radius: 2px; }
+  .next { margin-top: 144px; }
+  .next h2 { margin: 0 0 24px; font: inherit; color: var(--taste-ink); }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; }
+  ol span { display: block; }
+  @keyframes in { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .page { animation: none; } }
+</style>
+<article class="page">
+  <h1>Why the drawer feels heavy</h1><span class="when">Essay, read in four minutes</span>
+  <div class="body">
+    <p>A drawer that opens in the same time it closes feels slow on the way out, because by then you have already decided.</p>
+    <dl><dt>Open</dt><dd>320ms on a soft spring</dd><dt>Close</dt><dd>180ms, no overshoot</dd><dt>Settle</dt><dd>whatever the hand left behind</dd></dl>
+    <p>So the close is cut almost in half, and the spring only gets a say when a <a href="#drag">drag</a> hands it some speed.</p>
+  </div>
+  <section class="next"><h2>Further in the notebook</h2><ol>
+    <li><a href="#a">Easing you can hear</a><span>On sound designers and curves</span></li>
+    <li><a href="#b">The tooltip that waits</a><span>Delay as a kindness</span></li>
+    <li><a href="#c">Two greys are enough</a><span>Hierarchy without size</span></li>
+  </ol></section>
+</article>
+</template>
+<script>
+  taste.setup('signature', (root) => {
+    // replay the one-time fade every few seconds so the canvas shows it
+    const page = root.querySelector('.page')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const id = setInterval(() => { page.style.animation = 'none'; void page.offsetWidth; page.style.animation = '' }, 5200)
+    return () => clearInterval(id)
+  })
+</script>
+<!-- end of your pieces -->
+<template id="proof" data-auto data-name="Application · proof screen, built from taste.md alone" data-w="960" data-col="4">
+<style>
+  :host { display: block; background: var(--taste-ground); }
+  .f { width: 960px; height: 600px; overflow: hidden; }
+  iframe { width: 1440px; height: 900px; border: 0; transform: scale(0.6667); transform-origin: 0 0; display: block; }
+</style>
+<div class="f"><iframe src="proof.html" title="Proof screen" loading="eager"></iframe></div>
+</template>
+</body>
+</html>

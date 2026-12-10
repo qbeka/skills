@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drift · Sheet</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root {
+  --taste-ground:   #fdfdfc;
+  --taste-ink:      #21201c;
+  --taste-ink-soft: #63635e;
+  --taste-line:     #e9e9e7;
+  --taste-sans:     "Inter", system-ui, sans-serif;
+  --taste-features: "cv01", "ss03";
+  --taste-radius:   8px;
+  --taste-ease:     var(--taste-spring);
+  --taste-spring:   linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1);
+  --taste-enter:    550ms;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--taste-ground); color: var(--taste-ink-soft); font: 400 16px/24px var(--taste-sans); font-feature-settings: var(--taste-features); -webkit-font-smoothing: antialiased; overflow: hidden; }
+.app { width: 1440px; height: 900px; display: grid; grid-template-columns: 248px 600px 1fr; }
+aside { padding: 64px 0 0 48px; display: grid; align-content: start; gap: 40px; }
+.who b { display: block; font-weight: 400; color: var(--taste-ink); }
+nav { display: grid; gap: 4px; font-size: 14px; line-height: 20px; }
+nav span { color: var(--taste-ink); margin-bottom: 6px; }
+nav a { color: var(--taste-ink-soft); text-decoration: none; padding: 4px 0; }
+nav a.on { color: var(--taste-ink); text-decoration: underline 1px var(--taste-line); text-underline-offset: 4px; }
+main { padding: 64px 0 0 24px; animation: in var(--taste-enter) var(--taste-ease) both; }
+@keyframes in { from { opacity: 0; } }
+h1 { font: inherit; color: var(--taste-ink); margin: 0 0 8px; }
+.lede { margin: 0 0 40px; }
+h2 { font: inherit; color: var(--taste-ink); margin: 40px 0 16px; }
+p { margin: 0 0 16px; text-wrap: pretty; }
+a { color: var(--taste-ink); text-decoration: underline 1px var(--taste-line); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+pre { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--taste-line); border-radius: var(--taste-radius); font: 400 13px/20px ui-monospace, monospace; color: var(--taste-ink); overflow: hidden; }
+pre i { font-style: normal; color: var(--taste-ink-soft); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
+td { padding: 9px 0; border-top: 1px solid var(--taste-line); vertical-align: top; }
+td:first-child { color: var(--taste-ink); width: 150px; font: 400 13px/20px ui-monospace, monospace; }
+td:last-child { text-align: right; color: var(--taste-ink-soft); }
+.demo { padding: 64px 48px 0 64px; display: grid; align-content: start; gap: 16px; }
+.cap { font-size: 14px; line-height: 20px; display: flex; justify-content: space-between; }
+.cap b { font-weight: 400; color: var(--taste-ink); }
+.phone { position: relative; height: 620px; border: 1px solid var(--taste-line); border-radius: calc(var(--taste-radius) * 2); overflow: hidden; }
+.list { padding: 20px; display: grid; gap: 0; font-size: 14px; line-height: 20px; }
+.list div { display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--taste-line); }
+.list div:first-child { border-top: 0; }
+.list b { font-weight: 400; color: var(--taste-ink); }
+.scrim { position: absolute; inset: 0; background: var(--taste-ink); opacity: .06; animation: fade var(--taste-enter) var(--taste-ease) 300ms both; }
+@keyframes fade { from { opacity: 0; } }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 330px; background: var(--taste-ground); border-top: 1px solid var(--taste-line); border-radius: calc(var(--taste-radius) * 2) calc(var(--taste-radius) * 2) 0 0; padding: 12px 20px 20px; animation: up var(--taste-enter) var(--taste-spring) 300ms both; }
+@keyframes up { from { transform: translateY(100%); } }
+.grip { width: 36px; height: 4px; border-radius: calc(var(--taste-radius) / 2); background: var(--taste-line); margin: 0 auto 20px; }
+.sheet h3 { font: inherit; color: var(--taste-ink); margin: 0 0 4px; }
+.sheet p { font-size: 14px; line-height: 20px; margin-bottom: 20px; }
+.opts { display: grid; gap: 8px; }
+.opts button { font: 400 14px/20px var(--taste-sans); text-align: left; color: var(--taste-ink); background: var(--taste-ground); border: 1px solid var(--taste-line); border-radius: var(--taste-radius); padding: 10px 12px; display: flex; justify-content: space-between; cursor: pointer; }
+.opts button span { color: var(--taste-ink-soft); }
+.opts .go { background: var(--taste-ink); color: var(--taste-ground); border-color: var(--taste-ink); justify-content: center; margin-top: 4px; }
+.toast { position: absolute; left: 16px; right: 16px; top: 16px; padding: 10px 14px; border: 1px solid var(--taste-line); border-radius: var(--taste-radius); background: var(--taste-ground); font-size: 14px; line-height: 20px; display: flex; justify-content: space-between; animation: drop var(--taste-enter) var(--taste-spring) 650ms both; }
+.toast b { font-weight: 400; color: var(--taste-ink); }
+@keyframes drop { from { transform: translateY(-140%); opacity: 0; } }
+.note { font-size: 14px; line-height: 20px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="who"><b>Drift</b>Gestures for the web</div>
+    <nav><span>Guide</span><a href="#">Install</a><a href="#">Snap points</a><a class="on" href="#">Sheet</a><a href="#">Toast</a><a href="#">Reduced motion</a></nav>
+    <nav><span>Notes</span><a href="#">Changelog</a><a href="#">Letters</a></nav>
+  </aside>
+  <main>
+    <h1>Sheet</h1>
+    <p class="lede">A drawer that follows the thumb and settles with the same spring every time.</p>
+    <pre><i>import</i> { Sheet } <i>from</i> 'drift'
+
+&lt;Sheet snap={[0.4, 1]} onSettle={save}&gt;
+  &lt;Sheet.Grip /&gt;
+  &lt;Filters /&gt;
+&lt;/Sheet&gt;</pre>
+    <p>The sheet keeps the speed of a flick, so a fast throw lands on the far snap point and a slow one stays close. Release it anywhere and it finishes in 550ms.</p>
+    <h2>Props</h2>
+    <table>
+      <tr><td>snap</td><td>Fractions of the screen to rest on</td><td>[1]</td></tr>
+      <tr><td>dismissible</td><td>Drag past the lowest point to close</td><td>true</td></tr>
+      <tr><td>onSettle</td><td>Called once the spring comes to rest</td><td>none</td></tr>
+      <tr><td>modal</td><td>Dim the page and trap focus</td><td>true</td></tr>
+    </table>
+    <h2>Accessibility</h2>
+    <p>Escape closes it, focus returns to the button that opened it, and with motion reduced it appears without travel.</p>
+  </main>
+  <section class="demo">
+    <div class="cap"><b>Live</b><span>550ms, measured spring</span></div>
+    <div class="phone">
+      <div class="list"><div><b>Coffee in Kyoto</b><span>¥640</span></div><div><b>Train to Nara</b><span>¥760</span></div><div><b>Deer crackers</b><span>¥200</span></div><div><b>Bookshop, Sanjo</b><span>¥2,310</span></div><div><b>Lunch</b><span>¥1,150</span></div><div><b>Temple entry</b><span>¥500</span></div></div>
+      <div class="scrim"></div>
+      <div class="toast" role="status"><b>Filters saved</b><span>Undo</span></div>
+      <div class="sheet"><div class="grip"></div><h3>Filter spending</h3><p>Pick what to show this week.</p>
+        <div class="opts"><button type="button">Food <span>3</span></button><button type="button">Travel <span>2</span></button><button type="button">Books <span>1</span></button><button class="go" type="button">Show 6 items</button></div>
+      </div>
+    </div>
+    <p class="note">The sheet rises and the toast drops on the spring above; nothing else moves.</p>
+  </section>
+</div>
+</body>
+</html>

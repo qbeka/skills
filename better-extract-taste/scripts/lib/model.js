@@ -1,0 +1,566 @@
+import { remoteFontName } from './fontname.js'
+import { assign, owned, FACETS } from './assign.js'
+// capture.json → one ref's taste (palette by role, type, fonts, shape, space, motion), then blend refs by weight.
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { parse, hex, dist, chroma, light, contrast, over, oklab, fromOklab } from './color.js'
+import { bezier, easingFn, median } from './fit.js'
+
+const FONTS = JSON.parse(readFileSync(new URL('./fonts.json', import.meta.url)))
+const SYSTEM = /^(system-ui|-apple-system|blinkmacsystemfont|sf pro( text| display)?|\.sf ns.*|segoe ui|helvetica neue|helvetica|arial|roboto|ui-sans-serif|sans-serif)$/i
+const MONO_SYS = /^(ui-monospace|sfmono-regular|sf mono|menlo|monaco|consolas|courier new|courier|monospace)$/i
+// the operating system's own UI faces: never on the web, so never measured (a page asking for them renders a fallback)
+const OS_FACE = /^(system-ui|-apple-system|blinkmacsystemfont|sf pro( text| display| rounded)?|sf compact.*|\.sf ns.*|segoe ui( variable)?|ui-sans-serif|ui-rounded|sfmono-regular|sf mono|ui-monospace|new york.*|ui-serif)$/i
+// named swaps for faces that cannot be measured from the page: the open face nearest in build and tracking
+const KNOWN = { 'sf pro': 'Inter', 'sf pro text': 'Inter', 'sf pro display': 'Inter', 'sf pro rounded': 'Nunito', '-apple-system': 'Inter', blinkmacsystemfont: 'Inter', 'system-ui': 'Inter', 'ui-sans-serif': 'Inter', 'segoe ui': 'Inter', 'segoe ui variable': 'Inter', 'sf mono': 'JetBrains Mono', sfmono_regular: 'JetBrains Mono', 'sfmono-regular': 'JetBrains Mono', 'ui-monospace': 'JetBrains Mono', 'new york': 'Newsreader', 'ui-serif': 'Newsreader' }
+const r3 = (v) => Math.round(v * 1000) / 1000
+
+/** "rgba(…)" → {rgb, a, hex, css} */
+function col(s) {
+  const p = parse(s)
+  if (!p) return null
+  const a = p[3] ?? 1
+  return { rgb: p.slice(0, 3).map(Math.round), a: Math.round(a * 100) / 100, hex: hex(p), css: a < 1 ? `rgba(${p.slice(0, 3).map(Math.round).join(', ')}, ${Math.round(a * 100) / 100})` : hex(p) }
+}
+
+/** palette with roles for a URL capture */
+function urlPalette(cap) {
+  const d = cap.digest
+  const page = (cap.pixels.page?.length ? cap.pixels.page : cap.pixels.first).map((p) => ({ rgb: parse(p.hex).slice(0, 3), share: p.share }))
+  const fills = d.fill.map((f) => ({ ...col(f.v), n: f.n })).filter((c) => c.rgb && c.a > 0.85)
+  let ground = col(d.ground) || col('#ffffff')
+  // body colour can lie (wrappers paint the page); trust the dominant pixels when they disagree
+  // (judged on the first screen: a tall dark section further down is a band, not the page)
+  const first = (cap.pixels.first || []).map((p) => ({ rgb: parse(p.hex).slice(0, 3), share: p.share }))
+  if (first[0] && page[0] && first[0].share > 0.45 && dist(first[0].rgb, ground.rgb) > 0.06 && dist(first[0].rgb, page[0].rgb) < 0.05) {
+    const f = fills.filter((c) => dist(c.rgb, page[0].rgb) < 0.05).sort((a, b) => b.n - a.n)[0]
+    ground = f ? { ...f } : { ...col(hex(page[0].rgb)) }
+  }
+  const G = ground.rgb, Lg = light(G)
+  const inks = d.ink.map((i) => ({ ...col(i.v), n: i.n })).filter((c) => c.rgb)
+  const solid = (c, g = G) => (c.a < 1 ? over([...c.rgb, c.a], g) : c.rgb)
+  // ink: the strongest of the text colours that carry real text; ink-soft: the next, quieter one
+  const totalInk = inks.reduce((s, c) => s + c.n, 0) || 1
+  const major = inks.filter((c) => c.n / totalInk >= 0.12 && contrast(solid(c), G) >= 3)
+  const ink = [...major].sort((a, b) => contrast(solid(b), G) - contrast(solid(a), G))[0] || inks.find((c) => contrast(solid(c), G) >= 4.5) || inks[0] || col(Lg > 0.5 ? '#111111' : '#f5f5f5')
+  // a coloured text that is mostly links is the link colour, not secondary text (it goes to the accents as "links")
+  const linkN = (c) => (d.linkInk || []).filter((l) => col(l.v)?.css === c.css).reduce((s, l) => s + l.n, 0)
+  const isLink = (c) => chroma(solid(c)) >= 0.06 && (linkN(c) >= c.n * 0.5 || chroma(solid(c)) >= 0.1)
+  const inkSoft = inks.filter((c) => c !== ink && !isLink(c) && dist(solid(c), solid(ink)) > 0.04 && contrast(solid(c), G) >= 2.2 && contrast(solid(c), G) < contrast(solid(ink), G)).sort((a, b) => b.n - a.n)[0]
+  const totalFill = fills.reduce((s, f) => s + f.n, 0) || 1
+  const surfaces = fills.filter((c) => dist(c.rgb, G) > 0.012 && Math.abs(light(c.rgb) - Lg) < 0.1 && chroma(c.rgb) < 0.05 && c.n / totalFill > 0.01).filter((c, i, a) => a.findIndex((x) => dist(x.rgb, c.rgb) < 0.02) === i).slice(0, 2)
+  // band: an inverted section; from fills, else from a big pixel field (one black header is one element but a tenth of the page)
+  const band = fills.find((c) => Math.abs(light(c.rgb) - Lg) > 0.3 && chroma(c.rgb) < 0.06 && c.n / totalFill > 0.04) ||
+    // (the field must also be a CSS fill somewhere: a grey photo is imagery, not a band)
+    (() => { const first = (cap.pixels.first || []).map((p) => ({ rgb: parse(p.hex).slice(0, 3), share: p.share })); const p = [...page.filter((q) => q.share >= 0.06), ...first.filter((q) => q.share >= 0.1)].find((q) => Math.abs(light(q.rgb) - Lg) > 0.3 && chroma(q.rgb) < 0.06 && dist(q.rgb, solid(ink)) > 0.08 && fills.some((f) => dist(f.rgb, q.rgb) < 0.04)); return p && { ...fills.filter((f) => dist(f.rgb, p.rgb) < 0.04).sort((a, b) => dist(a.rgb, p.rgb) - dist(b.rgb, p.rgb))[0] } })()
+  // line: the first border colour that shows on the ground (white at .4 on #fafafa does not), else a 1px ring shadow
+  const visible = (c) => c && c.rgb && Math.abs(light(solid(c)) - Lg) >= 0.02
+  const lineRec = (d.lines || []).find((l) => visible(col(l.v.split('|')[1])))
+  const ring = (d.shadow || []).map((x) => String(x.v).match(/(?:^|,\s*)(rgba?\([^)]+\)|#[0-9a-f]{3,8})\s+0px\s+0px\s+0px\s+1px/i)?.[1]).map(col).find(visible)
+  const line = lineRec ? col(lineRec.v.split('|')[1]) : ring || null
+  const lineW = lineRec ? parseFloat(lineRec.v) : 1
+  // accents: chromatic colours that the page really uses, buttons first
+  const pool = []
+  // an accent has to stand off the ground: a navy on a near-black page is not one (weight falls with the square of the gap)
+  const stand = (c) => Math.min(1, dist(c.rgb, ground.rgb) / 0.3) ** 2
+  const push = (c, w, where) => { if (c && c.rgb && chroma(c.rgb) >= 0.06 && c.a > 0.5) pool.push({ ...c, w: w * stand(c), where }) }
+  for (const h of cap.hover || []) { push(col(h.rest?.backgroundColor), 6, 'primary action'); push(col(h.over?.backgroundColor), 2, 'hover') }
+  fills.forEach((f) => push(f, (f.n / totalFill) * 20, 'fills'))
+  ;(d.svgFill || []).forEach((f) => push(col(f.v), Math.min(4, f.n / 2000), 'icons, illustration'))
+  inks.forEach((f) => push(f, Math.min(4, f.n / 400), f !== ink && isLink(f) ? 'links' : 'text'))
+  page.forEach((p) => push({ ...col(hex(p.rgb)) }, p.share * 30, 'imagery'))
+  const accents = []
+  for (const c of pool.sort((a, b) => b.w - a.w)) {
+    const m = accents.find((a) => dist(a.rgb, c.rgb) < 0.07)
+    if (m) m.w += c.w
+    else accents.push({ ...c })
+  }
+  accents.sort((a, b) => b.w - a.w)
+  const out = []
+  const add = (c, role, where) => { if (c && c.rgb && !out.some((o) => o.css === c.css)) out.push({ hex: c.hex, css: c.css, a: c.a, rgb: c.rgb, role, where }) }
+  add(ground, 'ground', 'page')
+  surfaces.forEach((s, i) => add(s, i ? 'surface-2' : 'surface', 'cards, panels'))
+  if (band) add(band, 'band', 'inverted sections')
+  add(ink, 'ink', 'headings, body')
+  if (inkSoft) add(inkSoft, 'ink-soft', 'secondary text')
+  if (line) add(line, 'line', `${lineW}px borders`)
+  accents.filter((a) => a.w > 0.6).slice(0, 2).forEach((a, i) => add(a, i ? 'accent-2' : 'accent', a.where))
+  // shares from pixels: each pixel cluster goes to its nearest palette colour (as seen on the ground)
+  for (const o of out) o.share = 0
+  let rest = 0
+  for (const p of page) {
+    let best = null, bd = 0.09
+    for (const o of out) { if (p.share > 0.06 && /^(ink|ink-soft|line)$/.test(o.role)) continue; const dd = dist(p.rgb, solid(o)); if (dd < bd) { bd = dd; best = o } }
+    if (best) best.share += p.share
+    else rest += p.share
+  }
+  // a second accent that no pixel shows and no action uses is a phantom
+  for (let i = out.length - 1; i >= 0; i--) if (out[i].role === 'accent-2' && out[i].share < 0.003 && out[i].where !== 'primary action') out.splice(i, 1)
+  for (const o of out) if (!o.share) o.share = o.role.startsWith('ink') ? 0.02 : o.role === 'line' ? 0.01 : 0.005
+  return { palette: normalise(out), imagery: +rest.toFixed(3), ground: ground.hex, dark: Lg < 0.5 }
+}
+
+function normalise(list) {
+  const t = list.reduce((s, o) => s + o.share, 0) || 1
+  return list.map((o) => ({ ...o, share: +(o.share / t).toFixed(4) }))
+}
+
+/** palette for an image or video: clusters with roles */
+function picturePalette(cap) {
+  const cl = cap.pixels.first.map((p) => ({ ...col(p.hex), share: p.share })).sort((a, b) => b.share - a.share)
+  const g = cl[0], out = [], used = new Set()
+  const put = (c, role, where) => { out.push({ ...c, role, where }); used.add(c.hex) }
+  put(g, 'ground', 'largest field')
+  const ink = cl.slice(1).filter((c) => c.share > 0.012).sort((a, b) => contrast(b.rgb, g.rgb) - contrast(a.rgb, g.rgb))[0]
+  if (ink) put(ink, 'ink', 'marks, lettering')
+  cl.filter((c) => !used.has(c.hex) && chroma(c.rgb) >= 0.045 && c.share > 0.008).sort((a, b) => chroma(b.rgb) * Math.sqrt(b.share) - chroma(a.rgb) * Math.sqrt(a.share)).slice(0, 2).forEach((c, i) => put(c, i ? 'accent-2' : 'accent', 'colour fields'))
+  cl.filter((c) => !used.has(c.hex) && c.share > 0.03).slice(0, 3).forEach((c, i) => put(c, i ? `tone-${i + 1}` : 'tone', 'midtones'))
+  return { palette: normalise(out.map((o) => ({ hex: o.hex, css: o.css, a: 1, rgb: o.rgb, role: o.role, where: o.where, share: o.share }))), imagery: 0, ground: g.hex, dark: light(g.rgb) < 0.5 }
+}
+
+/** type roles from the digest tally */
+function typeOf(d) {
+  const st = d.type.filter((t) => t.n >= 6 || t.size >= 28).map((t) => ({ ...t, fam: cleanFamily(t.fam) }))
+  if (!st.length) return []
+  const body = [...st].filter((t) => t.size >= 13 && t.size <= 21).sort((a, b) => b.n - a.n)[0] || st[0]
+  const pick = []
+  const take = (t, role) => { if (t && !pick.some((p) => p.t === t)) pick.push({ t, role }) }
+  // a single big glyph (a bracket, a numeral used as a picture) is not a display style
+  const big = st.filter((t) => t.size >= Math.max(28, body.size * 1.75) && t.n >= 4)
+  const hero = big.filter((t) => t.top != null && t.top < (d.vh || 900))
+  const display = (hero.length ? hero : big).sort((a, b) => b.size - a.size || b.n - a.n)[0]
+  take(display, 'display')
+  const heads = st.filter((t) => t !== display && t.size >= body.size * 1.2 && (!display || t.size <= display.size * 0.8))
+  const head = [...heads].sort((a, b) => /^h[1-6]$/.test(b.tag) - /^h[1-6]$/.test(a.tag) || b.n - a.n)[0]
+  take(head, 'heading')
+  take(body, 'body')
+  const small = st.filter((t) => t.size < body.size && !t.upper && t.ls < 0.04).sort((a, b) => b.n - a.n)[0]
+  take(small, 'small')
+  const label = st.filter((t) => (t.upper || t.ls >= 0.04) && t.size <= body.size + 2).sort((a, b) => b.n - a.n)[0]
+  take(label, 'label')
+  const mono = st.filter((t) => /\b(mono|monospace|code|courier|menlo|consolas)\b/i.test(t.stack) && !pick.some((p) => p.t.fam === t.fam)).sort((a, b) => b.n - a.n)[0]
+  take(mono, 'mono')
+  // a second voice: an italic or serif face beside the body (asides, quotes), used often enough to be a choice
+  const voice = st.filter((t) => t.fam !== body.fam && !pick.some((p) => p.t.fam === t.fam) && t.size >= 12 && !/\b(mono|monospace|code)\b/i.test(t.stack) && (t.italic || (/serif/i.test(t.stack) && !/sans/i.test(t.stack)))).sort((a, b) => b.n - a.n)[0]
+  if (voice && voice.n >= Math.max(12, body.n * 0.03)) take(voice, 'accent-face')
+  return pick.map(({ t, role }) => ({ role, fam: t.fam, stack: t.stack, size: t.size, weight: t.weight, lh: t.lh, ls: t.ls, upper: t.upper, italic: t.italic, n: t.n, ...(t.features && { features: t.features }) }))
+}
+
+/** Next.js and other build tools rename faces: __Inter_d65c78 → Inter */
+export const cleanFamily = (f) => String(f || '').replace(/^__/, '').replace(/_Fallback.*$/i, '').replace(/_[0-9a-f]{5,}$/i, '').replace(/[-_ ](Variable|VF|Web|var)$/i, '').replace(/_/g, ' ').trim()
+const fromFile = (src) => cleanFamily(String(src || '').replace(/\.(woff2?|ttf|otf)$/i, '').replace(/[-_.](regular|medium|bold|book|light|semibold|italic|roman|var|variable|vf|wght|latin|subset|[0-9a-f]{6,}|\d{3}).*$/i, '').replace(/[-_]+/g, ' '))
+
+const googleCache = new Map()
+async function onGoogle(fam) {
+  if (!fam || SYSTEM.test(fam) || MONO_SYS.test(fam)) return false
+  if (FONTS[fam]) return true
+  if (googleCache.has(fam)) return googleCache.get(fam)
+  const p = fetch('https://fonts.googleapis.com/css2?family=' + encodeURIComponent(fam).replace(/%20/g, '+'), { signal: AbortSignal.timeout(4000) }).then((r) => r.ok).catch(() => false)
+  googleCache.set(fam, p)
+  return p
+}
+
+// faces with a 100 weight on Google Fonts, and the neutral grotesks most interfaces are set in
+const THIN = new Set(['Inter', 'Inter Tight', 'Geist', 'Work Sans', 'Outfit', 'Urbanist', 'Albert Sans', 'Hanken Grotesk', 'Public Sans', 'Lexend', 'Sora', 'Onest', 'Geist Mono', 'JetBrains Mono', 'IBM Plex Sans', 'IBM Plex Mono', 'Raleway', 'Montserrat'])
+const NEUTRAL = new Set(['Inter', 'Inter Tight', 'Geist', 'Hanken Grotesk', 'Public Sans', 'IBM Plex Sans', 'Instrument Sans', 'Schibsted Grotesk', 'Onest', 'Host Grotesk'])
+
+/** nearest open face by measured x-height, cap height and width */
+function matchFont(m, kind, minWeight = 400) {
+  let best = null, bd = Infinity
+  for (const [name, f] of Object.entries(FONTS)) {
+    if (f.kind !== kind) continue
+    if (minWeight < 300 && !THIN.has(name)) continue
+    const d = Math.abs(f.x - m.x) * 3 + Math.abs(f.cap - m.cap) * 2 + Math.abs(f.w - m.w) * 4 - (NEUTRAL.has(name) ? 0.02 : 0)
+    if (d < bd) { bd = d; best = name }
+  }
+  return { name: best, d: r3(bd) }
+}
+
+/** resolve each family in use to an open face; same name when it is already open */
+export async function resolveFonts(d, type) {
+  const fams = [...new Set(type.map((t) => t.fam))]
+  const faces = (d.faces || []).map((f) => { const [fam, src, url] = f.split('|'); return { fam: cleanFamily(fam), src, url } })
+  const out = {}
+  for (const fam of fams) {
+    const t = type.find((x) => x.fam === fam)
+    const raw = Object.keys(d.metrics || {}).find((k) => cleanFamily(k) === fam)
+    const m = d.metrics?.[raw] || {}
+    // the stack's own generic family, when it names one, says what the designer meant
+    const generic = /,\s*(ui-)?monospace\s*$/i.test(t.stack || '') ? 'mono' : /,\s*(ui-)?serif\s*$/i.test(t.stack || '') ? 'serif' : /,\s*(ui-)?sans-serif\s*$/i.test(t.stack || '') ? 'sans' : null
+    let kind = m.mono || /\b(mono|monospace|code)\b/i.test(t.stack) ? 'mono' : m.serif || (/serif/i.test(fam) && !/sans/i.test(fam)) || /,\s*serif\s*$/i.test(t.stack || '') ? 'serif' : 'sans'
+    // "SourceCodePro" is Source Code Pro: a family written without spaces is tried with them too
+    const spaced = (g) => (/^[A-Z][a-z]+(?:[A-Z][a-z0-9]+)+$/.test(g) ? [g, g.replace(/([a-z0-9])([A-Z])/g, '$1 $2')] : [g])
+    const guess = [...new Set([fam, ...faces.filter((f) => f.fam === fam).map((f) => fromFile(f.src))].filter(Boolean).flatMap(spaced))]
+    let open = null
+    for (const g of guess) if (await onGoogle(g)) { open = g; break }
+    // aliased faces ("Sans", "__font_a1b2c3"): ask the font file for its real name
+    let real = null
+    if (!open) for (const f of faces.filter((x) => x.fam === fam && x.url).slice(0, 2)) {
+      const n = await remoteFontName(f.url)
+      if (n) { real = cleanFamily(n); if (await onGoogle(real)) { open = real; break } }
+    }
+    const weights = [...new Set(type.filter((x) => x.fam === fam).map((x) => x.weight))].sort()
+    if (open) out[fam] = { source: fam, swap: open, kind, kept: true, weights, ...(open !== fam && { real: open }) }
+    else if (OS_FACE.test(fam) || KNOWN[fam.toLowerCase()]) {
+      // a system face, named as one and swapped by name: its metrics on this machine belong to whatever rendered instead
+      // a canvas cannot draw "-apple-system", so the probe measured the default serif: the kind comes from the swap (or the stack)
+      const k0 = KNOWN[fam.toLowerCase()] ? null : generic || 'sans'
+      const sw = KNOWN[fam.toLowerCase()] || (k0 === 'mono' ? 'JetBrains Mono' : k0 === 'serif' ? 'Newsreader' : 'Inter')
+      const swap = FONTS[sw] || sw === 'Nunito' ? sw : 'Inter'
+      out[fam] = { source: fam, system: true, swap, kind: FONTS[swap]?.kind || 'sans', kept: false, weights }
+    } else if (m.x && m.loaded !== false) { const r = matchFont(m, kind, Math.min(...weights)); out[fam] = { source: real || fam, swap: r.name, kind, kept: false, distance: r.d, weights, metrics: m } }
+    // the face never loaded, so its measured metrics are the fallback's: swap by kind, and say so (no distance)
+    else if (m.x) { if (generic) kind = generic; out[fam] = { source: real || fam, swap: kind === 'mono' ? 'JetBrains Mono' : kind === 'serif' ? 'Source Serif 4' : 'Inter', kind, kept: false, unmeasured: true, weights } }
+    else out[fam] = { source: fam, swap: kind === 'mono' ? 'JetBrains Mono' : kind === 'serif' ? 'Source Serif 4' : 'Inter', kind, kept: false, weights }
+  }
+  return out
+}
+
+function shapeOf(d) {
+  const rad = (d.radius || []).map((r) => ({ v: parseFloat(String(r.v).split('|').pop()) > 900 ? 999 : Math.round(parseFloat(String(r.v).split('|').pop())), n: r.n, tag: r.tag, h: r.h, role: r.role }))
+  const roles = rad.some((r) => r.role)
+  // a control whose corner is half its height or more is a pill, whatever the number
+  const ctl = rad.filter((r) => (roles ? r.role === 'control' : /^(button|a|input|select|textarea)$/.test(r.tag) && r.h < 64)).map((r) => ({ ...r, v: r.h && r.v >= r.h / 2 - 0.5 ? 999 : r.v }))
+  const sum = (list) => [...list.reduce((m, r) => m.set(r.v, (m.get(r.v) || 0) + r.n), new Map())].map(([v, n]) => ({ v, n })).sort((a, b) => b.n - a.n)
+  const control = sum(ctl)[0]
+  // a card corner is one that 3 or more cards share (a lone rounded box is a mockup or a one-off)
+  const card = roles ? sum(rad.filter((r) => r.role === 'card' && r.v !== 999)).find((c) => c.n >= 3)
+    : rad.filter((r) => r.v !== 999 && r.v !== control?.v && (r.h >= 80 || /^(div|section|article|li)$/.test(r.tag))).sort((a, b) => b.n - a.n)[0]
+  const pill = sum(ctl).some((r) => r.v === 999 && r.n >= 2)
+  const shadow = (d.shadow || []).map((s) => s.v).find((v) => v && !/inset/.test(v.split(/,(?![^(]*\))/)[0]) && /\d+px \d+px/.test(v)) || null
+  const blur = (d.blur || []).map((b) => b.v).find((v) => v && !/blur\(0(px)?\)/.test(v)) || null
+  return { control: control?.v ?? (rad[0]?.v ?? 0), card: card?.v ?? control?.v ?? 0, pill, shadow, blur }
+}
+
+function spaceOf(d) {
+  const big = (d.padY || []).filter((p) => p.v >= 48).sort((a, b) => b.n - a.n)[0]
+  const gap = (d.gap || []).filter((g) => g.v >= 8 && g.v <= 40).sort((a, b) => b.n - a.n)[0]
+  const width = (d.widths || []).filter((w) => w.v >= 560 && w.v < d.vw * 0.94).sort((a, b) => b.n - a.n)[0]
+  return { section: big?.v ?? null, gap: gap?.v ?? null, width: width?.v ?? null }
+}
+
+/** long linear() springs → 24 even points, 3 decimals */
+export function compactEase(css) {
+  if (!/^linear\(/.test(String(css)) || css.length < 200) return css
+  const f = easingFn(css)
+  return 'linear(' + Array.from({ length: 25 }, (_, i) => +f(i / 24).toFixed(3)).join(', ') + ')'
+}
+const tidy = (p) => (p && p.easing ? { ...p, easing: { ...p.easing, css: compactEase(p.easing.css) } } : p)
+
+const sig = (p) => Object.keys(p.props).sort().join(',') + Math.round(p.duration / 150)
+
+const bzOf = (e) => e?.bezier || (String(e?.css || '').match(/cubic-bezier\(([^)]+)\)/)?.[1].split(',').map(Number) ?? null)
+const overshoots = (e) => e?.kind === 'spring' || (bzOf(e) && (bzOf(e)[1] > 1 || bzOf(e)[3] > 1))
+/** a plain name for a measured move: what changes, by how much, and whether it overshoots */
+function momentName(p) {
+  const pr = p.props, parts = []
+  if (pr.s) parts.push(pr.s[0] < pr.s[1] ? `scales in from ${+pr.s[0].toFixed(2)}` : `scales to ${+pr.s[1].toFixed(2)}`)
+  if (pr.tx) parts.push(`slides ${Math.round(Math.abs(pr.tx[1] - pr.tx[0]))}px ${pr.tx[1] < pr.tx[0] ? 'left' : 'right'}`)
+  if (pr.ty) parts.push(`rises ${Math.round(Math.abs(pr.ty[1] - pr.ty[0]))}px`)
+  if (pr.blur) parts.push(`unblurs from ${pr.blur[0]}px`)
+  if (pr.o && !parts.length) parts.push(pr.o[0] > pr.o[1] ? 'fades out' : 'fades in')
+  const over = overshoots(p.easing)
+  return `${p.members > 1 ? `${p.members} items ` : ''}${parts.join(', ') || 'moves'}${over ? ', overshooting' : ''}${p.members > 1 && p.stagger ? `, ${p.stagger}ms apart` : ''}`
+}
+
+/** motion tokens + moments for one URL capture */
+function motionOf(cap) {
+  const m = cap.motion || {}
+  const d = cap.digest
+  const tr = (d.trans || []).map((t) => { const [ms, ease, prop] = t.v.split('|'); return { ms: +ms, ease, prop, n: t.n } })
+  const ui = tr.filter((t) => /color|background|border|opacity|all|box-shadow|transform|fill|filter/.test(t.prop) && t.ms <= 500)
+  const hoverT = ui.sort((a, b) => b.n - a.n)[0] || null
+  // UI motion only: not illustration internals (lottie <g>, paths), not consent banners, not huge flights
+  const isUi = (p) => p && p.dom && p.duration >= 120 && !(p.els || []).every((e) => /^(g|path|rect|circle|ellipse|line|polyline|polygon|use|mask|clippath|image|text|tspan)$/i.test(e.tag || '')) && !(p.els || []).some((e) => /cookie|consent|privacy prefer/i.test(e.text || '')) && !(p.props.s && p.props.s[0] < 0.5) && !(p.props.ty && Math.abs(p.props.ty[0] - p.props.ty[1]) > 160) && !(p.props.tx && Math.abs(p.props.tx[0] - p.props.tx[1]) > 160)
+  // entrances: UI moves that bring something in (not a <canvas> fade, not an overlay fading out)
+  const isEnter = (p) => isUi(p) && !(p.els || []).every((e) => /^(canvas|video|iframe)$/i.test(e.tag || '')) && !(p.props.o && p.props.o[0] > p.props.o[1] && Object.keys(p.props).length === 1)
+  const load = (m.load || []).filter(isEnter), reveal = (m.reveal || []).filter(isEnter)
+  const enter = [...load, ...reveal].sort((a, b) => (b.exact - a.exact) * 0.5 + b.score * (b.members > 1 ? 2 : 1) - a.score * (a.members > 1 ? 2 : 1)).map(tidy)
+  const press = (cap.hover || []).map((h) => { const s = parseFloat((h.press?.transform || '').match(/matrix\(([\d.]+)/)?.[1] || h.press?.scale || 1); return s }).map((s) => +(+s).toFixed(3)).find((s) => s && s < 0.995) || null
+  const moves = (m.hover || []).flatMap((h) => h.moves || [])
+  // moments: the strongest measured moves, kept whole even when they are too big or too bold for an entrance token
+  const human = (p) => (p.els || []).every((e) => !/^(g|path|rect|circle|ellipse|line|polyline|polygon|use|mask|clippath|tspan)$/i.test(e.tag || '')) && !(p.els || []).some((e) => /cookie|consent|privacy prefer/i.test(e.text || ''))
+  const bold = (p) => (p.props.s ? Math.abs(1 - p.props.s[0]) * 2 : 0) + (p.props.tx ? Math.abs(p.props.tx[1] - p.props.tx[0]) / 200 : 0) + (p.props.ty ? Math.abs(p.props.ty[1] - p.props.ty[0]) / 120 : 0) + (overshoots(p.easing) ? 1 : 0)
+  const seen = new Set()
+  const enter0 = [...load, ...reveal].sort((a, b) => (b.exact - a.exact) * 0.5 + b.score * (b.members > 1 ? 2 : 1) - a.score * (a.members > 1 ? 2 : 1))[0]
+  const moments = [...(m.load || []), ...(m.reveal || [])]
+    // the entrance token already carries a plain fade or rise; a moment must add something it does not
+    .filter((p) => p && (p !== enter0 || bold(p) > 0.5) && p.dom && p.duration >= 150 && human(p) && !(p.els || []).every((e) => /^(canvas|video|iframe)$/i.test(e.tag || '')) && !(p.props.o && p.props.o[0] > p.props.o[1]))
+    .map((p) => ({ p, rank: (p.score || 1) * (1 + bold(p)) }))
+    .sort((a, b) => b.rank - a.rank)
+    .filter(({ p }) => { const k = sig(p); if (seen.has(k)) return false; seen.add(k); return true })
+    .slice(0, 3)
+    .map(({ p }) => ({ ...tidy(p), what: momentName(p), clipAt: cap.videoStart != null && p.start != null ? +((p.start - cap.videoStart) / 1000).toFixed(2) : null, phase: (m.load || []).includes(p) ? 'load' : 'scroll' }))
+  return {
+    moments,
+    hover: hoverT ? { ms: hoverT.ms, ease: compactEase(hoverT.ease), prop: hoverT.prop } : null,
+    press,
+    enter: enter[0] || null,
+    alt: enter.slice(1).find((p) => sig(p) !== sig(enter[0]) && p.score > enter[0].score * 0.15) || null,
+    reveal: tidy(reveal[0]) || null,
+    load: tidy(load[0]) || null,
+    hoverMoves: moves.slice(0, 4),
+    scrub: (m.scrub || []).slice(0, 3), pins: (m.pins || []).slice(0, 2), ambient: cap.ambient, media: (m.media || []).slice(0, 3),
+    // infinite CSS loops, then moves nobody triggered (tickers, carousels on a timer): loops, never Enter or a moment
+    loops: [...(m.loops || []), ...(m.cycles || []).map((p) => ({ name: momentName(p), duration: p.duration, easing: compactEase(p.easing.css), dom: p.dom, props: p.props, ambient: true }))].slice(0, 3),
+    eases: tr.slice(0, 6),
+    moves: m.counts?.exact || 0,
+  }
+}
+
+function controlsOf(cap) {
+  return (cap.hover || []).filter((h) => h.kind !== 'card').slice(0, 4).map((h) => {
+    const r = h.rest, o = h.over, p = h.press
+    const bg = parse(r.backgroundColor)
+    if (h.kind === 'filled' && (!bg || (bg[3] ?? 1) < 0.2) && (r.backgroundImage || 'none') === 'none') h = { ...h, kind: parseFloat(r.borderTopWidth) > 0 ? 'outlined' : 'link' }
+    const diff = {}
+    for (const k of ['color', 'backgroundColor', 'borderTopColor', 'boxShadow', 'opacity', 'textDecorationLine', 'transform', 'filter']) if (o && r[k] !== o[k]) diff[k] = o[k]
+    const pressDiff = {}
+    for (const k of ['transform', 'scale', 'backgroundColor', 'boxShadow', 'opacity']) if (p && o && p[k] !== o[k]) pressDiff[k] = p[k]
+    return { kind: h.kind, nav: h.nav, w: Math.round(r.rect.w), h: Math.round(r.rect.h), icon: r.icon, style: pickStyle(r), hover: diff, press: pressDiff, transition: /[1-9]/.test(r.transitionDuration || '') ? { prop: r.transitionProperty, dur: r.transitionDuration, ease: r.transitionTimingFunction } : null }
+  }).filter(Boolean)
+    // two buttons that look and move the same are one control: a row each would only repeat it
+    .filter((c, i, a) => a.findIndex((o) => o.kind === c.kind && JSON.stringify({ ...o.style, pad: 0 }) === JSON.stringify({ ...c.style, pad: 0 }) && JSON.stringify(o.hover) === JSON.stringify(c.hover)) === i)
+}
+const pickStyle = (r) => ({ font: `${r.fontWeight} ${r.fontSize}/${r.lineHeight === 'normal' ? 'normal' : r.lineHeight} ${cleanFamily(r.fontFamily.split(',')[0].replace(/["']/g, ''))}`, fam: cleanFamily(r.fontFamily.split(',')[0].replace(/["']/g, '')), size: r.fontSize, weight: r.fontWeight, ls: r.letterSpacing, tt: r.textTransform, color: r.color, bg: r.backgroundColor, bgImage: r.backgroundImage, border: `${r.borderTopWidth} ${r.borderTopStyle} ${r.borderTopColor}`, radius: r.borderRadius, pad: `${r.paddingTop} ${r.paddingRight} ${r.paddingBottom} ${r.paddingLeft}`, shadow: r.boxShadow, deco: r.textDecorationLine })
+
+/** one ref → its taste */
+export async function derive(cap) {
+  if (cap.kind !== 'url') {
+    return { ref: cap.ref, kind: cap.kind, title: cap.title, size: cap.size, ...picturePalette(cap), type: [], fonts: {}, shape: null, space: null, motion: cap.video ? { video: cap.video } : null, controls: [] }
+  }
+  const pal = urlPalette(cap)
+  const type = typeOf(cap.digest)
+  const fonts = await resolveFonts(cap.digest, type)
+  return { ref: cap.ref, kind: 'url', title: cap.title, size: cap.size, ...pal, type, fonts, shape: shapeOf(cap.digest), space: spaceOf(cap.digest), motion: motionOf(cap), controls: controlsOf(cap) }
+}
+
+/** a measured entrance as the token shape the renderer uses */
+const enterTok = (p) => p && ({
+  duration: p.duration, easing: p.easing.css, kind: p.easing.kind, stagger: p.stagger || 0,
+  rise: p.props.ty ? Math.round(p.props.ty[0]) : 0, slide: p.props.tx ? Math.round(p.props.tx[0] - p.props.tx[1]) : 0, blur: p.props.blur ? Math.round(p.props.blur[0]) : 0, scale: p.props.s ? r3(p.props.s[0]) : 1,
+  fade: !!p.props.o, samples: p.easing.samples || null, exact: !!p.exact, rmse: p.easing.rmse,
+})
+
+/** how strongly a ref can supply each facet (0..1) */
+export function strengths(r) {
+  const url = r.kind === 'url'
+  // a site's accent is a colour its own CSS paints: one sampled only from its photos (where: imagery) is the client's, not its taste
+  const acc = (r.palette || []).filter((c) => /^accent/.test(c.role) && !(url && c.where === 'imagery'))
+  // an accent reads as one when it is vivid and mid-light: #0066cc is a stronger accent than a navy that is nearly ink
+  const accent = acc.length ? Math.max(...acc.map((c) => Math.min(1, chroma(c.rgb) * 5 * (0.75 + 0.25 * Math.min(1, Math.sqrt(c.share * 25)))) * Math.max(0.2, 1 - Math.abs(light(c.rgb) - 0.6) * 1.2))) : 0
+  const m = r.motion || {}
+  // a canvas or video scene counts too: timed from frames, or at least named
+  // measured moves count; a scene nobody could time counts for little (it is a picture that moves, not a way of moving)
+  const mScore = [...(m.moments || []), m.enter].filter(Boolean).reduce((s, p) => s + Math.max(3, p.score || 5), 0) + (m.media || []).reduce((s, v) => s + (v.measured ? 10 : 1), 0) + Math.min(12, (m.moves || 0) / 6)
+  const scroll = (m.scrub || []).some((x) => x.horizontal) ? 1 : (m.scrub || []).length ? 0.8 : (m.pins || []).length ? 0.6 : 0
+  const role = (x) => (r.palette || []).find((c) => c.role === x)
+  const ink = role('ink'), g = role('ground')
+  // an ink that is not black (or white) is a choice: the further from it, the stronger
+  const inkS = ink ? 0.6 + 0.4 * Math.min(1, dist(ink.rgb, g && light(g.rgb) < 0.5 ? [255, 255, 255] : [0, 0, 0]) / 0.35) : 0
+  const T = (x) => (r.type || []).find((t) => t.role === x)
+  const disp = T('display'), body = T('body')
+  const layers = (r.palette || []).some((c) => /^(surface|band)/.test(c.role))
+  return {
+    structure: url ? (layers ? 1 : 0.7) : 0.5,
+    ink: +inkS.toFixed(3),
+    accent: +accent.toFixed(3),
+    display: url && disp ? +(0.6 + Math.min(0.4, (disp.size - 28) / 50)).toFixed(3) : 0,
+    body: url && body ? +Math.min(1, 0.7 + (T('accent-face') ? 0.3 : 0) + (body.lh >= 1.6 ? 0.1 : 0)).toFixed(3) : 0,
+    measure: url && r.space?.width ? (r.space.width <= 820 ? 1 : 0.6) : 0,
+    motion: url ? +Math.min(1, Math.log10(1 + mScore) / 2.5).toFixed(3) : 0,
+    scroll,
+    // pills and a shared card corner are choices; square corners are the default
+    shape: r.shape ? +(0.6 + (r.shape.pill || r.shape.control >= 999 ? 0.25 : 0) + (r.shape.card >= 12 ? 0.15 : 0)).toFixed(3) : 0,
+    density: r.space && (r.space.section || r.space.gap) ? 1 : 0,
+  }
+}
+/** ground and ink lightness, so ink is never handed to a ground it cannot be read on */
+export const lightsOf = (r) => { const g = (r.palette || []).find((c) => c.role === 'ground'), k = (r.palette || []).find((c) => c.role === 'ink'); return g && k ? { ground: +light(g.rgb).toFixed(3), ink: +light(k.rgb).toFixed(3) } : null }
+
+const hostOf = (ref) => /^file:/.test(ref) ? String(ref).split('/').slice(-2, -1)[0] : (/^https?:\/\//.test(String(ref)) ? String(ref).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : String(ref).replace(/\/$/, '').replace(/\/index\.html?$/i, '').split('/').pop())
+
+/** how much the refs differ on each facet, 0 (the same) to 1 (nothing alike): the largest difference over each pair */
+export function facetDiff(refs) {
+  const col = (r, role) => (r.palette || []).find((c) => c.role === role)?.rgb
+  const lr = (a, b, k) => (a > 0 && b > 0 ? Math.abs(Math.log(a / b)) / Math.log(k) : a === b ? 0 : 1)
+  const T = (r, role) => (r.type || []).find((t) => t.role === role)
+  const face = (r, t) => (t ? r.fonts?.[t.fam]?.swap || t.fam : null)
+  const pair = (a, b) => {
+    const dc = (role, k) => { const x = col(a, role), y = col(b, role); return x && y ? dist(x, y) / k : x || y ? 1 : 0 }
+    const da = T(a, 'display'), db = T(b, 'display'), ba = T(a, 'body'), bb = T(b, 'body')
+    const sa = a.shape, sb = b.shape
+    const ea = a.motion?.enter?.duration, eb = b.motion?.enter?.duration
+    return {
+      structure: Math.min(1, dc('ground', 0.2) + ['surface', 'surface-2', 'band'].reduce((s, role) => s + Math.min(1, dc(role, 0.15)) * 0.1, 0) + (!!col(a, 'band') !== !!col(b, 'band') ? 0.5 : 0)),
+      ink: Math.min(1, dc('ink', 0.3)),
+      accent: Math.min(1, dc('accent', 0.2)),
+      display: !da || !db ? 1 : Math.min(1, lr(da.size, db.size, 1.6) + (face(a, da) !== face(b, db) ? 0.5 : 0) + Math.abs(da.weight - db.weight) / 400),
+      body: !ba || !bb ? 1 : Math.min(1, (face(a, ba) !== face(b, bb) ? 0.6 : 0) + Math.abs(ba.lh - bb.lh) / 0.3 + (!!T(a, 'accent-face') !== !!T(b, 'accent-face') ? 0.4 : 0)),
+      measure: Math.min(1, lr(a.space?.width, b.space?.width, 1.5)),
+      motion: !ea || !eb ? (ea || eb ? 1 : 0) : Math.min(1, lr(ea, eb, 2) + 0.2 * Math.abs((a.motion.moments || []).length - (b.motion.moments || []).length)),
+      scroll: 0.5,
+      shape: !sa || !sb ? 1 : (!!sa.pill || sa.control >= 999) !== (!!sb.pill || sb.control >= 999) ? 1 : Math.min(1, Math.max(lr(sa.control + 2, sb.control + 2, 3), lr(sa.card + 2, sb.card + 2, 3))),
+      density: Math.min(1, Math.max(lr(a.space?.section, b.space?.section, 1.5), lr(a.space?.gap, b.space?.gap, 1.5))),
+    }
+  }
+  const out = Object.fromEntries(FACETS.map((f) => [f, 0]))
+  for (let i = 0; i < refs.length; i++) for (let j = i + 1; j < refs.length; j++) { const p = pair(refs[i], refs[j]); for (const f of FACETS) out[f] = Math.max(out[f], +p[f].toFixed(3)) }
+  return out
+}
+
+/** blend several derived refs by weight: each facet is assigned whole to the ref where it is most distinctive */
+/**
+ * the words of a page title that name someone (Kowalski, Pentagram): kept so check can catch them, while the title itself
+ * (which can carry a person's full name and a product line) never ships in taste.json
+ */
+let WORDS = null
+const words = () => { if (!WORDS) { try { WORDS = new Set(readFileSync('/usr/share/dict/words', 'utf8').toLowerCase().split('\n')) } catch { WORDS = new Set() } } return WORDS }
+/** a source's name word, hashed: check hashes each word it sees and compares */
+export const nameHash = (w) => createHash('sha256').update('taste-name:' + String(w).toLowerCase()).digest('hex').slice(0, 16)
+const hostWords = (ref) => (/^https?:/.test(ref || '') ? new URL(ref).hostname.replace(/^www\./, '').toLowerCase().split('.') : [])
+export function namesOf(r) {
+  if (r.names) return r.names
+  const host = /^https?:/.test(r.ref || '') ? new URL(r.ref).hostname.replace(/^www\./, '').split('.') : []
+  const out = new Set()
+  for (const w of String(r.title || '').match(/\b[A-Z][\w'’.-]{2,}/g) || []) {
+    const x = w.replace(/[.'’-]+$/, '')
+    if (host.some((h) => h.toLowerCase() === x.toLowerCase()) || !words().has(x.toLowerCase())) out.add(x)
+  }
+  return [...out]
+}
+
+export function blend(refs, weights) {
+  const W = weights.map((w) => w / weights.reduce((s, x) => s + x, 0))
+  const d = refs.length > 1 ? facetDiff(refs) : null
+  const order = refs.map((r, i) => ({ r, w: W[i], i, s: strengths(r), L: lightsOf(r) })).sort((a, b) => b.w - a.w)
+  const list = order.map(({ i, w, s, L }) => ({ i, w, s, L, d }))
+  const owner = assign(list)
+  const own = owned(list, owner)
+  const by = (f) => (owner[f] == null ? null : refs[owner[f]])
+  const lead = by('structure') || order[0].r
+  const tag = (c, r) => ({ ...c, from: [refs.indexOf(r)] })
+  // palette: ground, layers and lines from the structure ref, the inks whole from the ink ref, accents whole from the accent ref
+  const layer = /^(ground|surface|surface-2|band|line|tone(-\d)?)$/
+  const inkRef = [by('ink'), lead].find((r) => r?.palette?.some((c) => c.role === 'ink')) || lead
+  const accRef = by('accent')
+  const palette = normalise([
+    ...lead.palette.filter((c) => layer.test(c.role)).map((c) => tag(c, lead)),
+    ...inkRef.palette.filter((c) => /^ink(-soft)?$/.test(c.role)).map((c) => tag(c, inkRef)),
+    ...(() => {
+      if (!accRef) return []
+      const mine = accRef.palette.filter((c) => /^accent/.test(c.role)).map((c) => tag(c, accRef))
+      // a near-equal ref whose accent was as strong loses the tie but keeps its colour as the second accent:
+      // at 50/50 a yellow that people know a source by should not vanish because the other ref was listed first
+      const aS = strengths(accRef).accent
+      const o = order.find(({ r, w, s }) => r !== accRef && w >= 0.4 && s.accent >= aS - 0.1 && s.accent > 0.5)
+      const theirs = o && o.r.palette.find((c) => c.role === 'accent' && !(o.r.kind === 'url' && c.where === 'imagery'))
+      if (!theirs || mine.some((c) => dist(c.rgb, theirs.rgb) < 0.08)) return mine
+      return [...mine.filter((c) => c.role === 'accent'), { ...tag(theirs, o.r), role: 'accent-2' }]
+    })(),
+    // a band is a layer a person recognises (a black section on a white page): when the page ref has none, a ref at 30% or
+    // more lends its own, if it still reads as inverted on this ground
+    ...(() => {
+      if (lead.palette.some((c) => c.role === 'band')) return []
+      const g = lead.palette.find((c) => c.role === 'ground')
+      const o = order.find(({ r, w }) => r !== lead && w >= 0.3 && r.kind === 'url' && r.palette.some((c) => c.role === 'band' && g && Math.abs(light(c.rgb) - light(g.rgb)) > 0.3))
+      return o ? [tag(o.r.palette.find((c) => c.role === 'band'), o.r)] : []
+    })(),
+  ])
+  // type: display and heading rows from the display ref, body, small, label and the second voice from the body ref; a mono from anyone
+  const dispRef = by('display'), bodyRef = by('body')
+  const type = [], fonts = {}
+  const put = (t, r) => { type.push(t); if (r.fonts?.[t.fam]) fonts[t.fam] = r.fonts[t.fam] }
+  if (dispRef) for (const t of dispRef.type.filter((x) => /^(display|heading)$/.test(x.role))) put(t, dispRef)
+  if (bodyRef) for (const t of bodyRef.type.filter((x) => !/^(display|heading)$/.test(x.role))) put(t, bodyRef)
+  if (!type.some((t) => t.role === 'mono')) for (const { r } of order) { const m = r.type?.find((t) => t.role === 'mono'); if (m) { put(m, r); break } }
+  type.sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role))
+  const shapeRef = by('shape'), moRef = by('motion'), scRef = by('scroll'), measRef = by('measure'), denRef = by('density')
+  const mo = moRef?.motion, sc = scRef?.motion
+  const motion = mo || sc ? {
+    ...(mo ? { enter: enterTok(mo.enter), alt: mo.alt, hover: mo.hover, press: mo.press, load: mo.load, reveal: mo.reveal, hoverMoves: mo.hoverMoves, moments: mo.moments || [], loops: mo.loops || [], ambient: mo.ambient, from: hostOf(moRef.ref) } : { moments: [] }),
+    // canvas and video scenes are named whoever owns motion: the motion ref's, and the scroll ref's when it is another
+    media: [...(mo?.media || []).map((v) => ({ ...v, from: hostOf(moRef.ref) })), ...(scRef && scRef !== moRef ? (sc?.media || []).map((v) => ({ ...v, from: hostOf(scRef.ref) })) : [])].slice(0, 4),
+    scrub: sc?.scrub || [], pins: (sc?.pins || []).filter((p) => !p.track), scrollFrom: scRef ? hostOf(scRef.ref) : null,
+  } : null
+  const space = measRef || denRef ? { width: measRef?.space?.width ?? null, section: denRef?.space?.section ?? null, gap: denRef?.space?.gap ?? null } : null
+  const ctrlRef = [accRef, lead, ...order.map((o) => o.r)].find((r) => r?.kind === 'url' && r.controls?.length)
+  const blendMap = Object.fromEntries(FACETS.map((f) => [f, owner[f] == null ? null : hostOf(refs[owner[f]].ref)]))
+  return {
+    refs: order.map((o) => ({ ref: o.r.ref, kind: o.r.kind, nameHash: namesOf(o.r).filter((w) => !hostWords(o.r.ref).includes(w.toLowerCase())).map(nameHash), w: Math.round(o.w * 100), i: o.i, size: o.r.size, ground: o.r.ground, dark: o.r.dark, slug: o.r.slug, shots: o.r.shots, videoStart: o.r.videoStart ?? null, s: o.s, L: o.L })),
+    lead: lead.ref, dark: lead.dark, blendMap, owner, diff: d, shared: FACETS.filter((f) => owner[f] != null && !own.includes(f)), palette, type, fonts,
+    shape: shapeRef?.shape || null, space, motion, controls: ctrlRef?.controls || [], imagery: lead.imagery,
+  }
+}
+const ROLE_ORDER = ['display', 'heading', 'body', 'accent-face', 'small', 'label', 'mono']
+
+/** per ref, its tokens grouped by facet: the canvas slider swaps these whole */
+export const FACET_OF = (k) => /^--taste-(ground|surface|surface-2|band|line|tone(-\d)?)$/.test(k) ? 'structure' : /^--taste-ink(-soft)?$/.test(k) ? 'ink' : /^--taste-accent(-2)?$/.test(k) ? 'accent' : /^--taste-display$/.test(k) ? 'display' : /^--taste-(sans|mono|features|accent-face)$/.test(k) ? 'body' : /^--taste-(radius|radius-card|shadow)$/.test(k) ? 'shape' : /^--taste-(hover|ease|spring|enter|stagger|rise|moment-\d)$/.test(k) ? 'motion' : /^--taste-measure$/.test(k) ? 'measure' : /^--taste-(section|gap)$/.test(k) ? 'density' : null
+export function facetVars(derived) {
+  return derived.map((r) => {
+    const one = blend([r], [1])
+    const out = Object.fromEntries(FACETS.filter((f) => f !== 'scroll').map((f) => [f, {}]))
+    for (const [k, v] of tokens(one)) { const f = FACET_OF(k); if (f) out[f][k] = v }
+    return out
+  })
+}
+
+/** :root tokens for taste.md and the canvas */
+export function tokens(t) {
+  const v = []
+  const role = (r) => t.palette.find((c) => c.role === r)
+  // with several refs, every value says where it came from
+  const multi = (t.refs || []).length > 1
+  const ff = (f) => (multi && t.blendMap?.[f] ? `, ${t.blendMap[f]}` : '')
+  const src = (c) => (multi && c.from?.length ? `, ${hostOfRef(t.refs.find((r) => r.i === c.from[0])?.ref)}` : '')
+  for (const r of ['ground', 'surface', 'surface-2', 'band', 'ink', 'ink-soft', 'line', 'accent', 'accent-2', 'tone', 'tone-2', 'tone-3']) { const c = role(r); if (c) v.push([`--taste-${r}`, c.css, `${Math.max(1, Math.round(c.share * 100))}%, ${c.where}${src(c)}`]) }
+  const fam = (role) => t.type.find((x) => x.role === role)
+  const face = (f) => (f ? t.fonts[f.fam]?.swap || f.fam : null)
+  const monoStyle = fam('mono') || t.type.find((x) => t.fonts[x.fam]?.kind === 'mono')
+  const disp = face(fam('display')), mono = face(monoStyle)
+  const stack = (n, k) => `"${n}", ${k === 'mono' ? 'ui-monospace, monospace' : k === 'serif' ? 'Georgia, serif' : 'system-ui, sans-serif'}`
+  const bodyS = fam('body') || t.type.find((x) => x.role !== 'display' && x.role !== 'heading') || t.type[0]
+  const sansB = face(bodyS)
+  if (sansB) v.push(['--taste-sans', stack(sansB, t.fonts[bodyS.fam]?.kind), swapNote(t.fonts[bodyS.fam]) + ff(fam('body') ? 'body' : 'display')])
+  if (disp && disp !== sansB) v.push(['--taste-display', stack(disp, t.fonts[fam('display').fam]?.kind), swapNote(t.fonts[fam('display').fam]) + ff('display')])
+  const voice = fam('accent-face')
+  if (voice && face(voice) !== sansB) v.push(['--taste-accent-face', stack(face(voice), t.fonts[voice.fam]?.kind === 'sans' && !/,\s*serif\s*$/i.test(voice.stack || '') ? 'sans' : 'serif'), `${swapNote(t.fonts[voice.fam])}${voice.italic ? ' italic' : ''}, asides and quotes${ff('body')}`])
+  if (mono && mono !== sansB) v.push(['--taste-mono', stack(mono, 'mono'), swapNote(t.fonts[monoStyle.fam])])
+  const feat = bodyS?.features
+  if (feat && t.fonts[bodyS.fam]?.kept) v.push(['--taste-features', feat, 'font-feature-settings on body'])
+  if (t.shape) {
+    v.push(['--taste-radius', t.shape.control + 'px', 'controls' + ff('shape')])
+    if (t.shape.card !== t.shape.control) v.push(['--taste-radius-card', t.shape.card + 'px', 'cards, media' + ff('shape')])
+    if (t.shape.shadow) v.push(['--taste-shadow', t.shape.shadow, shadowNote(t.shape.shadow) + ff('shape')])
+  }
+  if (t.space?.width) v.push(['--taste-measure', t.space.width + 'px', 'content width' + ff('measure')])
+  if (t.space?.section) v.push(['--taste-section', t.space.section + 'px', 'between sections' + ff('density')])
+  if (t.space?.gap) v.push(['--taste-gap', t.space.gap + 'px', 'between items' + ff('density')])
+  const m = t.motion
+  if (m?.hover) v.push(['--taste-hover', `${m.hover.ms}ms ${m.hover.ease}`, 'hover and state changes' + ff('motion')])
+  if (m?.enter) {
+    v.push(['--taste-ease', m.enter.easing.length > 80 ? 'var(--taste-spring)' : m.enter.easing, (m.enter.exact ? 'entrances, exact' : 'entrances, fitted') + ff('motion')])
+    if (m.enter.easing.length > 80) v.push(['--taste-spring', m.enter.easing, 'spring as linear()'])
+    v.push(['--taste-enter', m.enter.duration + 'ms', 'entrance duration' + ff('motion')])
+    if (m.enter.stagger) v.push(['--taste-stagger', m.enter.stagger + 'ms', 'between siblings'])
+    if (m.enter.rise) v.push(['--taste-rise', m.enter.rise + 'px', 'entrance travel'])
+  }
+  ;(m?.moments || []).forEach((mo, k) => v.push([`--taste-moment-${k + 1}`, `${mo.duration}ms ${compactEase(mo.easing.css)}`, `${mo.what}${ff('motion')}`]))
+  return v
+}
+const hostOfRef = (ref) => /^file:/.test(ref || '') ? String(ref).split('/').slice(-2, -1)[0] : (/^https?:\/\//.test(String(ref || '')) ? String(ref || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : String(ref || '').replace(/\/$/, '').replace(/\/index\.html?$/i, '').split('/').pop())
+/** "1px ring 8% + 2px soft 4%": a shadow summarised, never cut mid-value */
+export function shadowNote(sh) {
+  const parts = String(sh).split(/,(?![^(]*\))/).map((x) => x.trim()).filter(Boolean)
+  return parts.map((x) => {
+    const c = x.match(/rgba?\([^)]+\)|#[0-9a-f]{3,8}/i)?.[0] || ''
+    const a = c.startsWith('rgba') ? Math.round(parseFloat(c.split(',')[3]) * 100) + '%' : ''
+    const n = (x.replace(c, '').match(/-?[\d.]+px/g) || []).map(parseFloat)
+    const [, , blur = 0, spread = 0] = n
+    const kind = /inset/.test(x) ? 'inset' : !blur && spread ? `${spread}px ring` : `${blur}px soft`
+    return `${kind}${a ? ' ' + a : ''}`
+  }).join(' + ')
+}
+const swapNote = (f) => (!f ? '' : f.kept ? f.swap : `${f.source}${f.system ? ' (system face)' : f.unmeasured ? ' (did not load)' : ''} → ${f.swap}`)
+
+export { col, easingFn, bezier, median, oklab, fromOklab }

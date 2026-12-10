@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadence pricing</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&family=Fira+Code:wght@400;500&display=swap">
+<style>
+:root {
+  --taste-ground:      #08090a;
+  --taste-surface:     #101112;
+  --taste-band:        #ffffff;
+  --taste-ink:         #f7f8f8;
+  --taste-ink-soft:    #8a8f98;
+  --taste-line:        rgba(255, 255, 255, 0.08);
+  --taste-sans:        "Inter", system-ui, sans-serif;
+  --taste-mono:        "Fira Code", ui-monospace, monospace;
+  --taste-radius:      999px;
+  --taste-radius-card: 20px;
+  --taste-shadow:      rgba(255, 255, 255, 0.14) 0px 0px 0px 1px, rgba(0, 0, 0, 0.3) 0px 0.5px 1px 1px;
+  --taste-hover:       100ms ease;
+  --taste-ease:        cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  --taste-enter:       700ms;
+  --taste-stagger:     200ms;
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--taste-ground); }
+body {
+  font-family: var(--taste-sans); font-weight: 400; font-size: 18px; line-height: 28px;
+  color: var(--taste-ink-soft); background: var(--taste-ground);
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { width: 100%; max-width: 1250px; margin: 0 auto; padding: 0 24px; }
+@keyframes enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.in { opacity: 0; animation: enter var(--taste-enter) var(--taste-ease) forwards; animation-delay: calc(var(--i, 0) * var(--taste-stagger)); }
+
+nav { height: 64px; display: flex; align-items: center; justify-content: space-between; }
+.logo { font-weight: 590; font-size: 18px; color: var(--taste-ink); letter-spacing: -0.01em; }
+.links { display: flex; align-items: center; gap: 8px; }
+.links a.t { font-size: 15px; line-height: 24px; color: var(--taste-ink-soft); text-decoration: none; padding: 6px 14px; border-radius: var(--taste-radius); transition: color var(--taste-hover); }
+.links a.t:hover { color: var(--taste-ink); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  font: 590 15px/24px var(--taste-sans); text-decoration: none; cursor: pointer;
+  padding: 8px 18px; border-radius: var(--taste-radius);
+  transition: background var(--taste-hover), color var(--taste-hover), border-color var(--taste-hover), transform var(--taste-hover);
+}
+.btn:active { transform: scale(0.972); }
+.btn.p { background: var(--taste-ink); color: var(--taste-ground); border: 1px solid var(--taste-ink); }
+.btn.p:hover { background: var(--taste-band); border-color: var(--taste-band); }
+.btn.s { background: transparent; color: var(--taste-ink); border: 1px solid var(--taste-line); }
+.btn.s:hover { border-color: rgba(255,255,255,0.24); }
+
+.label { font: 400 12px/17px var(--taste-mono); text-transform: uppercase; color: var(--taste-ink-soft); }
+
+header.hero { padding: 56px 0 48px; display: grid; grid-template-columns: 1fr 420px; gap: 64px; align-items: end; }
+.hero .label { margin-bottom: 16px; }
+h1 { font-weight: 590; font-size: 44px; line-height: 44px; letter-spacing: -0.01em; color: var(--taste-ink); max-width: 720px; }
+h1 span, h2 span { color: var(--taste-ink-soft); display: block; }
+.hero p { font-size: 18px; line-height: 28px; }
+
+.tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.card { background: var(--taste-surface); border: 1px solid var(--taste-line); border-radius: var(--taste-radius-card); padding: 32px; display: flex; flex-direction: column; min-height: 500px; }
+.card .top { display: flex; align-items: center; justify-content: space-between; height: 24px; }
+.tag { font: 400 12px/17px var(--taste-mono); text-transform: uppercase; color: var(--taste-ink); border: 1px solid var(--taste-line); border-radius: var(--taste-radius); padding: 3px 10px; }
+.card h3 { font-weight: 590; font-size: 18px; line-height: 24px; letter-spacing: 0; color: var(--taste-ink); }
+.price { margin-top: 28px; display: flex; align-items: baseline; gap: 8px; }
+.price b { font-weight: 590; font-size: 44px; line-height: 44px; letter-spacing: -0.01em; color: var(--taste-ink); }
+.price i { font-style: normal; font-size: 15px; line-height: 24px; }
+.sum { margin-top: 12px; font-size: 15px; line-height: 24px; min-height: 48px; }
+.card .btn { margin-top: 24px; width: 100%; }
+ul { list-style: none; padding: 0; margin: 28px 0 0; border-top: 1px solid var(--taste-line); }
+li { font-size: 15px; line-height: 24px; padding: 11px 0; border-bottom: 1px solid var(--taste-line); display: flex; gap: 12px; align-items: baseline; }
+li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--taste-ink-soft); flex: none; transform: translateY(-2px); }
+li:last-child { border-bottom: 0; }
+li em { font-style: normal; color: var(--taste-ink); }
+
+section.band { background: var(--taste-band); margin-top: 128px; padding: 96px 0; color: #5b5f66; }
+.band h2 { font-weight: 590; font-size: 32px; line-height: 40px; letter-spacing: -0.005em; color: var(--taste-ground); max-width: 560px; }
+.band h2 span { color: #8a8f98; }
+.band .label { color: #5b5f66; margin-bottom: 16px; }
+.faq { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 48px; }
+.faq div { border: 1px solid rgba(8,9,10,0.1); border-radius: var(--taste-radius-card); padding: 28px; }
+.faq h4 { font-weight: 590; font-size: 18px; line-height: 24px; color: var(--taste-ground); margin-bottom: 8px; }
+.faq p { font-size: 15px; line-height: 24px; }
+footer { padding: 40px 0; font-size: 15px; display: flex; justify-content: space-between; }
+
+@supports (animation-timeline: view()) {
+  .band .faq div { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  @keyframes rise { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) { .in { animation: none; opacity: 1; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="in" style="--i:0">
+    <span class="logo">Cadence</span>
+    <div class="links">
+      <a class="t" href="#">Product</a>
+      <a class="t" href="#">Pricing</a>
+      <a class="t" href="#">Changelog</a>
+      <a class="btn s" href="#">Log in</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1 class="in" style="--i:2">Notes that write themselves <span>Pay only for the room you need</span></h1>
+    </div>
+    <p class="in" style="--i:3">Cadence listens, summarises and files every meeting, free until your team grows</p>
+  </header>
+
+  <main class="tiers">
+    <article class="card in" style="--i:4">
+      <div class="top"><h3>Solo</h3></div>
+      <div class="price"><b>$0</b><i>forever</i></div>
+      <p class="sum">For one person keeping their own record.</p>
+      <a class="btn s" href="#">Start free</a>
+      <ul>
+        <li>10 meetings a month</li>
+        <li>Summaries and action items</li>
+        <li>30 days of history</li>
+        <li>Any video call</li>
+      </ul>
+    </article>
+    <article class="card in" style="--i:5">
+      <div class="top"><h3>Team</h3><span class="tag">Popular</span></div>
+      <div class="price"><b>$12</b><i>per seat, monthly</i></div>
+      <p class="sum">For groups who share context across every call.</p>
+      <a class="btn p" href="#">Start 14-day trial</a>
+      <ul>
+        <li><em>Unlimited</em> meetings</li>
+        <li>Shared workspaces and search</li>
+        <li>Unlimited history</li>
+        <li>Sync to your docs and tracker</li>
+      </ul>
+    </article>
+    <article class="card in" style="--i:6">
+      <div class="top"><h3>Company</h3></div>
+      <div class="price"><b>Custom</b></div>
+      <p class="sum">For organisations with security and audit needs.</p>
+      <a class="btn s" href="#">Talk to us</a>
+      <ul>
+        <li>Everything in Team</li>
+        <li>SSO and SCIM</li>
+        <li>Retention controls and audit log</li>
+        <li>Dedicated support</li>
+      </ul>
+    </article>
+  </main>
+</div>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Billing, plainly <span>Everything people ask before they upgrade</span></h2>
+    <div class="faq">
+      <div><h4>Can I change plans later?</h4><p>Yes. Upgrades apply at once and downgrades at the end of the billing month.</p></div>
+      <div><h4>Who can see my notes?</h4><p>Only the people you invite to a workspace. Audio is deleted after transcription.</p></div>
+      <div><h4>Do guests need an account?</h4><p>No. Anyone can read a shared note from its link.</p></div>
+    </div>
+  </div>
+</section>
+<div class="wrap"><footer><span>Cadence</span><span>Privacy · Terms · Status</span></footer></div>
+</body>
+</html>

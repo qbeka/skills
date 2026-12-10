@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saltmarsh crossings</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root {
+  --taste-ground:      #f4f0e8;                               /* 27%, page */
+  --taste-surface:     #fffdf8;                               /* 4%, cards, panels */
+  --taste-band:        #22324a;                               /* 63%, inverted sections */
+  --taste-ink:         #1c1a16;                               /* 1%, headings, body */
+  --taste-ink-soft:    #6b655a;                               /* 1%, secondary text */
+  --taste-line:        #ddd5c6;                               /* 1%, 1px borders */
+  --taste-accent:      #d9482b;                               /* 2%, fills */
+  --taste-accent-2:    #2e4262;                               /* 4%, fills */
+  --taste-sans:        "Inter", system-ui, sans-serif;        /* Inter */
+  --taste-display:     "Fraunces", Georgia, serif;            /* Fraunces */
+  --taste-radius:      10px;                                  /* controls */
+  --taste-radius-card: 18px;                                  /* cards, media */
+  --taste-shadow:      rgb(221, 213, 198) 0px 0px 0px 1px;    /* 1px ring */
+  --taste-hover:       160ms ease-out;                        /* hover and state changes */
+  --taste-ease:        cubic-bezier(0.3, 1.35, 0.6, 1);       /* entrances, exact */
+  --taste-enter:       260ms;                                 /* entrance duration */
+  --taste-stagger:     65ms;                                  /* between siblings */
+  --taste-moment-1:    900ms cubic-bezier(0.2, 1.25, 0.4, 1); /* scales in from 0.06, overshooting */
+  --taste-moment-2:    260ms cubic-bezier(0.3, 1.35, 0.6, 1); /* 4 items slides 90px left, overshooting, 65ms apart */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--taste-ground); color: var(--taste-ink); font: 400 15px/1.5 var(--taste-sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
+.app { width: 1440px; height: 900px; display: grid; grid-template-rows: 68px 1fr 268px; }
+nav { display: flex; align-items: center; gap: 32px; padding: 0 48px; border-bottom: 1px solid var(--taste-line); }
+.logo { font: 600 20px/1 var(--taste-display); letter-spacing: -0.01em; margin-right: 12px; }
+nav a { color: var(--taste-ink-soft); text-decoration: none; font-size: 14px; transition: color var(--taste-hover); }
+nav a:hover, nav a.on { color: var(--taste-ink); }
+nav .sp { flex: 1; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--taste-radius); border: 0; font: 500 14px/1 var(--taste-sans); cursor: pointer; transition: background-color var(--taste-hover), transform 120ms ease-out; }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible, nav a:focus-visible, .chip:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+.solid { background: var(--taste-ink); color: var(--taste-ground); }
+.ghost { background: var(--taste-surface); color: var(--taste-ink); box-shadow: var(--taste-shadow); }
+main { display: grid; grid-template-columns: 400px 1fr; gap: 48px; padding: 40px 48px 36px; min-height: 0; }
+.k { font: 500 12px/1 var(--taste-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--taste-accent); }
+h1 { font: 400 64px/0.98 var(--taste-display); letter-spacing: -0.03em; margin: 16px 0 16px; }
+.lede { font-size: 17px; color: var(--taste-ink-soft); margin: 0 0 24px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+.chip { height: 32px; padding: 0 12px; border-radius: var(--taste-radius); border: 0; background: var(--taste-surface); box-shadow: var(--taste-shadow); font: 500 13px/1 var(--taste-sans); color: var(--taste-ink-soft); cursor: pointer; }
+.chip.on { background: var(--taste-ink); color: var(--taste-ground); box-shadow: none; }
+.tide { background: var(--taste-surface); border-radius: var(--taste-radius-card); box-shadow: var(--taste-shadow); padding: 18px 18px 12px; }
+.tide .hd { display: flex; justify-content: space-between; font-size: 13px; color: var(--taste-ink-soft); }
+.tide .hd b { color: var(--taste-ink); font-weight: 600; }
+.tide svg { display: block; width: 100%; height: 118px; margin-top: 8px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-content: start; }
+.card { background: var(--taste-surface); border-radius: var(--taste-radius-card); box-shadow: var(--taste-shadow); padding: 18px 18px 16px; display: grid; gap: 12px; opacity: 0; transform: translateX(90px); animation: in var(--taste-enter) var(--taste-ease) both; }
+@keyframes in { to { opacity: 1; transform: none; } }
+.card .top { display: flex; justify-content: space-between; align-items: baseline; }
+.card .time { font: 400 34px/1 var(--taste-display); letter-spacing: -0.02em; }
+.st { font-size: 12px; font-weight: 500; color: var(--taste-ink-soft); display: inline-flex; align-items: center; gap: 6px; }
+.st i { width: 7px; height: 7px; border-radius: 50%; background: var(--taste-band); }
+.st.late { color: var(--taste-accent); }
+.st.late i { background: var(--taste-accent); }
+.route { font-weight: 600; font-size: 15px; }
+.meta { font-size: 13px; color: var(--taste-ink-soft); display: flex; justify-content: space-between; }
+.bar { height: 6px; border-radius: 3px; background: var(--taste-ground); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--taste-band); border-radius: 3px; }
+.band { background: var(--taste-band); color: var(--taste-ground); padding: 30px 48px 0; display: grid; grid-template-rows: auto 1fr; gap: 20px; overflow: hidden; }
+.band .hd { display: flex; justify-content: space-between; align-items: baseline; }
+.band h2 { font: 400 34px/1 var(--taste-display); letter-spacing: -0.02em; margin: 0; }
+.band .hd span { font-size: 13px; opacity: .7; }
+.week { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+.day { border-radius: var(--taste-radius-card); background: var(--taste-accent-2); padding: 16px; height: 156px; display: grid; align-content: space-between; box-shadow: inset 0 0 0 1px rgba(244, 240, 232, 0.12); }
+.day:nth-child(3) { background: var(--taste-ground); color: var(--taste-ink); }
+.day b { font: 400 24px/1.1 var(--taste-display); }
+.day span { font-size: 13px; opacity: .75; }
+.day .n { font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.log { grid-column: span 2; background: var(--taste-surface); border-radius: var(--taste-radius-card); box-shadow: var(--taste-shadow); padding: 16px 18px; display: grid; gap: 0; }
+.log .row { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--taste-line); font-size: 14px; }
+.log .row:first-of-type { border-top: 0; }
+.log .row b { font-weight: 500; }
+.log .row span { color: var(--taste-ink-soft); font-size: 13px; }
+.log h3 { margin: 0 0 6px; font: 400 22px/1.2 var(--taste-display); }
+.toast { align-self: start; background: var(--taste-surface); border-radius: var(--taste-radius-card); box-shadow: var(--taste-shadow); padding: 14px 16px; background: var(--taste-surface); border-radius: var(--taste-radius-card); box-shadow: var(--taste-shadow); padding: 14px 16px; display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: center; transform-origin: 80% 20%; animation: pop var(--taste-moment-1) 300ms both; }
+.toast i { width: 30px; height: 30px; border-radius: 8px; background: var(--taste-accent); }
+.toast b { display: block; font-size: 14px; font-weight: 600; }
+.toast span { font-size: 13px; color: var(--taste-ink-soft); }
+@keyframes pop { from { transform: scale(0.06); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .card { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav><span class="logo">Saltmarsh</span><a class="on" href="#">Crossings</a><a href="#">Vessels</a><a href="#">Crew</a><a href="#">Harbours</a><span class="sp"></span><button class="btn ghost" type="button">Tide table</button><button class="btn solid" type="button">Add a crossing</button></nav>
+  <main>
+    <section>
+      <div class="k">Thursday evening</div>
+      <h1>Tonight's crossings</h1>
+      <p class="lede">Six sailings, one running late on the outer route, the rest on the tide.</p>
+      <div class="chips"><button class="chip on" type="button">All routes</button><button class="chip" type="button">Inner sound</button><button class="chip" type="button">Outer isles</button><button class="chip" type="button">Freight</button></div>
+      <div class="tide"><div class="hd"><span>Tide at the north quay</span><b>High 21:40 · 4.2m</b></div>
+        <svg viewBox="0 0 360 118" preserveAspectRatio="none" aria-hidden="true"><path d="M0 92 C60 92 80 20 150 18 S250 96 360 70" fill="none" stroke="var(--taste-band)" stroke-width="2"/><path d="M0 92 C60 92 80 20 150 18 S250 96 360 70 V118 H0Z" fill="var(--taste-band)" opacity=".08"/><line x1="214" x2="214" y1="0" y2="118" stroke="var(--taste-accent)" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="214" cy="47" r="4.5" fill="var(--taste-accent)"/></svg>
+      </div>
+    </section>
+    <section class="grid">
+      <article class="card" style="animation-delay:200ms"><div class="top"><span class="time">18:05</span><span class="st"><i></i>Boarding</span></div><div class="route">North quay to Holm</div><div class="bar"><i style="width:82%"></i></div><div class="meta"><span>Marram · 112 aboard</span><span>40 min</span></div></article>
+      <article class="card" style="animation-delay:265ms"><div class="top"><span class="time">18:30</span><span class="st late"><i></i>12 min late</span></div><div class="route">Outer isles loop</div><div class="bar"><i style="width:46%"></i></div><div class="meta"><span>Skerry · 64 aboard</span><span>2 h 10</span></div></article>
+      <article class="card" style="animation-delay:330ms"><div class="top"><span class="time">19:15</span><span class="st"><i></i>On time</span></div><div class="route">Holm to Sandwick</div><div class="bar"><i style="width:30%"></i></div><div class="meta"><span>Tern · 38 booked</span><span>25 min</span></div></article>
+      <article class="card" style="animation-delay:395ms"><div class="top"><span class="time">20:00</span><span class="st"><i></i>On time</span></div><div class="route">Freight to the mainland</div><div class="bar"><i style="width:64%"></i></div><div class="meta"><span>Kittiwake · 9 trailers</span><span>1 h 30</span></div></article>
+      <article class="card" style="animation-delay:460ms"><div class="top"><span class="time">20:45</span><span class="st"><i></i>On time</span></div><div class="route">North quay to Holm</div><div class="bar"><i style="width:18%"></i></div><div class="meta"><span>Marram · 21 booked</span><span>40 min</span></div></article>
+      <article class="card" style="animation-delay:525ms"><div class="top"><span class="time">22:10</span><span class="st"><i></i>Last sailing</span></div><div class="route">Sandwick to North quay</div><div class="bar"><i style="width:8%"></i></div><div class="meta"><span>Tern · 6 booked</span><span>35 min</span></div></article>
+      <article class="log"><h3>Harbour log</h3><div class="row"><b>17:52</b><span>Marram cleared the breakwater on the return leg</span><span>Inner sound</span></div><div class="row"><b>17:40</b><span>Fuel taken on at Holm, 2,100 litres</span><span>Freight</span></div><div class="row"><b>17:18</b><span>Skerry held at Sandwick for a late coach</span><span>Outer isles</span></div></article>
+      <div class="toast" role="status"><i></i><div><b>Skerry is running 12 min late</b><span>Passengers on the outer loop were told</span></div></div>
+    </section>
+  </main>
+  <section class="band"><div class="hd"><h2>Next week on the water</h2><span>Swells under a metre until Tuesday</span></div>
+    <div class="week"><div class="day"><span class="n">Fri</span><div><b>Calm</b><br><span>14 sailings</span></div></div><div class="day"><span class="n">Sat</span><div><b>Light swell</b><br><span>16 sailings</span></div></div><div class="day"><span class="n">Sun</span><div><b>Festival day</b><br><span>22 sailings, two extra</span></div></div><div class="day"><span class="n">Mon</span><div><b>Calm</b><br><span>12 sailings</span></div></div><div class="day"><span class="n">Tue</span><div><b>Fresh wind</b><br><span>12 sailings</span></div></div><div class="day"><span class="n">Wed</span><div><b>Dry dock</b><br><span>Marram out</span></div></div></div>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Members</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --taste-ground:      #08090a;
+  --taste-surface:     #101112;
+  --taste-band:        #ffffff;
+  --taste-ink:         #f7f8f8;
+  --taste-ink-soft:    #8a8f98;
+  --taste-line:        rgba(255, 255, 255, 0.08);
+  --taste-sans:        "Inter", system-ui, sans-serif;
+  --taste-mono:        "JetBrains Mono", ui-monospace, monospace;
+  --taste-radius:      999px;
+  --taste-radius-card: 20px;
+  --taste-shadow:      rgba(255, 255, 255, 0.14) 0px 0px 0px 1px, rgba(0, 0, 0, 0.3) 0px 0.5px 1px 1px;
+  --taste-hover:       100ms ease;
+  --taste-ease:        cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  --taste-enter:       700ms;
+  --taste-stagger:     200ms;
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 900px; overflow: hidden; background: var(--taste-ground); color: var(--taste-ink); font: 400 15px/24px var(--taste-sans); -webkit-font-smoothing: antialiased; display: grid; grid-template-columns: 248px 1fr; }
+.in { animation: in var(--taste-enter) var(--taste-ease) both; }
+.in:nth-child(2) { animation-delay: calc(var(--taste-stagger) * 1); }
+.in:nth-child(3) { animation-delay: calc(var(--taste-stagger) * 2); }
+.in:nth-child(4) { animation-delay: calc(var(--taste-stagger) * 3); }
+@keyframes in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .in { animation: none; } }
+aside { border-right: 1px solid var(--taste-line); padding: 28px 16px; color: var(--taste-ink-soft); font-size: 14px; }
+aside .ws { color: var(--taste-ink); font-weight: 500; padding: 0 10px 22px; }
+aside .t { font: 400 12px/16px var(--taste-mono); text-transform: uppercase; margin: 22px 10px 8px; }
+aside a { display: block; padding: 6px 10px; border-radius: calc(var(--taste-radius-card) / 2); color: inherit; text-decoration: none; transition: background-color var(--taste-hover), color var(--taste-hover); }
+aside a:hover { color: var(--taste-ink); }
+aside a.on { background: var(--taste-line); color: var(--taste-ink); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+main { padding: 72px 96px 0; max-width: 1040px; }
+h1 { margin: 12px 0 0; font-weight: 590; font-size: 40px; line-height: 1.1; letter-spacing: -0.01em; }
+h1 span { color: var(--taste-ink-soft); }
+.bar { display: flex; gap: 10px; margin: 36px 0 20px; }
+input { flex: 1; font: inherit; color: var(--taste-ink); background: transparent; border: 1px solid var(--taste-line); border-radius: var(--taste-radius); padding: 9px 16px; }
+input::placeholder { color: var(--taste-ink-soft); }
+.b { font: 500 14px/1 var(--taste-sans); border-radius: var(--taste-radius); padding: 11px 16px; cursor: pointer; transition: background-color var(--taste-hover), transform 120ms var(--taste-ease); }
+.b:active { transform: scale(.972); }
+.b.p { background: var(--taste-ink); color: var(--taste-ground); border: 0; }
+.b.s { background: transparent; color: var(--taste-ink); border: 1px solid var(--taste-line); }
+.panel { background: var(--taste-surface); border-radius: var(--taste-radius-card); box-shadow: var(--taste-shadow); overflow: hidden; }
+.row { display: grid; grid-template-columns: 1fr 180px 140px 32px; align-items: center; gap: 16px; padding: 14px 22px; border-top: 1px solid var(--taste-line); }
+.row:first-child { border-top: 0; }
+.row.h { font: 400 12px/16px var(--taste-mono); text-transform: uppercase; color: var(--taste-ink-soft); padding: 12px 22px; }
+.who { display: flex; gap: 12px; align-items: center; }
+.av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 500; color: var(--taste-ground); background: var(--taste-ink-soft); }
+.who b { display: block; font-weight: 500; font-size: 14px; line-height: 20px; }
+.who small { display: block; color: var(--taste-ink-soft); font-size: 13px; line-height: 18px; }
+.role { color: var(--taste-ink-soft); font-size: 14px; }
+.pill { justify-self: start; font-size: 12px; line-height: 16px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--taste-line); color: var(--taste-ink-soft); }
+.pill.on { color: var(--taste-ink); }
+.more { color: var(--taste-ink-soft); text-align: center; letter-spacing: 1px; }
+.foot { margin-top: 18px; color: var(--taste-ink-soft); font-size: 14px; }
+</style>
+</head>
+<body>
+<aside>
+  <div class="ws">Northwind</div>
+  <a href="#">Back to app</a>
+  <div class="t">Account</div>
+  <a href="#">Profile</a><a href="#">Notifications</a>
+  <div class="t">Workspace</div>
+  <a href="#">General</a><a href="#" class="on">Members</a><a href="#">Billing</a><a href="#">Security</a><a href="#">Integrations</a>
+</aside>
+<main>
+  <div class="in"><h1>Members <span>and who can change what</span></h1></div>
+  <div class="bar in"><input placeholder="Search by name or email" aria-label="Search members"><button class="b s" type="button">Export</button><button class="b p" type="button">Invite people</button></div>
+  <div class="panel in">
+    <div class="row h"><span>Name</span><span>Role</span><span>Status</span><span></span></div>
+    <div class="row"><div class="who"><span class="av">AK</span><div><b>Ada Kovac</b><small>ada@northwind.dev</small></div></div><span class="role">Admin</span><span class="pill on">Active</span><span class="more">···</span></div>
+    <div class="row"><div class="who"><span class="av">TR</span><div><b>Tomas Reyes</b><small>tomas@northwind.dev</small></div></div><span class="role">Member</span><span class="pill on">Active</span><span class="more">···</span></div>
+    <div class="row"><div class="who"><span class="av">MI</span><div><b>Mei Ito</b><small>mei@northwind.dev</small></div></div><span class="role">Member</span><span class="pill on">Active</span><span class="more">···</span></div>
+    <div class="row"><div class="who"><span class="av">JO</span><div><b>Jonah Osei</b><small>jonah@northwind.dev</small></div></div><span class="role">Guest</span><span class="pill">Invited</span><span class="more">···</span></div>
+    <div class="row"><div class="who"><span class="av">LB</span><div><b>Lena Brandt</b><small>lena@northwind.dev</small></div></div><span class="role">Member</span><span class="pill">Invited</span><span class="more">···</span></div>
+  </div>
+  <div class="foot in">5 of 25 seats used. Guests see only the projects they are added to.</div>
+</main>
+</body>
+</html>

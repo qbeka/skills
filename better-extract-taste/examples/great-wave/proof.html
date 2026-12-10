@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide table</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&display=swap">
+<style>
+:root {
+  --taste-ground:   #f8f0da;                           /* 50%, largest field */
+  --taste-ink:      #274462;                           /* 11%, marks, lettering */
+  --taste-accent:   #42647f;                           /* 8%, colour fields */
+  --taste-accent-2: #ead8b7;                           /* 8%, colour fields */
+  --taste-tone:     #e0e3d4;                           /* 8%, midtones */
+  --taste-tone-2:   #c4c0b1;                           /* 7%, midtones */
+  --taste-tone-3:   #7b868a;                           /* 7%, midtones */
+  --taste-serif:    "Shippori Mincho", Georgia, serif; /* chosen by eye for the cartouche lettering */
+  --taste-radius:   0px;                               /* added by hand */
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 900px; overflow: hidden; background: var(--taste-ground); color: var(--taste-ink); font: 400 17px/26px var(--taste-serif); display: grid; grid-template-columns: 1fr 420px; }
+.left { position: relative; padding: 56px 64px; }
+.cart { display: inline-block; background: var(--taste-accent-2); border: 1px solid var(--taste-ink); padding: 4px; }
+.cart div { border: 1px solid var(--taste-ink); padding: 12px 22px 14px; }
+h1 { margin: 0; font-weight: 600; font-size: 34px; line-height: 42px; }
+.cart p { margin: 2px 0 0; font-size: 15px; }
+.chart { position: absolute; left: 64px; right: 64px; bottom: 96px; height: 430px; }
+.chart svg { width: 100%; height: 100%; display: block; }
+.now { position: absolute; left: 64px; bottom: 44px; display: flex; gap: 40px; font-size: 15px; color: var(--taste-tone-3); }
+.now b { color: var(--taste-ink); font-weight: 600; }
+aside { background: var(--taste-tone); border-left: 2px solid var(--taste-ink); padding: 56px 40px; }
+h2 { margin: 0 0 18px; font-weight: 600; font-size: 22px; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+td { padding: 13px 0; border-bottom: 1px solid var(--taste-tone-2); }
+td:last-child { text-align: right; }
+tr.hi td { color: var(--taste-ink); font-weight: 600; }
+tr.lo td { color: var(--taste-accent); }
+.btns { display: flex; gap: 12px; margin-top: 36px; }
+button { font: 600 16px/1 var(--taste-serif); padding: 14px 20px; border: 2px solid var(--taste-ink); border-radius: var(--taste-radius); cursor: pointer; transition: background-color 160ms ease-out; }
+button.p { background: var(--taste-accent-2); color: var(--taste-ink); }
+button.s { background: transparent; color: var(--taste-ink); }
+button:hover { background: var(--taste-ground); }
+button:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }
+</style>
+</head>
+<body>
+<section class="left">
+  <div class="cart"><div><h1>Tide table</h1><p>the bay, this week</p></div></div>
+  <div class="chart">
+    <svg viewBox="0 0 900 430" preserveAspectRatio="none" aria-label="Tide height over two days">
+      <path d="M0 260 C 90 120 170 110 240 200 C 310 300 380 330 460 220 C 540 110 620 100 700 210 C 770 300 840 320 900 250 L 900 430 L 0 430 Z" fill="var(--taste-accent)" stroke="var(--taste-ink)" stroke-width="2"/>
+      <path d="M0 300 C 90 180 170 170 240 250 C 310 340 380 360 460 270 C 540 170 620 160 700 260 C 770 340 840 350 900 290" fill="none" stroke="var(--taste-ground)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+      <line x1="300" y1="0" x2="300" y2="430" stroke="var(--taste-ink)" stroke-width="1"/>
+      <circle cx="300" cy="262" r="7" fill="var(--taste-accent-2)" stroke="var(--taste-ink)" stroke-width="2"/>
+    </svg>
+  </div>
+  <div class="now"><span>now <b>1.4 m, falling</b></span><span>next low <b>17:52</b></span><span>water <b>14 °C</b></span></div>
+</section>
+<aside>
+  <h2>Thursday</h2>
+  <table>
+    <tr class="hi"><td>High</td><td>05:41</td><td>2.1 m</td></tr>
+    <tr class="lo"><td>Low</td><td>11:58</td><td>0.3 m</td></tr>
+    <tr class="hi"><td>High</td><td>18:14</td><td>1.9 m</td></tr>
+    <tr class="lo"><td>Low</td><td>23:50</td><td>0.5 m</td></tr>
+  </table>
+  <h2 style="margin-top:40px">Friday</h2>
+  <table>
+    <tr class="hi"><td>High</td><td>06:20</td><td>2.2 m</td></tr>
+    <tr class="lo"><td>Low</td><td>12:37</td><td>0.2 m</td></tr>
+    <tr class="hi"><td>High</td><td>18:55</td><td>2.0 m</td></tr>
+  </table>
+  <div class="btns"><button class="p" type="button">Set a reminder</button><button class="s" type="button">Next week</button></div>
+</aside>
+</body>
+</html>

@@ -1,0 +1,189 @@
+{
+ "name": "great wave",
+ "weights": [
+  1
+ ],
+ "refs": [
+  {
+   "ref": "great-wave.jpg",
+   "kind": "image",
+   "w": 100,
+   "i": 0,
+   "size": [
+    1280,
+    860
+   ],
+   "ground": "#f8f0da",
+   "dark": false,
+   "slug": "great-wave",
+   "shots": {
+    "source": "source.jpg"
+   },
+   "videoStart": null,
+   "s": {
+    "structure": 0.5,
+    "ink": 1,
+    "accent": 0.44,
+    "display": 0,
+    "body": 0,
+    "measure": 0,
+    "motion": 0,
+    "scroll": 0,
+    "shape": 0,
+    "density": 0
+   },
+   "L": {
+    "ground": 0.956,
+    "ink": 0.378
+   },
+   "nameHash": []
+  }
+ ],
+ "lead": "great-wave.jpg",
+ "dark": false,
+ "blendMap": {
+  "structure": "great-wave.jpg",
+  "ink": "great-wave.jpg",
+  "accent": "great-wave.jpg",
+  "display": null,
+  "body": null,
+  "measure": null,
+  "motion": null,
+  "scroll": null,
+  "shape": null,
+  "density": null
+ },
+ "owner": {
+  "structure": 0,
+  "ink": 0,
+  "accent": 0,
+  "display": null,
+  "body": null,
+  "measure": null,
+  "motion": null,
+  "scroll": null,
+  "shape": null,
+  "density": null
+ },
+ "palette": [
+  {
+   "hex": "#f8f0da",
+   "css": "#f8f0da",
+   "a": 1,
+   "rgb": [
+    248,
+    240,
+    218
+   ],
+   "role": "ground",
+   "where": "largest field",
+   "share": 0.4975,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#e0e3d4",
+   "css": "#e0e3d4",
+   "a": 1,
+   "rgb": [
+    224,
+    227,
+    212
+   ],
+   "role": "tone",
+   "where": "midtones",
+   "share": 0.0804,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#c4c0b1",
+   "css": "#c4c0b1",
+   "a": 1,
+   "rgb": [
+    196,
+    192,
+    177
+   ],
+   "role": "tone-2",
+   "where": "midtones",
+   "share": 0.074,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#7b868a",
+   "css": "#7b868a",
+   "a": 1,
+   "rgb": [
+    123,
+    134,
+    138
+   ],
+   "role": "tone-3",
+   "where": "midtones",
+   "share": 0.0704,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#274462",
+   "css": "#274462",
+   "a": 1,
+   "rgb": [
+    39,
+    68,
+    98
+   ],
+   "role": "ink",
+   "where": "marks, lettering",
+   "share": 0.1091,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#42647f",
+   "css": "#42647f",
+   "a": 1,
+   "rgb": [
+    66,
+    100,
+    127
+   ],
+   "role": "accent",
+   "where": "colour fields",
+   "share": 0.0838,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#ead8b7",
+   "css": "#ead8b7",
+   "a": 1,
+   "rgb": [
+    234,
+    216,
+    183
+   ],
+   "role": "accent-2",
+   "where": "colour fields",
+   "share": 0.0848,
+   "from": [
+    0
+   ]
+  }
+ ],
+ "type": [],
+ "fonts": {},
+ "shape": null,
+ "space": null,
+ "motion": null,
+ "controls": [],
+ "imagery": 0
+}

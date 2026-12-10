@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cadence Pricing</title>
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,#f5f3ff 0%,#fff 100%);color:#1f2937;min-height:900px}
+nav{display:flex;justify-content:space-between;align-items:center;max-width:1200px;margin:0 auto;padding:28px 24px}
+.logo{font-weight:800;font-size:22px;color:#6d28d9}
+nav ul{display:flex;gap:32px;list-style:none;font-size:15px;color:#4b5563}
+.btn-sm{background:#6d28d9;color:#fff;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600}
+header{text-align:center;padding:32px 24px 40px}
+h1{font-size:52px;font-weight:800;letter-spacing:-1px;color:#111827}
+header p{margin-top:14px;font-size:19px;color:#6b7280}
+.toggle{display:inline-flex;margin-top:26px;background:#ede9fe;border-radius:999px;padding:4px;font-size:14px;font-weight:600}
+.toggle span{padding:8px 20px;border-radius:999px;color:#6d28d9}
+.toggle .on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1100px;margin:0 auto;padding:0 24px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:32px;box-shadow:0 4px 12px rgba(0,0,0,.05);position:relative}
+.card.pop{border:2px solid #7c3aed;box-shadow:0 10px 30px rgba(124,58,237,.2)}
+.badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:#7c3aed;color:#fff;font-size:12px;font-weight:700;padding:5px 14px;border-radius:999px}
+.card h2{font-size:20px;font-weight:700}
+.card .desc{font-size:14px;color:#6b7280;margin-top:6px}
+.price{margin:22px 0;font-size:46px;font-weight:800;color:#111827}
+.price small{font-size:15px;font-weight:500;color:#6b7280}
+.cta{display:block;text-align:center;padding:13px;border-radius:10px;font-weight:600;font-size:15px;background:#ede9fe;color:#6d28d9}
+.pop .cta{background:#7c3aed;color:#fff}
+ul.f{list-style:none;margin-top:24px;display:grid;gap:12px;font-size:14.5px;color:#374151}
+ul.f li::before{content:"\2713";color:#7c3aed;font-weight:700;margin-right:10px}
+.foot{text-align:center;margin-top:36px;font-size:14px;color:#6b7280}
+</style>
+</head>
+<body>
+<nav><div class="logo">Cadence</div><ul><li>Product</li><li>Features</li><li>Pricing</li><li>Blog</li></ul><div class="btn-sm">Sign in</div></nav>
+<header>
+<h1>Simple, transparent pricing</h1>
+<p>Choose the plan that fits your team. Upgrade or cancel anytime.</p>
+<div class="toggle"><span class="on">Monthly</span><span>Yearly (save 20%)</span></div>
+</header>
+<div class="grid">
+<div class="card"><h2>Free</h2><div class="desc">For individuals getting started</div>
+<div class="price">$0<small> /month</small></div><a class="cta">Get started</a>
+<ul class="f"><li>10 meetings per month</li><li>Basic AI summaries</li><li>Search past notes</li><li>Export to PDF</li></ul></div>
+<div class="card pop"><div class="badge">Most popular</div><h2>Pro</h2><div class="desc">For professionals who live in meetings</div>
+<div class="price">$12<small> /month</small></div><a class="cta">Start free trial</a>
+<ul class="f"><li>Unlimited meetings</li><li>Advanced AI summaries</li><li>Action item tracking</li><li>Calendar integrations</li><li>Priority support</li></ul></div>
+<div class="card"><h2>Team</h2><div class="desc">For teams that collaborate</div>
+<div class="price">$24<small> /user/month</small></div><a class="cta">Contact sales</a>
+<ul class="f"><li>Everything in Pro</li><li>Shared workspaces</li><li>Admin controls and SSO</li><li>Analytics dashboard</li><li>Dedicated manager</li></ul></div>
+</div>
+<p class="foot">All plans include a 14-day free trial. No credit card required.</p>
+</body>
+</html>

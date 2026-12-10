@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · paper and prussian blue</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style id="taste-tokens">
+:root {
+  --taste-ground:   #fdfdfc;                                        /* 75%, page, from A */
+  --taste-ink:      #274462;                                        /* 9%, marks, lettering, from B */
+  --taste-line:     #e9e9e7;                                        /* 2%, 1px borders, from A */
+  --taste-accent:   #42647f;                                        /* 7%, colour fields, from B */
+  --taste-accent-2: #ead8b7;                                        /* 7%, colour fields, from B */
+  --taste-sans:     "Inter", system-ui, sans-serif;                 /* Inter, from A */
+  --taste-features: "cv01", "ss03";                                 /* font-feature-settings on body */
+  --taste-radius:   8px;                                            /* controls, from A */
+  --taste-measure:  692px;                                          /* content width, from A */
+  --taste-gap:      8px;                                            /* between items, from A */
+  --taste-ease:     var(--taste-spring);                            /* entrances, exact, from A */
+  --taste-spring:   linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1); /* spring as linear() */
+  --taste-enter:    550ms;                                          /* entrance duration, from A */
+}
+</style>
+<script src="canvas.js"></script>
+<script>window.tasteAssign = function assign(list) {
+  const FACETS = ['structure', 'ink', 'accent', 'display', 'body', 'measure', 'motion', 'scroll', 'shape', 'density']
+  const owner = {}
+  for (const f of FACETS) owner[f] = null
+  if (!list.length) return owner
+  const has = (r, f) => (r.s[f] || 0) > 0
+  const D = (list.find((r) => r.d) || {}).d || null
+  const diff = (f) => (list.filter((r) => has(r, f)).length < 2 ? 1 : D && D[f] != null ? D[f] : 1)
+  const order = [...list].sort((a, b) => b.w - a.w || a.i - b.i)
+  const avail = FACETS.filter((f) => list.some((r) => has(r, f)))
+  const shared = avail.filter((f) => diff(f) < 0.15)
+  const open = avail.filter((f) => !shared.includes(f))
+  // seats: Sainte-Laguë over the facets that differ
+  const seats = new Map(order.map((r) => [r.i, 0]))
+  for (let n = 0; n < open.length; n++) {
+    const r = order.reduce((a, b) => (b.w / (seats.get(b.i) + 0.5) > a.w / (seats.get(a.i) + 0.5) + 1e-9 ? b : a))
+    seats.set(r.i, seats.get(r.i) + 1)
+  }
+  const sig = (r) => ['accent', 'shape', has(r, 'display') ? 'display' : 'body']
+  const lead = (r, f) => (r.s[f] || 0) - Math.max(0, ...list.filter((o) => o !== r).map((o) => o.s[f] || 0))
+  // signature facets weigh a fifth more: they are what a person recognises a source by
+  // and the page itself (ground, layers) leans to the heaviest ref: at 60/40 the page should look like the 60
+  const top = Math.max(...list.map((r) => r.w))
+  const value = (r, f) => diff(f) * ((r.s[f] || 0) + lead(r, f)) * (sig(r).includes(f) ? 1.2 : 1) * (f === 'structure' && r.w >= top - 1e-9 && list.some((o) => o.w < top - 0.05) ? 2 : 1)
+  const choices = open.map((f) => order.filter((r) => has(r, f)))
+  const shareOwner = (pick) => {
+    const s = pick.structure ?? null
+    return s != null ? s : (order.find((r) => has(r, 'structure')) || order[0]).i
+  }
+  const score = (pick) => {
+    let v = 0
+    const held = new Map(order.map((r) => [r.i, 0]))
+    for (const f of open) { const r = list.find((x) => x.i === pick[f]); v += value(r, f); held.set(r.i, held.get(r.i) + 1) }
+    for (const r of order) v -= 4 * Math.abs(held.get(r.i) - seats.get(r.i))
+    for (const r of order) if (r.w >= 0.3 && sig(r).some((f) => open.includes(f) && has(r, f)) && !sig(r).some((f) => pick[f] === r.i)) v -= 20
+    const S = list.find((x) => x.i === shareOwner(pick))
+    const K = list.find((x) => x.i === (pick.ink ?? (shared.includes('ink') ? S.i : null)))
+    if (S && K && S !== K && S.L && K.L && Math.abs(K.L.ink - S.L.ground) < 0.4) v -= 50
+    return v
+  }
+  // every deal when there are few (2 refs: at most 1024), else a greedy draft in seat order
+  const total = choices.reduce((n, c) => n * c.length, 1)
+  let best = null, bestV = -Infinity
+  if (total <= 60000) {
+    const idx = choices.map(() => 0)
+    for (let k = 0; k < total; k++) {
+      const pick = {}
+      open.forEach((f, j) => { pick[f] = choices[j][idx[j]].i })
+      const v = score(pick)
+      if (v > bestV + 1e-9) { bestV = v; best = pick }
+      for (let j = 0; j < idx.length; j++) { idx[j]++; if (idx[j] < choices[j].length) break; idx[j] = 0 }
+    }
+  } else {
+    best = {}
+    const held = new Map(order.map((r) => [r.i, 0]))
+    for (let n = 0; n < open.length; n++) {
+      const left = open.filter((f) => best[f] == null)
+      const cand = order.filter((r) => left.some((f) => has(r, f)))
+      const r = cand.reduce((a, b) => (b.w / (held.get(b.i) + 0.5) > a.w / (held.get(a.i) + 0.5) + 1e-9 ? b : a))
+      const f = left.filter((x) => has(r, x)).sort((a, b) => value(r, b) - value(r, a))[0]
+      best[f] = r.i
+      held.set(r.i, held.get(r.i) + 1)
+    }
+  }
+  Object.assign(owner, best)
+  const so = shareOwner(owner)
+  for (const f of shared) owner[f] = has(list.find((r) => r.i === so), f) ? so : order.find((r) => has(r, f)).i
+  return owner
+}</script>
+</head>
+<body data-theme="light">
+<script type="application/json" id="taste-data">{"name":"paper and prussian blue","refs":[{"ref":"https://emilkowal.ski","kind":"url","w":70,"i":0,"size":[1440,900],"ground":"#fdfdfc","dark":false,"slug":"emilkowal-ski","shots":{"source":"source.png","video":"source.webm","pages":["page-1.jpg","page-2.jpg"],"film":[[0,3.08,0],[3.08,3.48,750],[3.48,3.54,80],[3.54,3.61,240],[3.61,3.68,400],[3.68,3.74,560],[3.74,3.81,720]]},"videoStart":null,"s":{"structure":0.7,"ink":0.878,"accent":0,"display":0,"body":0.7,"measure":1,"motion":0.238,"scroll":0,"shape":1,"density":1},"L":{"ground":0.994,"ink":0.243},"nameHash":["9cba06a2f7309243"]},{"ref":"great-wave.jpg","kind":"image","w":30,"i":1,"size":[1280,860],"ground":"#f8f0da","dark":false,"slug":"great-wave","shots":{"source":"source.jpg"},"videoStart":null,"s":{"structure":0.5,"ink":1,"accent":0.44,"display":0,"body":0,"measure":0,"motion":0,"scroll":0,"shape":0,"density":0},"L":{"ground":0.956,"ink":0.378},"nameHash":[]}],"dark":false,"film":null,"owner":{"structure":0,"ink":1,"accent":1,"display":null,"body":0,"measure":0,"motion":0,"scroll":null,"shape":0,"density":0},"diff":null,"shared":[],"facets":[{"structure":{"--taste-ground":"#fdfdfc","--taste-line":"#e9e9e7"},"ink":{"--taste-ink":"#21201c","--taste-ink-soft":"#63635e"},"accent":{},"display":{},"body":{"--taste-sans":"\"Inter\", system-ui, sans-serif","--taste-features":"\"cv01\", \"ss03\""},"measure":{"--taste-measure":"692px"},"motion":{"--taste-ease":"var(--taste-spring)","--taste-spring":"linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1)","--taste-enter":"550ms"},"shape":{"--taste-radius":"8px"},"density":{"--taste-gap":"8px"}},{"structure":{"--taste-ground":"#f8f0da","--taste-tone":"#e0e3d4","--taste-tone-2":"#c4c0b1","--taste-tone-3":"#7b868a"},"ink":{"--taste-ink":"#274462"},"accent":{"--taste-accent":"#42647f","--taste-accent-2":"#ead8b7"},"display":{},"body":{},"measure":{},"motion":{},"shape":{},"density":{}}]}</script>
+<!-- generated from taste.json and taste.md by taste.mjs: edit taste.md, not these -->
+<template id="brief" data-auto data-name="Taste · paper and prussian blue" data-w="560" data-col="1">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .wrap { padding: 36px 36px 32px; }
+  h1 { margin: 0 0 18px; font: 400 16px/1.5 'Inter', system-ui, sans-serif; letter-spacing: 0em; font-size: 36px; line-height: 1.02; text-wrap: balance; }
+  .feels { margin: 0 0 26px; font-size: 17px; line-height: 1.45; color: var(--taste-ink); text-wrap: pretty; max-width: 30em; }
+  ol { margin: 0; padding: 18px 0 0; list-style: none; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); display: grid; gap: 9px; counter-reset: r; }
+  li { counter-increment: r; display: grid; grid-template-columns: 22px 1fr; font-size: 13px; line-height: 1.45; color: var(--taste-ink-soft, var(--taste-ink)); }
+  li::before { content: counter(r, decimal-leading-zero); font-variant-numeric: tabular-nums; opacity: .55; font-size: 11px; padding-top: 1px; }
+  .avoid { margin-top: 16px; font-size: 13px; color: var(--taste-ink-soft, var(--taste-ink)); }
+  .avoid b { font-weight: 500; color: var(--taste-ink); }
+  .w { display: flex; gap: 6px; margin-top: 26px; }
+  .w span { display: grid; gap: 7px; font-size: 12px; color: var(--taste-ink-soft, var(--taste-ink)); font-variant-numeric: tabular-nums; }
+  .w i { display: block; height: 3px; border-radius: 2px; }
+  .w b { font-weight: 500; color: var(--taste-ink); }
+  .one { margin-top: 24px; }
+</style>
+<div class="wrap">
+  <h1>paper and prussian blue</h1>
+  <p class="feels">a quiet letter with a woodblock print tucked inside; one narrow column, two greys, and the print's blues as the only colour</p>
+  <ol><li>1 column of 16px Inter at 400 in the #274462 print ink from B; headings differ by tone, never by size</li><li>Colour comes only as flat blocks: 1 #42647f field per screen, #ead8b7 behind a single picked item</li><li>Lines are 1px #e9e9e7, controls have 8px corners, nothing casts a shadow</li><li>Pictures are flat woodblock fields in the 4 print colours, as wide as the column</li><li>Things enter on the 550ms spring, fade only, 60ms apart</li></ol>
+  <div class="avoid"><b>Avoid</b> Gradients, bold, shadows, a second blue field, icons, centred text, wide layouts</div>
+  <div class="w"><span style="flex:70"><i style="background:var(--taste-ink)"></i><b>emilkowal.ski</b> 70%</span><span style="flex:30"><i style="background:var(--taste-accent, var(--taste-ink-soft))"></i><b>great-wave.jpg</b> 30%</span></div>
+</div>
+</template>
+<template id="source-1" data-auto data-name="Source · emilkowal.ski · 70%" data-w="560" data-col="1">
+<style>
+  :host { display: block; background: #fdfdfc; }
+  .m { position: relative; width: 100%; height: 350px; overflow: hidden; }
+  img, video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; background: #fff0; }
+  .missing { position: absolute; inset: 0; display: grid; place-items: center; font: 12px system-ui; color: #888; background: #f4f4f2; }
+  .missing[hidden] { display: none; }
+</style>
+<div class="m"><video src="capture/emilkowal-ski/source.webm" poster="capture/emilkowal-ski/source.png" autoplay muted loop playsinline></video><div class="missing" hidden>source not on disk</div></div>
+</template>
+<template id="source-2" data-auto data-name="Source · great-wave.jpg · 30%" data-w="560" data-col="1">
+<style>
+  :host { display: block; background: #f8f0da; }
+  .m { position: relative; width: 100%; height: 376px; overflow: hidden; }
+  img, video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; background: #fff0; }
+  .missing { position: absolute; inset: 0; display: grid; place-items: center; font: 12px system-ui; color: #888; background: #f4f4f2; }
+  .missing[hidden] { display: none; }
+</style>
+<div class="m"><img src="capture/great-wave/source.jpg" alt=""><div class="missing" hidden>source not on disk</div></div>
+</template>
+<template id="palette" data-auto data-name="Palette · 5 colours, two accents" data-w="640" data-col="2">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .wrap { padding: 28px; }
+  .strip { display: flex; gap: 3px; height: 148px; }
+  .strip div { flex: none; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(127,127,127,.2); }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 16px; margin-top: 22px; }
+  .k { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
+  .k i { width: 30px; height: 30px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(127,127,127,.22); }
+  .k b { display: block; font: 500 13px/16px var(--taste-mono, var(--taste-sans)); letter-spacing: 0; color: var(--taste-ink); }
+  .k span { display: block; font-size: 12px; line-height: 16px; color: var(--taste-ink-soft, var(--taste-ink)); }
+</style>
+<div class="wrap"><div class="strip"><div data-share="0.75" style="width:429.0px;background:var(--taste-ground)"></div><div data-share="0.02" style="width:11.4px;background:var(--taste-line)"></div><div data-share="0.09" style="width:51.5px;background:var(--taste-ink)"></div><div data-share="0.07" style="width:40.0px;background:var(--taste-accent)"></div><div data-share="0.07" style="width:40.0px;background:var(--taste-accent-2)"></div></div><div class="keys"><div class="k"><i style="background: var(--taste-ground)"></i><div><b>#fdfdfc</b><span>ground · 75%</span><span>page · emilkowal.ski</span></div></div><div class="k"><i style="background: var(--taste-line)"></i><div><b>#e9e9e7</b><span>line · 2%</span><span>1px borders · emilkowal.ski</span></div></div><div class="k"><i style="background: var(--taste-ink)"></i><div><b>#274462</b><span>ink · 9%</span><span>marks, lettering · great-wave.jpg</span></div></div><div class="k"><i style="background: var(--taste-accent)"></i><div><b>#42647f</b><span>accent · 7%</span><span>colour fields · great-wave.jpg</span></div></div><div class="k"><i style="background: var(--taste-accent-2)"></i><div><b>#ead8b7</b><span>accent-2 · 7%</span><span>colour fields · great-wave.jpg</span></div></div></div></div>
+</template>
+<template id="surfaces" data-auto data-name="Corners and depth · 8px controls, 8px cards" data-w="560" data-col="1">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .b1, .b2 { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; transition: background-color var(--taste-hover, 150ms ease), color var(--taste-hover, 150ms ease), box-shadow var(--taste-hover, 150ms ease), transform 120ms cubic-bezier(.2,.8,.2,1); }
+  .b1:focus-visible, .b2:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+  .b1 { font: 500 14px/1 var(--taste-sans); padding: 11px 16px; border-radius: var(--taste-radius, 8px); border: 1px solid transparent; background: var(--taste-ink); color: var(--taste-ground); }
+  .b2 { font: 400 14px/1.15 var(--taste-sans); letter-spacing: 0; text-transform: none; color: rgb(33, 32, 28); background: rgba(0, 0, 0, 0);  border: 0; border-radius: 0px; padding: 0px 0px 0px 0px; box-shadow: none; text-decoration: underline; }
+  .b1, .b2 { border-radius: var(--taste-radius) !important; }
+  .g { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; padding: 28px; align-items: start; }
+  .card { background: var(--taste-surface, var(--taste-ground)); border-radius: var(--taste-radius-card, var(--taste-radius)); box-shadow: var(--taste-shadow, none); border: 1px solid var(--taste-line, rgba(127,127,127,.25)); padding: 18px; display: grid; gap: 12px; }
+  .card .t { font-weight: 500; font-size: 15px; line-height: 1.3; color: var(--taste-ink); }
+  .card .m { height: 72px; border-radius: calc(var(--taste-radius-card, var(--taste-radius)) * .6); background: var(--taste-surface-2, var(--taste-band, rgba(127,127,127,.12))); }
+  .field { display: flex; align-items: center; height: 38px; padding: 0 12px; border-radius: var(--taste-radius); border: 1px solid var(--taste-line, rgba(127,127,127,.3)); background: var(--taste-ground); color: var(--taste-ink-soft, var(--taste-ink)); font-size: 14px; }
+  .col { display: grid; gap: 12px; justify-items: start; }
+  .tag { font-size: 12px; padding: 4px 10px; border-radius: var(--taste-radius); background: var(--taste-surface-2, rgba(127,127,127,.12)); color: var(--taste-ink); }
+</style>
+<div class="g">
+  <div class="card"><div class="m"></div><div class="t">A column that keeps its margins</div><span class="cap">card · 8px · line only</span></div>
+  <div class="col"><button class="b1" type="button" >Keep reading</button><button class="b2" type="button">A column that keeps its margins</button><div class="field">Letters with a print inside</div><span class="tag">Folio</span><span class="cap">controls · 8px</span></div>
+</div>
+</template>
+<template id="fonts" data-auto data-name="Fonts · Inter" data-w="640" data-col="2">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .f { padding: 28px; display: grid; grid-template-columns: auto 1fr; gap: 4px 26px; align-items: end; }
+  .f + .f { border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); }
+  .aa { font-size: 112px; line-height: 1; letter-spacing: -0.03em; margin-bottom: -.12em; }
+  .meta b { display: block; font-weight: 500; font-size: 15px; font-family: var(--taste-sans); }
+  .meta span { font: 12px/16px var(--taste-sans); color: var(--taste-ink-soft, var(--taste-ink)); }
+  .set { margin-top: 10px; font-size: 15px; line-height: 22px; padding-bottom: 2px; color: var(--taste-ink-soft, var(--taste-ink)); word-break: break-all; }
+  .ws { grid-column: 1 / -1; margin-top: 20px; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); }
+  .ws div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--taste-line, rgba(127,127,127,.2)); font-size: 21px; letter-spacing: -0.01em; }
+  .ws div:last-child { border-bottom: 0; padding-bottom: 0; }
+  .ws em { font-style: inherit; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; padding-bottom: .15em; }
+  .ws span { font: 400 12px var(--taste-sans); letter-spacing: 0; color: var(--taste-ink-soft, var(--taste-ink)); white-space: nowrap; }
+</style>
+<div class="f" style="font-family:'Inter', system-ui">
+  <div class="aa" style="font-weight:500">Aa</div>
+  <div class="meta"><b>Inter</b><span>open, used as is</span><div class="set">ABCDEFGHIJKLM abcdefghijklm 0123456789</div></div>
+  <div class="ws"><div style="font-weight:400"><em>Two greys carry the words and the blue only arrives for one thing.</em><span>400 · body</span></div><div style="font-weight:500"><em>Two greys carry the words and the blue only arrives for one thing.</em><span>500 · small</span></div></div>
+</div>
+</template>
+<template id="type" data-auto data-name="Type scale · 2 styles, body to small" data-w="720" data-col="2">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .row { display: grid; grid-template-columns: 1fr 170px; align-items: baseline; gap: 20px; padding: 16px 28px; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); }
+  .row:first-child { border-top: 0; padding-top: 28px; }
+  .row:last-child { padding-bottom: 28px; }
+  .s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--taste-ink); padding: .06em 0 .16em; line-height: 1.3 !important; }
+  .cap { text-align: right; }
+</style>
+<div class="row"><span class="s" style="font: 400 14.2px/1.5 'Inter', system-ui, sans-serif; letter-spacing: 0em;">Two greys carry the words and the blue only arrives for one thing.</span><span class="cap">body · 400 · 16/24 · 0 · shown 89%</span></div><div class="row"><span class="s" style="font: 500 14px/1.65 'Inter', system-ui, sans-serif; letter-spacing: 0em;">Folio</span><span class="cap">small · 500 · 14/23 · 0</span></div>
+</template>
+<template id="motion-enter" data-auto data-name="Motion · enter, one move" data-w="560" data-col="3">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .stage { position: relative; height: 280px; overflow: hidden; background: var(--taste-ground); }
+  .foot { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; padding: 16px 20px; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); background: var(--taste-ground); }
+  .plot .ax { stroke: var(--taste-line, rgba(127,127,127,.3)); stroke-width: 1; fill: none; stroke-dasharray: 2 3; }
+  .plot .cv { stroke: var(--taste-ink); stroke-opacity: .35; stroke-width: 2; fill: none; }
+  .plot .dots { fill: var(--taste-ink); }
+  .nums { display: flex; gap: 22px; }
+  .nums div { display: grid; gap: 2px; }
+  .nums b { font-weight: 500; font-size: 22px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--taste-ink); line-height: 1.1; }
+  .ease { margin-top: 6px; font: 11px/14px var(--taste-mono, ui-monospace, monospace); color: var(--taste-ink-soft, var(--taste-ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 330px; }
+  .pause { position: absolute; right: 10px; top: 10px; z-index: 2; font: 500 11px var(--taste-sans); color: var(--taste-ink-soft, var(--taste-ink)); background: var(--taste-ground); border: 1px solid var(--taste-line, rgba(127,127,127,.25)); border-radius: 999px; padding: 4px 9px; cursor: pointer; opacity: 0; transition: opacity 160ms; }
+  :host(:hover) .pause, .pause:focus-visible { opacity: 1; }
+  .pause:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+  .b1, .b2 { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; transition: background-color var(--taste-hover, 150ms ease), color var(--taste-hover, 150ms ease), box-shadow var(--taste-hover, 150ms ease), transform 120ms cubic-bezier(.2,.8,.2,1); }
+  .b1:focus-visible, .b2:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+  .b1 { font: 500 14px/1 var(--taste-sans); padding: 11px 16px; border-radius: var(--taste-radius, 8px); border: 1px solid transparent; background: var(--taste-ink); color: var(--taste-ground); }
+  .b2 { font: 400 14px/1.15 var(--taste-sans); letter-spacing: 0; text-transform: none; color: rgb(33, 32, 28); background: rgba(0, 0, 0, 0);  border: 0; border-radius: 0px; padding: 0px 0px 0px 0px; box-shadow: none; text-decoration: underline; }
+  .hero { position: absolute; inset: 0; padding: 40px 36px; display: flex; flex-direction: column; gap: 14px; justify-content: center; }
+  .it { will-change: transform, opacity; }
+  .h { color: var(--taste-ink); text-wrap: balance; max-width: 11em; }
+  .p { color: var(--taste-ink-soft, var(--taste-ink)); max-width: 30em; font-size: min(16px, 1em); }
+  .lab { color: var(--taste-ink-soft, var(--taste-ink)); }
+  .row { display: flex; gap: 10px; margin-top: 6px; }
+</style>
+<div class="stage"><button class="pause" type="button">Pause</button><div class="hero">
+    <div data-anim="{&quot;from&quot;:{&quot;opacity&quot;:0,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;to&quot;:{&quot;opacity&quot;:1,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;d&quot;:550,&quot;e&quot;:&quot;linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1)&quot;,&quot;delay&quot;:500,&quot;cycle&quot;:3290,&quot;tok&quot;:&quot;enter&quot;}" class="it h" style="">A column that keeps its margins</div>
+    <div data-anim="{&quot;from&quot;:{&quot;opacity&quot;:0,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;to&quot;:{&quot;opacity&quot;:1,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;d&quot;:550,&quot;e&quot;:&quot;linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1)&quot;,&quot;delay&quot;:570,&quot;cycle&quot;:3290,&quot;tok&quot;:&quot;enter&quot;}" class="it p" style="font: 400 16px/1.5 'Inter', system-ui, sans-serif; letter-spacing: 0em;">Two greys carry the words and the blue only arrives for one thing.</div>
+    <div data-anim="{&quot;from&quot;:{&quot;opacity&quot;:0,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;to&quot;:{&quot;opacity&quot;:1,&quot;transform&quot;:&quot;translate(0px, 0px) scale(1)&quot;,&quot;filter&quot;:&quot;blur(0px)&quot;},&quot;d&quot;:550,&quot;e&quot;:&quot;linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1)&quot;,&quot;delay&quot;:640,&quot;cycle&quot;:3290,&quot;tok&quot;:&quot;enter&quot;}" class="it row"><button class="b1" type="button" >Keep reading</button><button class="b2" type="button">A column that keeps its margins</button></div>
+</div></div>
+<div class="foot"><svg class="plot" viewBox="0 0 132 84" width="132" height="84" aria-hidden="true"><path class="ax" d="M8 74H124M8 12H124"/><path class="cv" d="M8.0 74.0L10.4 72.2L12.8 70.3L15.3 66.6L17.7 62.8L20.1 58.4L22.5 54.1L24.9 49.9L27.3 45.8L29.8 42.1L32.2 38.5L34.6 35.4L37.0 32.4L39.4 29.9L41.8 27.5L44.3 25.6L46.7 23.7L49.1 22.2L51.5 20.7L53.9 19.6L56.3 18.4L58.8 17.6L61.2 16.7L63.6 16.1L66.0 15.5L68.4 15.0L70.8 14.5L73.3 14.1L75.7 13.8L78.1 13.6L80.5 13.3L82.9 13.1L85.3 12.9L87.8 12.8L90.2 12.7L92.6 12.6L95.0 12.5L97.4 12.4L99.8 12.4L102.3 12.3L104.7 12.2L107.1 12.2L109.5 12.2L111.9 12.2L114.3 12.1L116.8 12.1L119.2 12.1L121.6 12.0L124.0 12.0"/><g class="dots"></g></svg><div><div class="nums"><div><b>550ms</b><span class="cap">duration</span></div></div><div class="ease">spring, as linear() · exact</div></div></div>
+</template>
+<template id="controls" data-auto data-name="Controls · link, every state" data-w="640" data-col="3">
+<style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+  .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .g { padding: 26px 26px 22px; display: grid; gap: 0; }
+  .r, .hd { display: grid; grid-template-columns: 84px repeat(4, 109px); align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); }
+  .hd { border-top: 0; padding-top: 0; }
+  .r.dk { background: #111; margin: 0 -26px; padding: 12px 26px; }
+  .r.dk .cap { color: rgba(255,255,255,.6); }
+  button { cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; width: max-content; }
+  button:focus-visible, .is-focus { outline: 2px solid var(--taste-accent, var(--taste-ink)); outline-offset: 2px; }
+  .c0 { font: 400 14px/1.15 var(--taste-sans); letter-spacing: 0; text-transform: none; color: rgb(33, 32, 28); background: rgba(0, 0, 0, 0);  border: 0; border-radius: 0px; padding: 2px 0; box-shadow: none; text-decoration: underline;  }
+  .c0:hover, .c0.is-hover {  background: color-mix(in oklab, var(--taste-line, transparent) 84%, var(--taste-ink)); }
+  .c0:active, .c0.is-press {  background: color-mix(in oklab, var(--taste-line, transparent) 84%, var(--taste-ink)); background: color-mix(in oklab, var(--taste-line, transparent) 72%, var(--taste-ink)); scale: 0.98; }
+</style>
+<div class="g"><div class="hd"><span></span><span class="cap">rest</span><span class="cap">hover</span><span class="cap">press</span><span class="cap">focus</span></div><div class="r"><span class="cap">link</span><div><button type="button" class="c0 ">Keep reading</button></div><div><button type="button" class="c0 is-hover">Keep reading</button></div><div><button type="button" class="c0 is-press">Keep reading</button></div><div><button type="button" class="c0 is-focus">Keep reading</button></div></div></div>
+</template>
+<!-- your pieces: kept when the canvas is rebuilt -->
+<template id="signature" data-name="Signature · the letter column with a print set into it" data-w="760" data-col="4">
+<style>
+  :host { display: block; background: var(--taste-ground); color: color-mix(in oklab, var(--taste-ink) 70%, var(--taste-ground)); font: 400 16px/24px var(--taste-sans); font-feature-settings: var(--taste-features); -webkit-font-smoothing: antialiased; }
+  .col { width: 560px; margin: 0 auto; padding: 64px 0 72px; }
+  .in { animation: in var(--taste-enter) var(--taste-ease) both; }
+  .in:nth-child(2) { animation-delay: 60ms; } .in:nth-child(3) { animation-delay: 120ms; } .in:nth-child(4) { animation-delay: 180ms; } .in:nth-child(5) { animation-delay: 240ms; }
+  @keyframes in { from { opacity: 0; } }
+  h2 { font: inherit; color: var(--taste-ink); margin: 0; }
+  p { margin: 0 0 20px; }
+  svg { display: block; width: 100%; height: auto; border-radius: 8px; margin: 28px 0; }
+  a { color: var(--taste-ink); text-decoration: underline; text-decoration-color: var(--taste-line); text-underline-offset: 3px; }
+  a:hover { text-decoration-color: color-mix(in oklab, var(--taste-ink) 55%, var(--taste-ground)); }
+  a:focus-visible { outline: 2px solid var(--taste-accent-2); outline-offset: 2px; border-radius: 2px; }
+  .pick { background: var(--taste-accent); color: var(--taste-ground); padding: 1px 4px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) { .in { animation: none; } }
+</style>
+<div class="col">
+  <h2 class="in">Notes from the coast</h2>
+  <p class="in">I spent a week drawing the same wave from a rented room. By Thursday the sketches stopped looking like water and started <span class="pick">looking like timing</span>.</p>
+  <svg class="in" viewBox="0 0 560 220" aria-label="A flat print of a curling wave">
+    <rect width="560" height="220" fill="var(--taste-accent)"/>
+    <path d="M0 220 L0 150 C 50 90 130 50 210 46 C 290 42 340 70 360 104 C 330 88 290 88 266 106 C 240 126 236 160 252 190 C 220 168 180 182 170 220 Z" fill="var(--taste-accent-2)"/>
+    <path d="M50 150 C 100 96 160 70 220 66 C 280 62 320 80 340 98" fill="none" stroke="var(--taste-ground)" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/>
+    <path d="M380 180 l 40 -34 l 40 34 Z" fill="color-mix(in oklab, var(--taste-ink) 55%, var(--taste-ground))"/>
+    <path d="M404 160 l 16 -14 l 16 14 q -8 -4 -16 1 q -8 -5 -16 -1 Z" fill="var(--taste-ground)"/>
+    <path d="M0 220 C 160 196 380 196 560 214 L560 220 Z" fill="var(--taste-line)"/>
+  </svg>
+  <p class="in">The print gets away with two blues because everything else is paper. I want my interfaces to work the same way, so I keep <a href="#">a short list of rules</a> pinned above the desk.</p>
+  <p class="in">The first one says colour only ever fills a whole block.</p>
+</div>
+</template>
+<script>
+  taste.setup('signature', (root) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const els = [...root.querySelectorAll('.in')]
+    const id = setInterval(() => els.forEach((e) => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = '' }), 5600)
+    return () => clearInterval(id)
+  })
+</script>
+<!-- end of your pieces -->
+<template id="proof" data-auto data-name="Application · proof screen, built from taste.md alone" data-w="960" data-col="4">
+<style>
+  :host { display: block; background: var(--taste-ground); }
+  .f { width: 960px; height: 600px; overflow: hidden; }
+  iframe { width: 1440px; height: 900px; border: 0; transform: scale(0.6667); transform-origin: 0 0; display: block; }
+</style>
+<div class="f"><iframe src="proof.html" title="Proof screen" loading="eager"></iframe></div>
+</template>
+</body>
+</html>

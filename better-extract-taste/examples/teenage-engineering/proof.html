@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>s-7 pocket sampler</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100;300;400&display=swap">
+<style>
+:root {
+  --taste-ground: #d3d4d7;
+  --taste-band:   #000000;
+  --taste-ink:    #272727;
+  --taste-sans:   "Inter Tight", system-ui, sans-serif;
+  --taste-radius: 9px;
+  --taste-gap:    22px;
+  --taste-hover:  200ms ease-in;
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 900px; overflow: hidden; background: var(--taste-band); color: var(--taste-ground); font: 100 16px/24px var(--taste-sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; transition: opacity var(--taste-hover); }
+a:hover { opacity: .7; }
+a:focus-visible, button:focus-visible { outline: 1px solid var(--taste-ground); outline-offset: 3px; }
+nav { display: flex; gap: 56px; padding: 16px 64px 30px; }
+.brand { font-weight: 300; font-size: 26px; line-height: 30px; width: 150px; white-space: nowrap; }
+.it b { display: block; font-weight: 300; font-size: 26px; line-height: 30px; }
+.it span { display: block; font-size: 12px; line-height: 15px; opacity: .72; }
+main { display: grid; grid-template-columns: 1fr 440px; gap: 3px; padding: 0 3px; height: 760px; }
+.tile { position: relative; background: var(--taste-ground); border-radius: 4px; display: grid; place-items: center; overflow: hidden; }
+.tile i { position: absolute; top: 14px; right: 18px; font-style: normal; font-size: 16px; color: var(--taste-ink); }
+.dev { width: 420px; height: 250px; border-radius: 22px; background: linear-gradient(160deg, var(--taste-ink) 0%, var(--taste-band) 100%); box-shadow: 0 40px 60px -30px var(--taste-band), inset 0 1px 0 var(--taste-ink); display: grid; grid-template-columns: 1.2fr 1fr; padding: 30px; gap: 26px; }
+.screen { border-radius: 6px; background: var(--taste-band); display: grid; align-content: end; padding: 12px; font-size: 11px; line-height: 13px; color: var(--taste-ground); }
+.screen b { font-weight: 300; font-size: 30px; line-height: 30px; color: var(--taste-ground); }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-content: center; }
+.keys span { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, var(--taste-ground), var(--taste-ink)); box-shadow: 0 4px 6px -2px var(--taste-band); }
+.side { display: grid; grid-template-rows: auto 1fr auto; gap: 3px; }
+.panel { background: var(--taste-ground); color: var(--taste-ink); border-radius: 4px; padding: 26px 28px; }
+h1 { margin: 0; font-weight: 300; font-size: 40px; line-height: 44px; }
+.panel p { margin: 10px 0 0; font-size: 16px; line-height: 22px; }
+dl { margin: 0; display: grid; grid-template-columns: 120px 1fr; row-gap: 10px; font-size: 15px; line-height: 20px; }
+dt { color: var(--taste-ink); opacity: .7; font-weight: 300; text-transform: uppercase; font-size: 12px; }
+dd { margin: 0; }
+.buy { display: flex; justify-content: space-between; align-items: center; }
+.buy b { font-weight: 300; font-size: 26px; }
+button { font: 300 16px/1 var(--taste-sans); color: var(--taste-ground); background: var(--taste-band); border: 0; border-radius: var(--taste-radius); padding: 14px 22px; cursor: pointer; transition: opacity var(--taste-hover); }
+button:hover { opacity: .8; }
+@media (prefers-reduced-motion: reduce) { a, button { transition: none; } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">grey goods</div>
+  <a class="it" href="#"><b>devices</b><span>kits</span><span>tools</span><span>parts</span></a>
+  <a class="it" href="#"><b>shop</b><span>visit shop</span><span>basket</span><span>offers</span></a>
+  <a class="it" href="#"><b>notes</b><span>journal</span><span>letters</span><span>today</span></a>
+  <a class="it" href="#"><b>help</b><span>manuals</span><span>updates</span><span>contact</span></a>
+</nav>
+<main>
+  <div class="tile"><i>s-7</i>
+    <div class="dev"><div class="screen">rec · 48 khz<b>02:14</b></div><div class="keys"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+  </div>
+  <div class="side">
+    <div class="panel"><h1>s-7<br>pocket sampler</h1><p>a pocket sampler with two mics, one dial and a battery that outlasts the trip.</p></div>
+    <div class="panel"><dl><dt>inputs</dt><dd>2 mics, 1 line in</dd><dt>storage</dt><dd>64 gb, 90 hours</dd><dt>battery</dt><dd>30 hours</dd><dt>size</dt><dd>98 × 62 × 18 mm</dd><dt>weight</dt><dd>140 g</dd></dl></div>
+    <div class="panel buy"><b>€ 249</b><button type="button">add to basket</button></div>
+  </div>
+</main>
+</body>
+</html>
