@@ -2,6 +2,7 @@
 import { mkdirSync, writeFileSync, readFileSync, copyFileSync, existsSync, readdirSync, rmSync, linkSync } from 'node:fs'
 import { join, extname, basename } from 'node:path'
 import { execFileSync, spawnSync, spawn } from 'node:child_process'
+import { OUTLINE } from './outline.js'
 import { INIT, CONSENT, STILL, UNROLL, SCAN, TARGETS, SNAP, DIGEST, EXPORT, SMOOTHLIB, WHEEL, BLENDS, CURSOR_ON, CURSOR_OFF, TRAIL_ON, TRAIL_OFF, PT_ON, PT_GO, PT_OFF, HOVERS, HOV_ON, HOV_MARK, HOV_END, PROFILE, RESP, FOCUSED, FIELD, SCHEME, HIDE_PROMO } from './inpage.js'
 import { parse, light, dist } from './color.js'
 import { analyse } from './motion.js'
@@ -358,6 +359,8 @@ export async function captureUrl(browser, ref, dir, log) {
   const blends = await page.evaluate(BLENDS).catch(() => [])
   dbg('blends done')
   const prof = await page.evaluate(PROFILE, await sheetsP).catch((e) => { dbg('profile failed: ' + e.message); return null })
+  // the composition, section by section, and the top bar's (read before any hover can open a menu)
+  const outline = await page.evaluate(OUTLINE).catch((e) => { dbg('outline failed: ' + e.message); return null })
   const at1440 = await page.evaluate(RESP).catch(() => null)
   dbg('profile done')
   ctx.on('page', (p) => p.close().catch(() => {}))
@@ -484,7 +487,7 @@ export async function captureUrl(browser, ref, dir, log) {
   const blank = pagePx.map((p, i) => { const px = p.px; if (!px.length) return null; const m = [0, 1, 2].map((k) => px.reduce((s, c) => s + c[k], 0) / px.length); const sd = Math.sqrt(px.reduce((s, c) => s + [0, 1, 2].reduce((t, k) => t + (c[k] - m[k]) ** 2, 0), 0) / px.length / 3); return sd < 2 ? i + 1 : null }).filter(Boolean)
   if (blank.length) log(`${ref}: page-${blank.join(', page-')} came out blank (content that draws only when seen); palette shares skip ${blank.length > 1 ? 'them' : 'it'}`)
   dbg('pictures done')
-  const profile = prof ? { ...prof, ...after, widths: [...(after.widths || []), at1440 && { ...at1440, shot: 'source.png' }].filter(Boolean) } : null
+  const profile = prof ? { ...prof, ...after, outline, widths: [...(after.widths || []), at1440 && { ...at1440, shot: 'source.png' }].filter(Boolean) } : null
   return {
     ref, kind: 'url', url, title: digest.title, size: [1440, 900], digest, motion, hover, errors: errors.slice(0, 5),
     pixels: { page: kmeans(pagePx.filter((_, i) => !blank.includes(i + 1)).flatMap((p) => p.px), 12).map((c) => ({ hex: hex(c.rgb), share: +c.share.toFixed(4) })), first: kmeans(srcPx.px, 10).map((c) => ({ hex: hex(c.rgb), share: +c.share.toFixed(4) })) },

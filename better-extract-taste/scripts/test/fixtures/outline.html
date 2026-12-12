@@ -1,0 +1,59 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>outline</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 system-ui,sans-serif;color:#111;background:#fff}
+header{position:fixed;top:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:24px;padding:0 40px;background:#fff;border-bottom:1px solid #e5e5e5;z-index:5}
+header .logo svg{display:block}
+header nav{display:flex;gap:20px}
+header nav a{color:#111;text-decoration:none;font-size:14px}
+header nav button{border:0;background:none;font:inherit;font-size:14px;display:flex;gap:4px;align-items:center}
+header .end{margin-left:auto;display:flex;gap:12px;align-items:center}
+header .end a{font-size:14px;color:#111;text-decoration:none}
+.btn{display:inline-block;padding:8px 14px;border-radius:6px;font-size:14px;text-decoration:none;color:#111}
+.lime{background:#e4f222}.dark{background:#1a1919;color:#fff}
+main{padding-top:64px}
+section{padding:96px 40px}
+.hero{background:#f4f2f0;text-align:center}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+h1{font-size:64px;font-weight:400;line-height:1.05}
+.hero p{max-width:460px;margin:16px auto 0;color:rgba(0,0,0,.6)}
+form{display:flex;width:420px;margin:28px auto 0;padding:6px;border:1px solid rgba(0,0,0,.12);border-radius:12px;background:#fff}
+form input{flex:1;border:0;font:inherit;padding:8px;height:40px;outline:0}
+form button{border:0;height:40px;padding:0 16px;border-radius:6px;background:#e4f222;font:inherit}
+.label{font:14px ui-monospace,Menlo,monospace;text-transform:uppercase;color:rgba(0,0,0,.6)}
+h2{font-size:40px;font-weight:400;max-width:640px}
+.sub{max-width:540px;color:rgba(0,0,0,.6)}
+.cards{display:flex;gap:24px;margin-top:40px}
+.card{flex:1;height:320px;background:#f9f8f5;padding:24px}
+.logos{display:grid;grid-template-columns:repeat(6,1fr);border-left:1px solid #e5e5e5;border-top:1px solid #e5e5e5;margin-top:48px}
+.logos div{height:120px;display:flex;align-items:center;justify-content:center;border-right:1px solid #e5e5e5;border-bottom:1px solid #e5e5e5}
+.dark-band{background:#1a1919;color:#fff}
+</style></head>
+<body>
+<header>
+  <a class="logo" href="#"><svg width="72" height="20" viewBox="0 0 72 20"><rect width="72" height="20" fill="#111"/></svg></a>
+  <nav><button aria-expanded="false">Products <svg width="10" height="10"><path d="M1 3l4 4 4-4" stroke="#111" fill="none"/></svg></button><button aria-expanded="false">Customers <svg width="10" height="10"><path d="M1 3l4 4 4-4" stroke="#111" fill="none"/></svg></button><a href="#">Pricing</a></nav>
+  <div class="end"><a href="#">Sign in</a><a class="btn lime" href="#">See a demo</a><a class="btn dark" href="#">Get started</a></div>
+</header>
+<main>
+  <section class="hero">
+    <div class="eyebrow">Spend management for teams</div>
+    <h1>Money moves faster here</h1>
+    <p>Cards, bills and books in one place, with the rules built in.</p>
+    <form onsubmit="return false"><input type="email" placeholder="Work email"><button>Get started</button></form>
+  </section>
+  <section>
+    <div class="label">Money out</div>
+    <h2>Cut waste without slowing the team down</h2>
+    <p class="sub">Set limits once and let every card follow them, then close the month in days.</p>
+    <div class="cards"><div class="card">One</div><div class="card">Two</div><div class="card">Three</div></div>
+    <div class="logos"><div><svg width="80" height="24"><rect width="80" height="24" fill="#999"/></svg></div><div><svg width="80" height="24"><rect width="80" height="24" fill="#999"/></svg></div><div><svg width="80" height="24"><rect width="80" height="24" fill="#999"/></svg></div><div><svg width="80" height="24"><rect width="80" height="24" fill="#999"/></svg></div><div><svg width="80" height="24"><rect width="80" height="24" fill="#999"/></svg></div><div><svg width="80" height="24"><rect width="80" height="24" fill="#999"/></svg></div></div>
+  </section>
+  <section class="dark-band">
+    <h2>Close the books in days</h2>
+    <p class="sub" style="color:rgba(255,255,255,.6)">Every receipt matched as it happens.</p>
+    <a class="btn lime" href="#" style="margin-top:24px">Start now</a>
+  </section>
+</main>
+</body></html>

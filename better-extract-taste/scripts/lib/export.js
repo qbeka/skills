@@ -140,8 +140,9 @@ description: "${desc.replace(/"/g, "'")}"
 Measured from ${t.from}${/\bfrom [AB]\b/.test(md) ? ' ("from A" marks the first of these, "from B" the second)' : ''}. Before writing UI:
 1. Paste tokens.css (or the :root block below and its Load link) into the global stylesheet, or use tailwind.config.js.
 2. Set every text style from the Type table, every colour from a token, every duration and curve from Motion.
-3. Hold each Rule and Avoid. Where this file is silent, choose the plainer option that keeps its numbers.
-4. Never bring in a source's name, words, logo or pictures.
+3. Compose pages like the Page outline: its top bar, its order of sections, how each one is painted, aligned and boxed.
+4. Hold each Rule and Avoid. Where this file is silent, choose the plainer option that keeps its numbers.
+5. Never bring in a source's name, words, logo or pictures.
 ${body.replace(/\n{3,}/g, '\n\n')}`
 }
 
@@ -164,6 +165,7 @@ function skillBody(md) {
   const put = (h, body) => { if (body && body.trim()) out.push(`## ${h}\n${body.trim()}`) }
   const sig = get('Signature moves'); if (sig) put(sig.head, sig.body.replace(/^Drafted from the measurements.*\n/m, ''))
   for (const h of ['Rules', 'Avoid', 'Tokens', 'Type']) { const x = get(h); if (x) put(x.head, x.body) }
+  const po = get('Page outline'); if (po) put(po.head, po.body)
   const td = get('Type detail'); if (td) put(td.head, lines(td, /^- (Pairing|Weights|OpenType|Measure|Scale|Heading space|Optical size: (?!left to))/))
   const co = get('Colour roles'); if (co) put(co.head, co.body.replace(/Contrast pairs, most text first:\n(\|[^\n]*\n?)+/, '').split('\n').filter((l) => !/^- (Selection: browser default|Other scheme: none)/.test(l)).join('\n').replace(/\n{3,}/g, '\n\n'))
   const la = get('Layout'); if (la) put(la.head, lines(la, /^- (Grid|Breakpoints|Sections|Nav)/))

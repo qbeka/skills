@@ -3,6 +3,7 @@
 // or said to be unmeasured, never guessed.
 import { parse, hex, contrast, light, chroma, dist, over, oklab } from './color.js'
 import { cleanFamily, shadowNote, roundShadow } from './model.js'
+import { navLine, sectionLines } from './outline.js'
 
 const r2 = (v) => Math.round(v * 100) / 100
 const pctOf = (a, b) => (b ? Math.round((a / b) * 100) : 0)
@@ -22,7 +23,7 @@ export function profileOf(cap, d) {
   const dg = cap.digest || {}
   const g = d.palette.find((c) => c.role === 'ground'), G = g?.rgb || [255, 255, 255]
   const by = (r) => d.palette.find((c) => c.role === r)
-  return { type: typeDetail(p, d), colour: colourRoles(p, d, G, by), scheme: schemeOf(p, G), layout: layoutOf(p, dg, d), comp: componentsOf(p, dg, d, G), voice: voiceOf(p, cap, d), access: accessOf(p) }
+  return { type: typeDetail(p, d), colour: colourRoles(p, d, G, by), scheme: schemeOf(p, G), layout: layoutOf(p, dg, d), comp: componentsOf(p, dg, d, G), voice: voiceOf(p, cap, d), access: accessOf(p), outline: p.outline || null }
 }
 
 /* ---------- type ---------- */
@@ -418,7 +419,12 @@ export function profileMd(t, keepSig, by = '') {
     `Structure: ${A.landmarks.length ? A.landmarks.join(', ') : 'no landmarks'}${A.missing.length ? ` (no ${A.missing.join(', ')})` : ''}; ${A.h1 === 1 ? 'one h1' : `${A.h1 ?? 0} h1`}${A.skips ? `, heading levels skip ${A.skips} time${A.skips > 1 ? 's' : ''}` : ', heading levels in order'}${A.lang ? '' : ', no lang attribute'}`,
   ])
   const from = by ? ` (from ${by})` : ''
+  // the page's composition: the top bar, then each section as it comes down the page
+  const O = P.outline, gnd = t.palette.find((c) => c.role === 'ground')?.hex
+  const navL = O && navLine(O, t.palette), secL = O ? sectionLines(O, t.palette, gnd) : []
+  const outlineD = navL || secL.length ? `${navL ? `Top bar: ${navL}\n` : ''}${secL.length ? `Sections, top to bottom (height, what paints it, how the words sit, then its boxes and pictures):\n${secL.join('\n')}\n` : ''}` : ''
   const rest = [
+    outlineD && `\n## Page outline${from}\n${outlineD}`,
     `\n## Type detail${from}\n${typeD}\n`,
     `\n## Colour roles${from}\n${roles}\n\n${pairs ? 'Contrast pairs, most text first:\n' + pairs + '\n\n' : ''}${colourD}\n${alt ? '\n' + alt + '\n' : ''}`,
     `\n## Layout${from}\n${layoutD}\n${widthT ? '\n' + widthT + '\n' : ''}`,
