@@ -175,7 +175,7 @@ function skillBody(md) {
   for (const h of ['Shape and space', 'Motion']) { const x = get(h); if (x) put(x.head, x.body) }
   const vo = get('Voice'); if (vo) put(vo.head, lines(vo, /^- (Tone|Headlines|Actions)/))
   const ac = get('Accessibility'); if (ac) put(ac.head, lines(ac, /^- (Contrast|Focus|Reduced motion)/))
-  const cy = get('Copy'); if (cy) put(cy.head, cy.body.replace(/^Lines in this taste's voice for the canvas pieces, never a source's words\.\n/, ''))
+  const cy = get('Copy'); if (cy) put(cy.head, cy.body.replace(/^Lines in this taste's voice[^\n]*\n/, ''))
   return `${feels && !/TODO/.test(feels) ? '\n' + feels + '\n' : ''}\n${out.join('\n\n')}\n`
 }
 

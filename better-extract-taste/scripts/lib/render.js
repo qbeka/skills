@@ -8,17 +8,33 @@ import { assign } from './assign.js'
 import { easingFn } from './fit.js'
 import { parse, light, contrast, over, hueName } from './color.js'
 import { profileMd } from './profile.js'
+import * as K from './tiles.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const attr = (o) => esc(JSON.stringify(o))
+export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+export const attr = (o) => esc(JSON.stringify(o))
 const pct = (v) => Math.round(v * 100) + '%'
 export const host = (ref) => (/^file:/.test(ref) ? String(ref).split('/').slice(-2, -1)[0] : (/^https?:\/\//.test(String(ref)) ? String(ref).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : String(ref).replace(/\/$/, '').replace(/\/index\.html?$/i, '').split('/').pop()))
 export const TODO = 'TODO'
 // placeholder lines until the agent writes ## Copy; check fails while any of them is on the canvas
-export const FALLBACK = { headline: 'Write the headline in Copy', title: 'Write the title in Copy', sentence: 'Write one sentence in the taste voice under Copy in taste.md.', action: 'Action', label: 'Label' }
+// the board's tiles are set in the taste with an invented brand: every line comes from ## Copy (lists split with ;)
+export const FALLBACK = {
+  brand: 'Write the brand in Copy', headline: 'Write the headline in Copy', title: 'Write the title in Copy', sentence: 'Write one sentence in the taste voice under Copy in taste.md.', action: 'Action', label: 'Label',
+  actions: 'Write actions in Copy', eyebrow: 'Write the eyebrow in Copy', intro: 'Write the intro in Copy, with **lifted phrases** in it.', chips: 'Write chips in Copy', stats: 'Write stats: in Copy',
+  list: 'Write the list in Copy', names: 'Write names in Copy', products: 'Write products: in Copy', dialog: 'Write the dialog in Copy',
+}
+// what each line is, for the taste.md template (the agent reads it there)
+export const COPY_HINT = {
+  brand: 'an invented product or company name, never a source\'s', headline: 'the hero line', title: 'a section title', sentence: 'one body sentence', action: 'the main button', label: 'a short label',
+  actions: 'two more button labels', eyebrow: 'a kicker over a section title', intro: 'two or three sentences, the **lifted** phrases in ink', chips: 'four short topics', stats: 'four figures as value: what it is',
+  list: 'four checked rows', names: 'three finish or plan names', products: 'two products as Name: one line', dialog: 'a form: title; field label; field value; note',
+}
 let COPY = { ...FALLBACK }
 const useCopy = (c = {}) => { COPY = { ...FALLBACK, ...c }; COPY.display = COPY.headline; COPY.heading = COPY.title; COPY.body = COPY.sentence; COPY.small = COPY.label; COPY.mono = 'const ' + COPY.label.toLowerCase().replace(/[^a-z]+/g, '') + ' = await next()' }
+/** one Copy line, or a list line split on ; */
+export const copy = (k) => COPY[k] ?? ''
+export const copyList = (k) => String(COPY[k] ?? '').split(/\s*;\s*/).filter(Boolean)
+const plainIntro = () => (String(COPY.intro).replace(/\*\*/g, '').match(/^[^.!?]+[.!?]/) || [COPY.sentence])[0]
 useCopy()
 const BTN = new Proxy([], { get: (_, k) => (k === 'length' ? 4 : COPY.action) })
 
@@ -27,9 +43,9 @@ const BTN = new Proxy([], { get: (_, k) => (k === 'length' ? 4 : COPY.action) })
 /** ref letters: taste.md names refs A, B, C so no source name reaches the agent that builds from it */
 export const letter = (t, i) => String.fromCharCode(65 + Math.max(0, (t.refs || []).findIndex((r) => r.i === i)))
 const localDate = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
-export const COPY_KEYS = ['headline', 'title', 'sentence', 'action', 'label']
+export const COPY_KEYS = ['brand', 'headline', 'title', 'sentence', 'action', 'label', 'actions', 'eyebrow', 'intro', 'chips', 'stats', 'list', 'names', 'products', 'dialog']
 // a button or a field in a generated piece holds a few words: long Copy (an editorial voice) is cut at a word, never at the frame
-const fit = (s, n) => { if (s.length <= n) return s; let o = ''; for (const w of s.split(' ')) { if ((o + ' ' + w).trim().length > n) break; o = (o + ' ' + w).trim() } return o || s.slice(0, n) }
+export const fit = (s, n) => { if (s.length <= n) return s; let o = ''; for (const w of s.split(' ')) { if ((o + ' ' + w).trim().length > n) break; o = (o + ' ' + w).trim() } return o || s.slice(0, n) }
 
 export function tasteMd(t, name, keep = {}) {
   const multi = t.refs.length > 1
@@ -52,7 +68,7 @@ export function tasteMd(t, name, keep = {}) {
   const motion = motionLines(t, multi).map((l) => '- ' + l).join('\n')
   const srcs = t.refs.map((r) => `${multi ? letter(t, r.i) + ' ' : ''}${r.kind === 'url' ? 'site' : r.kind}${multi ? ' ' + r.w + '%' : ''}`).join(' · ')
   const map = multi && t.blendMap ? blendLine(t) : ''
-  const copy = COPY_KEYS.map((k) => `- ${k}: ${keep.copy?.[k] || TODO}`).join('\n')
+  const copy = COPY_KEYS.map((k) => `- ${k}: ${keep.copy?.[k] || `${TODO} ${COPY_HINT[k]}`}`).join('\n')
   const lk = t.look || {}
   const look = [lk.layout && `- Layout: ${lk.layout}`, lk.imagery && `- Imagery: ${lk.imagery}`, lk.components && `- Components: ${lk.components}`, lk.voice && `- Voice: ${lk.voice}`].filter(Boolean).join('\n')
   // Feels, Rules and Avoid start as drafts written from the numbers; the agent checks them against the screenshots
@@ -79,7 +95,7 @@ ${keep.rules || `- ${TODO} 3 to 6 rules, one line each, each with a number${mult
 ${keep.avoid || TODO}
 
 ## Copy
-Lines in this taste's voice for the canvas pieces, never a source's words.
+Lines in this taste's voice for the board's tiles, about an invented brand, never a source's words. Lists split with ;.
 ${copy}
 `
 }
@@ -238,12 +254,22 @@ const KEEP_CLOSE = '<!-- end of your pieces -->'
 export function renderCanvas(dir, t0, name) {
   const md = readFileSync(join(dir, 'taste.md'), 'utf8')
   const t = fromMd(t0, md)
+  t.capturedAt = (md.match(/(?:captured|estimated) (\d{4}-\d\d-\d\d)/) || [])[1] || ''
   useCopy(readKeep(md).copy)
   const old = existsSync(join(dir, 'index.html')) ? readFileSync(join(dir, 'index.html'), 'utf8') : ''
   const kept = old.includes(KEEP_OPEN) ? old.slice(old.indexOf(KEEP_OPEN) + KEEP_OPEN.length, old.indexOf(KEEP_CLOSE)) : signatureStub(t)
   const mdLoad = (md.match(/^Load: `(.+)`$/m) || [, ''])[1]
   const fonts = fontLink(t, kept) + (mdLoad && !fontLink(t, kept).includes(mdLoad.match(/href="([^"]+)"/)?.[1]) ? '\n' + mdLoad : '')
-  const pieces = [brief(t, md, name), ...sources(t), palette(t), surfaces(t), fontsPiece(t), typeScale(t), ...motionPieces(t), controls(t)].filter(Boolean)
+  // the board, in reading order: the source and its foundations, the hero and its parts, the components, the application,
+  // motion, the system (space, corners, grid, outline), then what makes it recognisable
+  const stub = !existsSync(join(dir, 'proof.html')) || /<body data-taste-stub>\s*<\/body>/.test(readFileSync(join(dir, 'proof.html'), 'utf8'))
+  const pieces = [...sources(t), palette(t), fontsPiece(t), typeScale(t),
+    K.hero(t), K.text(t), K.sectionHead(t), K.cardStats(t), K.cardRow(t),
+    controls(t), K.pill(t), K.swatch(t), K.list(t), K.mark(t),
+    K.app(t),
+    ...motionPieces(t),
+    K.spacing(t), surfaces(t), K.grid(t), K.outline(t),
+    K.moves(t, md), K.voice(t), brief(t, md, name)].filter(Boolean)
   const data = { name, refs: t.refs, dark: t.dark, film: null, owner: t.owner || null, diff: t.diff || null, shared: t.shared || [], facets: t.facetVars || null }
   const html = `<!doctype html>
 <html lang="en">
@@ -263,7 +289,7 @@ ${rootFromMd(md)}
 <!-- generated from taste.json and taste.md by taste.mjs: edit taste.md, not these -->
 ${pieces.join('\n')}
 ${KEEP_OPEN}${kept}${KEEP_CLOSE}
-${proofPiece()}
+${stub ? '' : proofPiece()}
 </body>
 </html>
 `
@@ -304,10 +330,10 @@ export function fromMd(t, md) {
   const shape = t.shape || v['--taste-radius'] ? { ...(t.shape || { pill: false }), control: px('--taste-radius') ?? t.shape?.control ?? 8, card: px('--taste-radius-card') ?? px('--taste-radius') ?? t.shape?.card ?? 8, shadow: v['--taste-shadow']?.val ?? null } : null
   return { ...t, palette, shape, type, fonts }
 }
-const hexOf = (rgb) => '#' + rgb.slice(0, 3).map((x) => Math.round(x).toString(16).padStart(2, '0')).join('')
+export const hexOf = (rgb) => '#' + rgb.slice(0, 3).map((x) => Math.round(x).toString(16).padStart(2, '0')).join('')
 
 /** a captured colour that matches a token is written as that token, so the piece follows taste.md */
-function asVar(t, css) {
+export function asVar(t, css) {
   const c = parse(css)
   if (!c || (c[3] ?? 1) === 0) return css
   const hit = t.palette.find((p) => p.rgb && Math.abs(p.rgb[0] - c[0]) + Math.abs(p.rgb[1] - c[1]) + Math.abs(p.rgb[2] - c[2]) < 9 && Math.abs((p.a ?? 1) - (c[3] ?? 1)) < 0.05)
@@ -331,16 +357,17 @@ function fontLink(t, extra = '') {
   return `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${q}&display=swap">`
 }
 
-const tpl = (id, name, w, col, body, extra = '') => `<template id="${id}" data-auto data-name="${esc(name)}" data-w="${w}" data-col="${col}"${extra}>\n${body}\n</template>`
-const BASE = `:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+export const tpl = (id, name, w, col, body, extra = '') => `<template id="${id}" data-auto data-name="${esc(name)}" data-w="${w}" data-col="${col}"${extra}>\n${body}\n</template>`
+export const BASE = `:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
   .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }`
 
-function role(t, r) { return t.palette.find((c) => c.role === r) }
-function typeRole(t, r) { return t.type.find((x) => x.role === r) }
+export function role(t, r) { return t.palette.find((c) => c.role === r) }
+export function typeRole(t, r) { return t.type.find((x) => x.role === r) }
 // only faces the taste loads: a family without a resolved swap falls back to the token, never the source's own name
-const face = (t, s) => (s && t.fonts[s.fam]?.swap ? `'${t.fonts[s.fam].swap}'` : 'var(--taste-sans)')
-const fontCss = (t, s, scale = 1) => (s ? `font: ${s.italic ? 'italic ' : ''}${s.weight} ${Math.round(s.size * scale * 10) / 10}px/${s.lh} ${face(t, s)}, system-ui, sans-serif; letter-spacing: ${s.ls}em;${s.upper ? ' text-transform: uppercase;' : ''}` : '')
+export const face = (t, s) => (s && t.fonts[s.fam]?.swap ? `'${t.fonts[s.fam].swap}'` : 'var(--taste-sans)')
+// a size is written against --taste-k-<role> (1 unless a page around the board tunes it), so a tuned type size reaches every tile live
+export const fontCss = (t, s, scale = 1) => (s ? `font: ${s.italic ? 'italic ' : ''}${s.weight} calc(var(--taste-k-${s.role || 'body'}, 1) * ${Math.round(s.size * scale * 10) / 10}px)/${s.lh} ${face(t, s)}, system-ui, sans-serif; letter-spacing: ${s.ls}em;${s.upper ? ' text-transform: uppercase;' : ''}` : '')
 
 function brief(t, md, name) {
   const feels = (md.match(/^Feels:\s*(.+)$/m) || [])[1] || ''
@@ -349,7 +376,7 @@ function brief(t, md, name) {
   const d = typeRole(t, 'display') || typeRole(t, 'heading') || typeRole(t, 'body')
   const size = d ? Math.max(36, Math.min(52, d.size)) : 44
   const bar = t.refs.length > 1 ? `<div class="w">${t.refs.map((r, i) => `<span style="flex:${r.w}"><i style="background:${i ? 'var(--taste-accent, var(--taste-ink-soft))' : 'var(--taste-ink)'}"></i><b>${esc(host(r.ref))}</b> ${r.w}%</span>`).join('')}</div>` : `<div class="cap one">${esc(host(t.refs[0].ref))}</div>`
-  return tpl('brief', `Taste · ${name}`, 560, 1, `<style>${BASE}
+  return tpl('brief', `Taste · ${name}`, 560, 7, `<style>${BASE}
   .wrap { padding: 36px 36px 32px; }
   h1 { margin: 0 0 18px; ${fontCss(t, d)} font-size: ${size}px; line-height: 1.02; text-wrap: balance; }
   .feels { margin: 0 0 26px; font-size: 17px; line-height: 1.45; color: var(--taste-ink); text-wrap: pretty; max-width: 30em; }
@@ -376,17 +403,20 @@ function brief(t, md, name) {
 function sources(t) {
   return t.refs.map((r, i) => {
     const [w, h] = r.size || [1440, 900]
-    const W = 560, H = Math.round((W * h) / w)
+    const W = 720, H = Math.round((W * h) / w)
     const shots = r.shots || {}
     const media = shots.video ? `<video src="capture/${r.slug}/${shots.video}" poster="capture/${r.slug}/${shots.source}" autoplay muted loop playsinline></video>` : `<img src="capture/${r.slug}/${shots.source}" alt="">`
-    return tpl(`source-${i + 1}`, `Source · ${host(r.ref)}${t.refs.length > 1 ? ` · ${r.w}%` : ''}`, W, 1, `<style>
-  :host { display: block; background: ${r.ground || '#fff'}; }
-  .m { position: relative; width: 100%; height: ${H}px; overflow: hidden; }
+    const dk = r.dark ?? t.dark
+    return tpl(`source-${i + 1}`, `Source · ${host(r.ref)}${t.refs.length > 1 ? ` · ${r.w}%` : ''}, reference only`, W, 1, `<style>
+  :host { display: block; background: ${dk ? '#000' : '#fff'}; }
+  .p { padding: 18px 18px 14px; }
+  .m { position: relative; width: 100%; aspect-ratio: ${w} / ${h}; overflow: hidden; background: ${r.ground || '#fff'}; box-shadow: 0 0 0 1px ${dk ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.06)'}; }
   img, video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; background: #fff0; }
   .missing { position: absolute; inset: 0; display: grid; place-items: center; font: 12px system-ui; color: #888; background: #f4f4f2; }
   .missing[hidden] { display: none; }
+  .note { margin-top: 10px; font: 400 11px/1.35 Inter, system-ui, sans-serif; color: ${dk ? 'rgba(255,255,255,.5)' : 'rgba(0,0,0,.5)'}; }
 </style>
-<div class="m">${media}<div class="missing" hidden>source not on disk</div></div>`)
+<div class="p"><div class="m">${media}<div class="missing" hidden>source not on disk</div></div><div class="note">${esc(K.sourceNote({ ...r, at: t.capturedAt }))}</div></div>`)
   })
 }
 
@@ -394,7 +424,7 @@ function palette(t) {
   const P = t.palette
   const keys = P.map((c) => {
     const solid = c.a < 1 ? `background: linear-gradient(${c.css}, ${c.css}), var(--taste-ground)` : `background: var(--taste-${c.role})`
-    return `<div class="k"><i style="${solid}"></i><div><b>${c.a < 1 ? esc(c.css.replace(/\s/g, '')) : c.hex}</b><span>${esc(c.role)} · ${c.share < 0.01 ? '<1%' : pct(c.share)}</span><span>${esc(c.where || '')}${t.refs.length > 1 && c.from?.length ? ` · ${esc(host(t.refs.find((r) => r.i === c.from[0])?.ref || ''))}` : ''}</span></div></div>`
+    return `<div class="k"><i style="${solid}"></i><div><b>${c.a < 1 ? esc(c.css.replace(/\s/g, '')) : c.hex}</b><span>${esc(c.role)} · ${esc(c.where || '')}</span><span class="sh">${c.share < 0.01 ? '<1%' : pct(c.share)} of the page${t.refs.length > 1 && c.from?.length ? ` · ${esc(host(t.refs.find((r) => r.i === c.from[0])?.ref || ''))}` : ''}</span></div></div>`
   }).join('')
   // band widths follow pixel share, 6px at least so a rare accent stays visible
   const W = 584 - 3 * (P.length - 1), tot = P.reduce((x, c) => x + c.share, 0) || 1
@@ -403,7 +433,8 @@ function palette(t) {
   const ws = raw.map((x) => (x > 6 ? x - (over6 * x) / big : x))
   const strip = P.map((c, i) => `<div data-share="${c.share}" style="width:${ws[i].toFixed(1)}px;${c.a < 1 ? `background: linear-gradient(${c.css}, ${c.css}), var(--taste-ground)` : `background:var(--taste-${c.role})`}"></div>`).join('')
   const accents = P.filter((c) => /accent/.test(c.role)).length
-  return tpl('palette', `Palette · ${P.length} colours${accents ? `, ${accents === 1 ? 'one accent' : 'two accents'}` : ', no accent'}`, 640, 2, `<style>${BASE}
+  void accents
+  return tpl('palette', `Palette · ${K.paletteWords(t)}`, 640, 1, `<style>${BASE}
   .wrap { padding: 28px; }
   .strip { display: flex; gap: 3px; height: 148px; }
   .strip div { flex: none; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(127,127,127,.2); }
@@ -412,6 +443,7 @@ function palette(t) {
   .k i { width: 30px; height: 30px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(127,127,127,.22); }
   .k b { display: block; font: 500 13px/16px var(--taste-mono, var(--taste-sans)); letter-spacing: 0; color: var(--taste-ink); }
   .k span { display: block; font-size: 12px; line-height: 16px; color: var(--taste-ink-soft, var(--taste-ink)); }
+  .k .sh { opacity: .7; }
 </style>
 <div class="wrap"><div class="strip">${strip}</div><div class="keys">${keys}</div></div>`)
 }
@@ -429,11 +461,11 @@ function fontsPiece(t) {
     const isMono = f.kind === 'mono', it = uses.some((s) => s.italic)
     return `<div class="f" style="font-family:'${esc(f.swap)}', system-ui${it ? '; font-style: italic' : ''}">
   <div class="aa" style="font-weight:${ws.at(-1)}">Aa</div>
-  <div class="meta"><b>${esc(f.swap)}</b><span>${f.kept ? 'open, used as is' : `for ${esc(f.source)} · ${f.system ? 'system face, swapped by name' : f.unmeasured ? 'did not load, swapped by kind' : 'metric match'}`}</span><div class="set">${isMono ? '0123456789 {}[]()=&gt; abcdefghijklm' : 'ABCDEFGHIJKLM abcdefghijklm 0123456789'}</div></div>
-  <div class="ws">${ws.map((w) => `<div style="font-weight:${w}"><em>${esc(isMono ? COPY.mono : COPY.sentence)}</em><span>${w} · ${uses.filter((s) => s.weight === w).map((s) => s.role).join(', ')}</span></div>`).join('')}</div>
+  <div class="meta"><b>${esc(f.swap)}</b><span>${f.kept ? 'open, used as is' : `swap for ${esc(f.source)} (${f.system ? 'a system face' : 'licensed'}) · ${f.system ? 'by name' : f.unmeasured ? 'did not load, by kind' : 'nearest in x-height and width'}`}</span><div class="set">${isMono ? '0123456789 {}[]()=&gt; abcdefghijklm' : 'ABCDEFGHIJKLM abcdefghijklm 0123456789'}</div></div>
+  <div class="ws">${ws.map((w) => `<div style="font-weight:${w}"><em>${esc(isMono ? COPY.mono : COPY.title)}</em><span>${w} · ${uses.filter((s) => s.weight === w).map((s) => s.role).join(', ')}</span></div>`).join('')}</div>
 </div>`
   }).join('')
-  return tpl('fonts', `Fonts · ${fams.join(' and ')}`, 640, 2, `<style>${BASE}
+  return tpl('fonts', `Fonts · ${K.fontWords(t)}`, 640, 1, `<style>${BASE}
   .f { padding: 28px; display: grid; grid-template-columns: auto 1fr; gap: 4px 26px; align-items: end; }
   .f + .f { border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); }
   .aa { font-size: 112px; line-height: 1; letter-spacing: -0.03em; margin-bottom: -.12em; }
@@ -452,13 +484,14 @@ ${blocks}`)
 function typeScale(t) {
   if (!t.type.length) return null
   const rows = [...t.type].sort((a, b) => b.size - a.size).map((s) => {
-    const txt = COPY[s.role] || COPY.body
+    // each step says its own line, as it would on a page
+    const txt = { display: COPY.headline, heading: COPY.title, body: COPY.sentence, small: copyList('list')[0] || COPY.label, label: COPY.eyebrow, mono: COPY.mono, 'accent-face': plainIntro() }[s.role] || COPY.body
     // big styles shrink to fit; styles under 12px are shown at 12 so they can be read (the caption says so)
     const k = s.size < 12 ? 12 / s.size : Math.min(1, 64 / s.size, 470 / (txt.length * 0.5 * s.size))
     const ls = s.ls ? (s.ls > 0 ? '' : '−') + Math.abs(s.ls) + 'em' : '0'
     return `<div class="row"><span class="s" style="${fontCss(t, s, k)}">${esc(txt)}</span><span class="cap">${s.role} · ${s.weight} · ${s.size}/${Math.round(s.size * s.lh)} · ${ls}${k !== 1 ? ` · shown ${Math.round(k * 100)}%` : ''}</span></div>`
   }).join('')
-  return tpl('type', `Type scale · ${t.type.length} styles, ${t.type[0].role} to ${t.type.at(-1).role}`, 720, 2, `<style>${BASE}
+  return tpl('type', `Type scale · ${K.scaleWords(t)}`, 720, 1, `<style>${BASE}
   .row { display: grid; grid-template-columns: 1fr 170px; align-items: baseline; gap: 20px; padding: 16px 28px; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); }
   .row:first-child { border-top: 0; padding-top: 28px; }
   .row:last-child { padding-bottom: 28px; }
@@ -487,8 +520,9 @@ const MOTION_CSS = `.stage { position: relative; height: 280px; overflow: hidden
   .nums b { font-weight: 500; font-size: 22px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--taste-ink); line-height: 1.1; }
   .ease { margin-top: 6px; font: 11px/14px var(--taste-mono, ui-monospace, monospace); color: var(--taste-ink-soft, var(--taste-ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 330px; }
   .pause { position: absolute; right: 10px; top: 10px; z-index: 2; font: 500 11px var(--taste-sans); color: var(--taste-ink-soft, var(--taste-ink)); background: var(--taste-ground); border: 1px solid var(--taste-line, rgba(127,127,127,.25)); border-radius: 999px; padding: 4px 9px; cursor: pointer; opacity: 0; transition: opacity 160ms; }
-  :host(:hover) .pause, .pause:focus-visible { opacity: 1; }
-  .pause:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }`
+  .replay { position: absolute; right: 66px; top: 10px; z-index: 2; font: 500 11px var(--taste-sans); color: var(--taste-ink-soft, var(--taste-ink)); background: var(--taste-ground); border: 1px solid var(--taste-line, rgba(127,127,127,.25)); border-radius: 999px; padding: 4px 9px; cursor: pointer; opacity: 0; transition: opacity 160ms; }
+  :host(:hover) .pause, .pause:focus-visible, :host(:hover) .replay, .replay:focus-visible { opacity: 1; }
+  .pause:focus-visible, .replay:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }`
 const nums = (list) => `<div class="nums">${list.filter(Boolean).map(([v, l]) => `<div><b>${esc(v)}</b><span class="cap">${esc(l)}</span></div>`).join('')}</div>`
 const easeShort = (e) => (e && e.length > 60 ? 'spring, as linear()' : e)
 
@@ -511,7 +545,7 @@ function motionPieces(t) {
     const n = items.length
     const cycle = 700 + (n - 1) * st + e.duration + 1900
     const html = items.map((h, i) => h.replace('class="it', `data-anim="${attr({ from, to, d: e.duration, e: e.easing, delay: 500 + i * st, cycle, tok: 'enter' })}" class="it`)).join('\n    ')
-    out.push(tpl('motion-enter', `Motion · enter, ${e.stagger ? `${e.stagger}ms stagger` : 'one move'}`, 560, 3, `<style>${BASE}
+    out.push(tpl('motion-enter', `Motion · enter, ${e.stagger ? `${e.stagger}ms stagger` : 'one move'}`, 560, 5, `<style>${BASE}
   ${MOTION_CSS}
   ${btn.css}
   .hero { position: absolute; inset: 0; padding: 40px 36px; display: flex; flex-direction: column; gap: 14px; justify-content: center; }
@@ -521,7 +555,7 @@ function motionPieces(t) {
   .lab { color: var(--taste-ink-soft, var(--taste-ink)); }
   .row { display: flex; gap: 10px; margin-top: 6px; }
 </style>
-<div class="stage"><button class="pause" type="button">Pause</button><div class="hero">
+<div class="stage"><button class="pause" type="button">Pause</button><button class="replay" type="button">Replay</button><div class="hero">
     ${html}
 </div></div>
 <div class="foot">${plot(e.samples, e.easing)}<div>${nums([[e.duration + 'ms', 'duration'], e.stagger && [e.stagger + 'ms', 'stagger'], e.rise && [e.rise + 'px', 'rise'], e.blur && [e.blur + 'px', 'blur']])}<div class="ease">${esc(easeShort(e.easing))} · ${e.exact ? 'exact' : 'fitted from samples'}</div></div></div>`))
@@ -534,12 +568,12 @@ function motionPieces(t) {
     const st = e.stagger || 0
     const cycle = 600 + (words.length - 1) * st + e.duration + 1800
     const html = `<div class="h" style="${fontCss(t, H, H ? Math.min(1, 52 / H.size) : 1)}" data-anim="${attr({ from, to, d: e.duration, e: e.easing, delay: 500, cycle })}">${esc(COPY.display)}</div>`
-    out.push(tpl('motion-alt', `Motion · ${e.blur ? 'blur and rise' : e.rise ? 'rise' : e.scale !== 1 ? 'scale in' : 'fade'}, ${e.duration}ms`, 560, 3, `<style>${BASE}
+    out.push(tpl('motion-alt', `Motion · ${e.blur ? 'blur and rise' : e.rise ? 'rise' : e.scale !== 1 ? 'scale in' : 'fade'}, ${e.duration}ms`, 560, 5, `<style>${BASE}
   ${MOTION_CSS}
   .center { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 40px; text-align: center; }
   .h { color: var(--taste-ink); text-wrap: balance; }
 </style>
-<div class="stage"><button class="pause" type="button">Pause</button><div class="center">${html}</div></div>
+<div class="stage"><button class="pause" type="button">Pause</button><button class="replay" type="button">Replay</button><div class="center">${html}</div></div>
 <div class="foot">${plot(e.samples, e.easing)}<div>${nums([[e.duration + 'ms', 'duration'], e.rise && [e.rise + 'px', 'rise'], e.blur && [e.blur + 'px', 'blur'], e.scale !== 1 && [e.scale, 'from scale']])}<div class="ease">${esc(easeShort(e.easing))} · ${e.exact ? 'exact' : 'fitted from samples'}</div></div></div>`))
   }
   // hover: the primary control, rest → hover → press → rest, with the measured timing
@@ -552,7 +586,7 @@ function motionPieces(t) {
     const cycle = 3600, a = 900 / cycle, b = (900 + hv.ms) / cycle, p0 = 1900 / cycle, p1 = 2020 / cycle, p2 = 2200 / cycle, u0 = 2800 / cycle, u1 = (2800 + hv.ms) / cycle
     const kf = [{ ...rest, offset: 0 }, { ...rest, offset: a, easing: hv.ease }, { ...hov, offset: b }, { ...hov, offset: p0, easing: 'cubic-bezier(.2,.8,.2,1)' }, { ...press, offset: p1, easing: 'cubic-bezier(.2,.8,.2,1)' }, { ...hov, offset: p2 }, { ...hov, offset: u0, easing: hv.ease }, { ...rest, offset: u1 }, { ...rest, offset: 1 }]
     const cur = [{ transform: 'translate(150px, 90px)', offset: 0 }, { transform: 'translate(150px, 90px)', offset: 0.08, easing: 'cubic-bezier(.32,.72,0,1)' }, { transform: 'translate(8px, 6px)', offset: 0.25 }, { transform: 'translate(8px, 6px) scale(1)', offset: p0 }, { transform: 'translate(8px, 6px) scale(.86)', offset: p1 }, { transform: 'translate(8px, 6px) scale(1)', offset: p2 }, { transform: 'translate(8px, 6px)', offset: 0.74, easing: 'cubic-bezier(.32,.72,0,1)' }, { transform: 'translate(150px, 90px)', offset: 0.92 }, { transform: 'translate(150px, 90px)', offset: 1 }]
-    out.push(tpl('motion-hover', `Motion · hover and press, ${hv.ms}ms`, 560, 3, `<style>${BASE}
+    out.push(tpl('motion-hover', `Motion · hover and press, ${hv.ms}ms`, 560, 5, `<style>${BASE}
   ${MOTION_CSS}
   ${btn.css}
   .stage { height: 200px; }
@@ -560,7 +594,7 @@ function motionPieces(t) {
   .wrap { position: relative; }
   .cursor { position: absolute; left: 50%; top: 50%; width: 18px; height: 22px; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
 </style>
-<div class="stage"><button class="pause" type="button">Pause</button><div class="center"><div class="wrap">${btn.html(BTN[0], `data-anim="${attr({ kf, cycle })}"`)}
+<div class="stage"><button class="pause" type="button">Pause</button><button class="replay" type="button">Replay</button><div class="center"><div class="wrap">${btn.html(BTN[0], `data-anim="${attr({ kf, cycle })}"`)}
   <svg class="cursor" viewBox="0 0 18 22" data-anim="${attr({ kf: cur, cycle })}"><path d="M1 1v17l4.5-4.2 3 6.7 3-1.3-3-6.6H15z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg></div></div></div>
 <div class="foot">${plot(null, hv.ease)}<div>${nums([[hv.ms + 'ms', 'hover'], m?.press && [m.press, 'press scale']])}<div class="ease">${esc(hv.ease)} · ${esc(Object.keys(c.hover).map((k) => k.replace(/[A-Z]/g, (x) => '-' + x.toLowerCase())).join(', ') || 'transform')} · exact</div></div></div>`))
   }
@@ -600,7 +634,7 @@ function momentPiece(t, mo, k) {
     : Array.from({ length: n }, (_, i) => `<div class="card${scaleIn ? ' big' : ''}" data-anim="${attr({ from, to, d: mo.duration, e: mo.easing.css, delay: lead + i * st, cycle })}"><div class="m"></div><b class="lbl">${esc(lines[(i + k) % lines.length])}</b></div>`).join('')
   const clip = video ? `<div class="src"><video muted playsinline preload="none" data-src="${video}" poster="${video.replace(/\.webm$/, '.jpg')}" data-clip="${attr({ at: 0, cycle })}"></video><span class="tag">source · ${esc(host(ref.ref))}</span><div class="missing" hidden>clip failed to play</div></div>` : ''
   const ms = mo.duration
-  return tpl(`moment-${k + 1}`, `Moment ${k + 1} · ${mo.what}, ${ms}ms`, 960, 3, `<style>${BASE}
+  return tpl(`moment-${k + 1}`, `Motion · moment ${k + 1}, ${mo.what}, ${ms}ms`, 960, 5, `<style>${BASE}
   ${MOTION_CSS}
   .stage { height: 300px; display: grid; grid-template-columns: ${video ? '1fr 1fr' : '1fr'}; }
   .stage.solo { grid-template-columns: 1fr; }
@@ -631,7 +665,7 @@ function momentPiece(t, mo, k) {
   .lg i.d { height: 5px; width: 5px; border-radius: 50%; background: var(--taste-ink); opacity: 1; margin: 0 10px 0 4px; }
   .ease { max-width: 560px; }
 </style>
-<div class="stage"><button class="pause" type="button">Pause</button>${clip}<div class="re"><span class="tag">rebuilt · --taste-moment-${k + 1}</span>${boxes ? `<div class="set">${items}</div>` : items}</div></div>
+<div class="stage"><button class="pause" type="button">Pause</button><button class="replay" type="button">Replay</button>${clip}<div class="re"><span class="tag">rebuilt · --taste-moment-${k + 1}</span>${boxes ? `<div class="set">${items}</div>` : items}</div></div>
 <div class="foot">${plot(mo.easing.samples, mo.easing.css, 180, 96)}<div>${nums([[ms + 'ms', 'duration'], pr.s && [`${+pr.s[0].toFixed(2)} → 1`, 'scale'], pr.tx && [Math.round(Math.abs(pr.tx[1] - pr.tx[0])) + 'px', 'travel'], pr.ty && [Math.round(Math.abs(pr.ty[1] - pr.ty[0])) + 'px', 'rise'], n > 1 && st && [st + 'ms', 'stagger']])}<div class="ease">${esc(easeShort(mo.easing.css))} · ${mo.exact ? 'exact' : `fitted, rmse ${mo.easing.rmse}`}</div></div><div class="lg">${mo.exact ? '<span><i></i>exact curve, read from CSS</span>' : '<span><i class="d"></i>measured</span><span><i></i>fitted curve</span>'}</div></div>`)
 }
 
@@ -683,7 +717,7 @@ function scrollPiece(t, s, pin) {
   // the source's own page, in screenshot strips, when the moving block sits inside the captured stretch
   const strip = pages.length && ref.slug && tg?.y != null && tg.h > 0 && tg.y + Math.min(tg.h, 900) < pages.length * 1800
   const what = horiz ? 'track x' : s ? chName(s.ch) : 'pinned top'
-  const label = horiz ? `Scroll · horizontal track, ${s.track}px sideways while pinned for ${s.pinSpan}px` : s ? `Scroll · ${scrubText(s).split(' (')[0]}` : `Scroll · a scene pins for ${pin.span}px${pin.sticky ? ', position: sticky' : ''}`
+  const label = horiz ? `Motion · scroll, horizontal track, ${s.track}px sideways while pinned for ${s.pinSpan}px` : s ? `Motion · scroll, ${scrubText(s).split(' (')[0]}` : `Motion · scroll, a scene pins for ${pin.span}px${pin.sticky ? ', position: sticky' : ''}`
   // a mini page in the taste's own tokens: a display row, a surface card, a figure, each Copy line once
   const D = typeRole(t, 'display') || typeRole(t, 'heading')
   const top = `<p class="dr" style="${fontCss(t, D, D ? Math.min(1, 30 / D.size) : 1)}">${esc(COPY.headline)}</p><div class="sc"><b>${esc(COPY.title)}</b><p>${esc(COPY.sentence)}</p></div>`
@@ -738,7 +772,7 @@ function scrollPiece(t, s, pin) {
       : horiz ? [1, 2].map((i) => `<div class="crop ghost" style="left:${((x0 + i * (w0 + gap0)) * K).toFixed(1)}px;top:${(tg.y * K).toFixed(1)}px;width:${(w0 * K).toFixed(1)}px;height:${(h0 * K).toFixed(1)}px"></div>`).join('') : ''
     const crops = crop() + ghosts
     void gap0
-    return tpl('scroll', label, W, 3, `<style>${css}
+    return tpl('scroll', label, W, 5, `<style>${css}
   .pg { position: absolute; left: 0; width: ${W}px; display: block; }
   .fb { position: absolute; left: 0; right: 0; top: ${(span[0] * K).toFixed(1)}px; padding: 24px 28px; display: none; }
   .gone .fb { display: block; }
@@ -749,7 +783,7 @@ function scrollPiece(t, s, pin) {
   .gone .pg, .gone .patch { display: none; }
   .gone .crop { background: var(--taste-surface, var(--taste-ground)) !important; border-radius: var(--taste-radius-card, 10px); box-shadow: var(--taste-shadow, 0 0 0 1px var(--taste-line)); }
 </style>
-<div class="sw"><span class="cap on">${esc(host(ref.ref))}, scrolled</span><div class="stage" data-shots><button class="pause" type="button">Pause</button><div class="page" data-anim="${attr({ kf: content, cycle })}">
+<div class="sw"><span class="cap on">${esc(host(ref.ref))}, scrolled</span><div class="stage" data-shots><button class="pause" type="button">Pause</button><button class="replay" type="button">Replay</button><div class="page" data-anim="${attr({ kf: content, cycle })}">
   <div class="fb">${top}${rest}</div>${imgs}
   <div class="patch" data-cover style="left:${(x0 * K).toFixed(1)}px;top:${(tg.y * K).toFixed(1)}px;width:${(w0 * K).toFixed(1)}px;height:${(h0 * K).toFixed(1)}px"></div>
   <div class="mv" data-anim="${attr({ kf: target, cycle })}">${crops}</div>
@@ -790,7 +824,7 @@ ${foot}`)
     }
     body = `<div class="blk pin" data-anim="${attr({ kf: target, cycle })}"><i></i><i></i><i></i></div>`
   }
-  return tpl('scroll', label, W, 3, `<style>${css}
+  return tpl('scroll', label, W, 5, `<style>${css}
   .page { padding: 24px 28px; }
   .blk { height: 120px; margin: 4px 0 16px; border-radius: var(--taste-radius-card, 10px); overflow: hidden; position: relative; z-index: 1; }
   .blk { background: var(--taste-surface-2, var(--taste-surface, color-mix(in oklab, var(--taste-ink) 8%, var(--taste-ground)))); box-shadow: var(--taste-shadow, none); }
@@ -803,7 +837,7 @@ ${foot}`)
   .hc .m { height: 104px; border-radius: calc(var(--taste-radius-card, 10px) * .6); background: var(--taste-surface-2, var(--taste-ground)); box-shadow: inset 0 0 0 1px var(--taste-line, rgba(127,127,127,.2)); }
   .hc b { font-weight: 500; font-size: 13px; color: var(--taste-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>
-<div class="stage"><button class="pause" type="button">Pause</button><div class="page" data-anim="${attr({ kf: content, cycle })}">
+<div class="stage"><button class="pause" type="button">Pause</button><button class="replay" type="button">Replay</button><div class="page" data-anim="${attr({ kf: content, cycle })}">
   ${top}
   ${body}
   ${rest}
@@ -828,25 +862,25 @@ function loopPiece(t, l, i) {
   // the marquee runs the taste's own Copy lines
   const words = [COPY.title, COPY.label, COPY.action, COPY.headline]
   const row = words.map((w) => `<span class="w">${esc(w)}</span>`).join('')
-  return tpl(`loop-${i + 1}`, `Loop · ${l.name || 'marquee'}, ${Math.round(l.duration / 100) / 10}s`, 560, 3, `<style>${BASE}
+  return tpl(`loop-${i + 1}`, `Motion · loop, ${l.name || 'marquee'}, ${Math.round(l.duration / 100) / 10}s`, 560, 5, `<style>${BASE}
   ${MOTION_CSS}
   .stage { height: 140px; display: flex; align-items: center; }
   .track { display: flex; width: max-content; }
   .w { ${fontCss(t, typeRole(t, 'heading') || typeRole(t, 'body'))} padding: 0 22px; color: var(--taste-ink); opacity: .85; white-space: nowrap; }
 </style>
-<div class="stage"><button class="pause" type="button">Pause</button><div class="track" data-anim="${attr({ kf: [{ transform: 'translateX(0)', offset: 0 }, { transform: `translateX(${l.props?.tx?.[1] ?? -50}%)`, offset: 1 }], cycle: dur, easing: l.easing })}">${row}${row}</div></div>
+<div class="stage"><button class="pause" type="button">Pause</button><button class="replay" type="button">Replay</button><div class="track" data-anim="${attr({ kf: [{ transform: 'translateX(0)', offset: 0 }, { transform: `translateX(${l.props?.tx?.[1] ?? -50}%)`, offset: 1 }], cycle: dur, easing: l.easing })}">${row}${row}</div></div>
 <div class="foot">${plot(null, l.easing)}<div>${nums([[Math.round(l.duration / 100) / 10 + 's', 'per loop'], [l.easing, 'easing']])}<div class="ease">infinite · exact</div></div></div>`)
 }
 
 /** the filled control that stands out most from the ground */
-function primaryOf(t) {
+export function primaryOf(t) {
   const G = parse(role(t, 'ground')?.hex || '#fff')
   const score = (x) => { const b = parse(x.style.bg); return b && (b[3] ?? 1) >= 0.5 ? contrast(over(b, G), G) : 0 }
   return t.controls.filter((x) => x.kind === 'filled').sort((a, b) => score(b) - score(a))[0]
 }
 
 /** the captured primary and ghost controls, rebuilt from computed style */
-function primaryBtn(t) {
+export function primaryBtn(t) {
   const f = primaryOf(t), g = t.controls.find((x) => x.kind === 'outlined') || t.controls.find((x) => x.kind === 'filled' && x !== f) || t.controls.find((x) => x.kind === 'link')
   const css = (x, cls) => {
     if (!x) return `.${cls} { font: 500 14px/1 var(--taste-sans); padding: 11px 16px; border-radius: var(--taste-radius, 8px); border: 1px solid ${cls === 'b1' ? 'transparent' : 'var(--taste-line, rgba(127,127,127,.3))'}; background: ${cls === 'b1' ? 'var(--taste-ink)' : 'transparent'}; color: ${cls === 'b1' ? 'var(--taste-ground)' : 'var(--taste-ink)'}; }`
@@ -865,7 +899,10 @@ function primaryBtn(t) {
 function controls(t) {
   if (!t.controls.length) return null
   const cls = (x, i) => `c${i}`
-  const text = (x) => fit(COPY.action, 14)
+  // each kind says its own action: the main one, then the quieter ones
+  const acts = copyList('actions')
+  const filled = t.controls.filter((x) => x.kind === 'filled')
+  const text = (x) => fit(x.kind === 'filled' ? (filled.indexOf(x) > 0 ? acts[0] || COPY.label : COPY.action) : x.kind === 'outlined' ? acts[0] || COPY.label : (acts.at(-1) || COPY.label) + (x.nav ? '' : ' ›'), 16)
   // controls can come from a ref with the other ground (black link hover from a white page): text that would vanish on this
   // ground takes the ink instead, and a hover that would vanish takes the colour furthest from the ground, so the change still shows
   const G = parse(t.palette.find((c) => c.role === 'ground')?.css || '#fff'), gL = G ? light(G) : 1
@@ -900,7 +937,7 @@ function controls(t) {
   const wide = Math.max(...t.controls.map((x) => { const pad = String(x.style.pad).split(' ').map(parseFloat); return text(x).length * parseFloat(x.style.size || 14) * 0.6 + (x.kind === 'link' ? 0 : (pad[1] || 0) + (pad[3] || 0)) + 8 }))
   const cell = Math.ceil(Math.max(96, wide)), W = Math.min(1200, Math.max(640, 52 + 84 + 4 * 14 + 4 * cell))
   const rows = t.controls.map((x, i) => `<div class="r${onDark(x) ? ' dk' : ''}"><span class="cap">${x.kind}${x.nav ? ', nav' : ''}</span>${['', 'is-hover', 'is-press', 'is-focus'].map((st) => `<div><button type="button" class="${cls(x, i)} ${st}">${esc(text(x))}</button></div>`).join('')}</div>`).join('')
-  return tpl('controls', `Controls · ${t.controls.map((x) => x.kind).filter((k, i, a) => a.indexOf(k) === i).join(', ')}, every state`, W, 3, `<style>${BASE}
+  return tpl('controls', `Button · ${K.buttonWords(t)}, every state`, W, 3, `<style>${BASE}
   .g { padding: 26px 26px 22px; display: grid; gap: 0; }
   .r, .hd { display: grid; grid-template-columns: 84px repeat(4, ${cell}px); align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); }
   .hd { border-top: 0; padding-top: 0; }
@@ -927,7 +964,7 @@ function surfaces(t) {
   if (!sh) return null
   const btn = primaryBtn(t)
   const r = sh.control === 999 ? 'pill' : sh.control + 'px'
-  return tpl('surfaces', `Corners and depth · ${r} controls, ${sh.card}px cards`, 560, 1, `<style>${BASE}
+  return tpl('surfaces', `Corners and shadows · ${r} controls, ${sh.card}px cards, ${sh.shadow ? 'a soft shadow' : 'flat'}`, 560, 6, `<style>${BASE}
   ${btn.css}
   .b1, .b2 { border-radius: var(--taste-radius) !important; }
   .g { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; padding: 28px; align-items: start; }

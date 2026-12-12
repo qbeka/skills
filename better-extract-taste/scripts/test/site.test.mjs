@@ -72,7 +72,7 @@ test('the canvas draws moments beside their own clip, and the scroll piece on th
   const html = readFileSync(join(dir, 'index.html'), 'utf8')
   assert.match(html, /<template id="moment-1"[\s\S]*?data-src="capture\/site\/moment-1\.webm"[\s\S]*?data-clip=/)
   assert.match(html, /<template id="moment-2"[\s\S]*?data-src="capture\/site\/moment-2\.webm"/)
-  assert.match(html, /Scroll · horizontal track/)
+  assert.match(html, /Motion · scroll, horizontal track/)
   // the scroll piece is the source's own page in strips, the track cropped at whole cards
   assert.match(html, /<template id="scroll"[\s\S]*?class="pg" alt="" src="capture\/site\/page-\d\.jpg"/)
   assert.ok(t.motion.scrub.find((s) => s.horizontal).cx?.length >= 4)

@@ -23,7 +23,7 @@ T capture poster.jpg clip.mp4                         # images, videos (ffmpeg) 
 |---|---|
 | `SKILL.md`, `tokens.css`, `tokens.json`, `tailwind.config.js` | Ready to drop in (motion as `--taste-*`, springs in tokens.json); rewritten from taste.md on every capture, blend and check |
 | `taste.md` | Tokens (`:root`), type table, profile (page outline: top bar and each section's composition, type detail, colour roles, layout at 390/768/1440, components, voice, accessibility), motion, drafted Feels, Signature moves, Rules, Avoid, Copy |
-| `index.html` + `canvas.js` | The canvas: measured pieces, Moments beside their source clips, your Signature, the proof |
+| `index.html` + `canvas.js` + `fonts/` | The board: source, palette, type, buttons in every state, hero, cards, pills, list, mark, app screen, replayable motion, spacing, corners, grid, outline, moves, voice; tokens, an invented brand, self-hosted faces |
 | `proof.html` | A stub for the proof |
 | `capture/` | Screens, films, raw data. Gitignored: someone else's work |
 
@@ -40,7 +40,7 @@ Look at `capture/<ref>/page-1.jpg` (and `page-2..4`, `w390.jpg`, `w768.jpg`, `mo
 **a. taste.md.** Fix any value the screenshots contradict and say why in a word: colours and added tokens in `:root`, faces and sizes in the Type table (rows may be added). Motion you can see but the script missed goes in Motion marked `≈`. Rewrite drafted Feels, Rules, Avoid and Look where they are generic or wrong:
 - Feels: one line in plain words. Signature moves: keep only those the screenshots show.
 - Rules: 3 to 6, one line each (≤ 130 characters), each with a number; only what a capable model would get wrong. Layout as shares, never coordinates. With 2+ refs, one Rule per ref at 30%+ names what it brings.
-- Copy: five lines (headline, title, sentence, action, label) in the taste's voice, never a source's words.
+- Copy: every `TODO` line, in the taste's voice, for one invented brand (`brand`), never a source's words; it fills the board. Lists split with `;`; `**bold**` marks lifted phrases.
 - Name it by feel in the `# Taste · ` heading, never by a source; check carries the name everywhere. Added tokens starting accent, tone, ink, surface, band, line or ground join the palette.
 
 **b. Signature** in `index.html`, between the "your pieces" markers (keep `id="signature"`, `data-col="4"`, up to `data-w="960"`; preview with `?solo=signature`): the moment people remember, rebuilt in code with the tokens, using a Moment when one is memorable. Never their photos, logo, name or copy; pictures are drawn. Moving parts use measured timing and `prefers-reduced-motion`; decoration that bleeds off the edge is `aria-hidden`. More pieces: `<template id data-name data-w data-col>`, `<style>` with `:host`, `<script>taste.setup('id', root => …)</script>` after the template.
