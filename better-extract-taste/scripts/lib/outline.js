@@ -227,7 +227,9 @@ export function OUTLINE() {
       }
       const run = list.length >= 3 && Math.min(...list.map((p) => p.r.x)) <= 2 && Math.max(...list.map((p) => p.r.x + p.r.w)) >= vw - 2
       const mc = getComputedStyle(main.e)
-      return { n: list.length, rel, run, w: Math.round(m.w), h: Math.round(m.h), x: Math.round(m.x), r: radius(mc), video: main.e.tagName === 'VIDEO', panel, share: +Math.min(1, (m.w * m.h) / (sr.w * sr.h)).toFixed(2) }
+      // where to look at them for colour and material (capture samples a screenshot of each)
+      const shots = [...list].sort((a, b) => b.r.w * b.r.h - a.r.w * a.r.h).filter((p, i, l) => l.findIndex((q) => Math.abs(q.r.x - p.r.x) < 4 && Math.abs(q.r.y - p.r.y) < 4) === i).slice(0, 6).map((p) => { const x0 = Math.max(0, p.r.x), x1 = Math.min(vw, p.r.x + p.r.w); return { x: Math.round(x0), y: Math.round(p.r.y), w: Math.round(x1 - x0), h: Math.round(p.r.h) } }).filter((r) => r.w >= 40 && r.h >= 40)
+      return { shots, n: list.length, rel, run, w: Math.round(m.w), h: Math.round(m.h), x: Math.round(m.x), r: radius(mc), video: main.e.tagName === 'VIDEO', panel, share: +Math.min(1, (m.w * m.h) / (sr.w * sr.h)).toFixed(2) }
     }
     let place = placeOf(top)
     // a big canvas whose pixels cannot be read here (WebGL) may only draw a pattern: capture samples it from a screenshot
@@ -254,7 +256,11 @@ export function OUTLINE() {
       if (p.children.length < 2) continue
       const kids = [...p.children].filter((k) => { const r = R(k); return r.w >= 140 && r.h >= 90 && seen(k) })
       if (kids.length < 2) continue
-      const w0 = R(kids[0]).w, same = kids.filter((k) => Math.abs(R(k).w - w0) < w0 * 0.12)
+      // a carousel deck: five or more like cards scaled and slid by transforms (the front one biggest)
+      const cls0 = (k) => (typeof k.className === 'string' && k.className.split(/\s+/)[0]) || k.tagName
+      const deck = kids.length >= 5 && kids.every((k) => cls0(k) === cls0(kids[0])) && kids.filter((k) => /matrix/.test(getComputedStyle(k).transform)).length >= 3 && new Set(kids.map((k) => Math.round(R(k).w))).size > 1
+      const w0 = R(kids[0]).w, same = deck ? [...kids].sort((a, b) => R(b).w * R(b).h - R(a).w * R(a).h) : kids.filter((k) => Math.abs(R(k).w - w0) < w0 * 0.12)
+      if (!deck) {
       // two boxes count when each is a big card with its own face (a 2-up row), never two plain columns
       const faced = (k) => { const c = getComputedStyle(k), f = k.firstElementChild && R(k.firstElementChild).w >= R(k).w * 0.95 ? getComputedStyle(k.firstElementChild) : null; return [c, f].some((x) => x && (opaque(P(x.backgroundColor)) || border(x) || (radius(x) > 0 && x.overflow !== 'visible'))) }
       if (same.length < 3 && !(same.length === 2 && w0 >= vw * 0.28 && R(same[0]).h >= 160 && same.every(faced))) continue
@@ -263,18 +269,30 @@ export function OUTLINE() {
       // layers stacked on one spot (a title row over a canvas over an overlay) are one box, not a row
       const row0 = same.filter((k) => Math.abs(R(k).y - R(same[0]).y) < 8).map(R).sort((a, b) => a.x - b.x)
       if (row0.some((r, j) => j && r.x < row0[j - 1].x + row0[j - 1].w * 0.8)) continue
+      }
       const area = same.reduce((a, k) => a + R(k).w * R(k).h, 0)
       const k0 = same[0], kc = getComputedStyle(k0), kr = R(k0)
-      const row = same.filter((k) => Math.abs(R(k).y - kr.y) < 8).length
+      const row = deck ? same.length : same.filter((k) => Math.abs(R(k).y - kr.y) < 8).length
       // what the box is made of: its own fill and line, or its first child's when it is only a link wrapper
-      const face = (opaque(P(kc.backgroundColor)) || border(kc) || radius(kc)) ? kc : (k0.firstElementChild && R(k0.firstElementChild).w >= kr.w * 0.95 ? getComputedStyle(k0.firstElementChild) : kc)
-      const pic = [...k0.querySelectorAll('img, video, picture, canvas')].some((m) => { const r = R(m); return r.w * r.h >= kr.w * kr.h * 0.5 })
-      const over = pic && [...k0.querySelectorAll('*')].some((e) => own(e) && parseFloat(getComputedStyle(e).fontSize) >= 14 && (() => { const m = [...k0.querySelectorAll('img, video, picture, canvas')].map(R).find((r) => r.w * r.h >= kr.w * kr.h * 0.5); const t = R(e); return m && t.y >= m.y && t.y + t.h <= m.y + m.h + 2 })())
+      // (a child covering the whole box with its own fill is what shows: a white cell laid over a grey one)
+      const fc = k0.firstElementChild, fr = fc && R(fc), fcs = fc && getComputedStyle(fc)
+      const cover = fc && fr.w >= kr.w * 0.95 && fr.h >= kr.h * 0.95
+      const face = cover && opaque(P(fcs.backgroundColor)) ? fcs : (opaque(P(kc.backgroundColor)) || border(kc) || radius(kc)) ? kc : cover ? fcs : kc
+      const picEls = [...k0.querySelectorAll('*')].filter((m) => /^(IMG|VIDEO|PICTURE|CANVAS)$/.test(m.tagName) || (/url\(/.test(getComputedStyle(m).backgroundImage) && !patOf(getComputedStyle(m))))
+      const pic = picEls.some((m) => { const r = R(m); return r.w * r.h >= kr.w * kr.h * 0.5 })
+      const over = pic && [...k0.querySelectorAll('*')].some((e) => own(e) && parseFloat(getComputedStyle(e).fontSize) >= 14 && (() => { const m = picEls.map(R).find((r) => r.w * r.h >= kr.w * kr.h * 0.5); const t = R(e); return m && t.y >= m.y && t.y + t.h <= m.y + m.h + 2 })())
       const big = [...k0.querySelectorAll('*')].filter((e) => own(e)).map((e) => parseFloat(getComputedStyle(e).fontSize)).sort((a, b) => b - a)[0] || 0
-      const gap = same.length > 1 ? Math.round(Math.max(0, R(same[1]).x - (kr.x + kr.w))) : 0
+      const gap = same.length > 1 && !deck ? Math.round(Math.max(0, R(same[1]).x - (kr.x + kr.w))) : 0
       // logo cells: boxes holding one small picture and no words
-      const logoCell = same.every((k) => !(k.textContent || '').trim()) && same.some((k) => [...k.querySelectorAll('img, svg')].some((m) => { const r = R(m); return r.h <= 72 && r.w * r.h < kr.w * kr.h * 0.3 }))
-      const op = (() => { const m = same.map((k) => k.querySelector('img, svg')).find(Boolean); return m ? +getComputedStyle(m).opacity : 1 })()
+      // (a logo can be an img, an svg or a box painted through a mask; screen-reader text is not words on the cell)
+      const words = (k) => [...k.querySelectorAll('*')].some((e) => own(e) && seen(e) && R(e).w > 2 && R(e).h > 2 && !/rect\(0(px)?,? 0(px)?/.test(getComputedStyle(e).clip))
+      const logoIn = (k) => [...k.querySelectorAll('img, svg, *')].find((m) => { const r = R(m), c = getComputedStyle(m); return (/^(IMG|svg)$/.test(m.tagName) || /url\(/.test(c.maskImage || c.webkitMaskImage || '') || (/url\(/.test(c.backgroundImage) && !m.children.length)) && !m.parentElement.closest('svg') && r.h >= 10 && r.h <= 72 && r.w * r.h < kr.w * kr.h * 0.3 })
+      const logoCell = same.every((k) => !words(k)) && same.some((k) => logoIn(k))
+      const lg = logoCell ? same.map(logoIn).find(Boolean) : null
+      // how grey the logos are: their own opacity times every parent's up to the cell, and their colour
+      const op = lg ? (() => { let o = 1; for (let a = lg; a && a !== p; a = a.parentElement) o *= +getComputedStyle(a).opacity; return +o.toFixed(2) })() : 1
+      const lcs = lg && getComputedStyle(lg), lc = lg && P(/url\(/.test(lcs.maskImage || lcs.webkitMaskImage || '') ? lcs.backgroundColor : lg.tagName === 'svg' ? lcs.fill || lcs.color : lcs.color)
+      const greyLogo = !!lg && (op < 0.9 || /grayscale/.test(lcs.filter) || (lc && Math.max(...lc.slice(0, 3)) - Math.min(...lc.slice(0, 3)) < 24))
       if (logoCell && cells && cells.area >= area) continue
       // what one holds: its title (two-tone or not), an arrow or a button, a picture, or product UI (small boxes with words)
       const tx = [...k0.querySelectorAll('*')].filter((e) => own(e).length >= 2 && seen(e))
@@ -287,10 +305,23 @@ export function OUTLINE() {
       const arrow = ctls.some((e) => { const r = R(e); return iconish(e) && (e.textContent || '').trim().length <= 2 && r.w <= 64 && r.h <= 64 }) || [...k0.querySelectorAll('*')].some((e) => { const r = R(e), c = getComputedStyle(e); return r.w >= 16 && r.w <= 64 && Math.abs(r.w - r.h) <= 6 && r.x > kr.x + kr.w * 0.5 && (P(c.backgroundColor)?.[3] > 0.05 || border(c)) && iconish(e) && (e.textContent || '').trim().length <= 2 })
       const button = ctls.some((e) => (e.textContent || '').trim().length > 2 && opaque(P(getComputedStyle(e).backgroundColor)))
       const ui = [...k0.querySelectorAll('*')].filter((e) => { const c = getComputedStyle(e), r = R(e); return e !== k0 && r.w < kr.w * 0.95 && r.w > 40 && r.h > 16 && (opaque(P(c.backgroundColor)) || border(c)) && own(e) === '' && (e.textContent || '').trim() }).length >= 3
-      const bigM = [...k0.querySelectorAll('img, video, picture, canvas')].map((m) => ({ m, r: R(m) })).sort((a, b) => b.r.w * b.r.h - a.r.w * a.r.h)[0]
-      const media = bigM && bigM.r.w * bigM.r.h >= kr.w * kr.h * 0.25 ? (bigM.m.tagName === 'CANVAS' ? 'canvas' : bigM.m.tagName === 'VIDEO' ? 'video' : 'picture') : ''
-      const inner = { title: tt ? Math.round(parseFloat(getComputedStyle(tt).fontSize)) : 0, tone2, arrow, button, ui, media }
-      const rec = { area, logo: logoCell, inner, dim: logoCell && op < 0.9 ? op : 0, n: same.length, row, w: Math.round(kr.w), h: Math.round(kr.h), r: radius(face), bg: css(P(face.backgroundColor)), border: border(face), shadow: face.boxShadow !== 'none' && !/^rgba\(0, 0, 0, 0\) 0px 0px 0px 0px$/.test(face.boxShadow), pic, over, big: Math.round(big), gap }
+      // (a photo may be bigger than its card, cropped by it: its visible part counts)
+      const vis = (r) => { const x0 = Math.max(r.x, kr.x), x1 = Math.min(r.x + r.w, kr.x + kr.w), y0 = Math.max(r.y, kr.y), y1 = Math.min(r.y + r.h, kr.y + kr.h); return Math.max(0, x1 - x0) * Math.max(0, y1 - y0) }
+      const bigM = [...k0.querySelectorAll('*')].filter((m) => /^(IMG|VIDEO|PICTURE|CANVAS)$/.test(m.tagName) || (/url\(/.test(getComputedStyle(m).backgroundImage) && !patOf(getComputedStyle(m)))).map((m) => ({ m, r: R(m) })).sort((a, b) => vis(b.r) - vis(a.r))[0]
+      const media = bigM && vis(bigM.r) >= kr.w * kr.h * 0.25 ? (bigM.m.tagName === 'CANVAS' ? 'canvas' : bigM.m.tagName === 'VIDEO' ? 'video' : 'picture') : ''
+      // a big numeral laid on the card ($1M+, >97%, 50 hrs) and the small logo of whom it is about
+      const statEl = tx.find((e) => /^[~<>≈$€£+-]?\s?[\d.,]+\s?(%|\+|x|×|k|m|b|bn|hrs?|hours?|days?|weeks?|min|mins|s|ms)?\+?$/i.test(own(e)) && parseFloat(getComputedStyle(e).fontSize) >= 28)
+      const stat = statEl ? Math.round(parseFloat(getComputedStyle(statEl).fontSize)) : 0
+      const cardLogo = [...k0.querySelectorAll('img, svg, *')].some((m) => { if (bigM && m === bigM.m) return false; const r = R(m), c = getComputedStyle(m); return (/^(IMG|svg)$/.test(m.tagName) || /url\(/.test(c.maskImage || c.webkitMaskImage || '')) && !m.parentElement.closest('svg') && r.h >= 12 && r.h <= 64 && r.w >= 24 && r.w <= 240 && r.y < kr.y + kr.h * 0.45 && !m.closest('a, button')?.matches('[class*=arrow]') && r.w > r.h * 1.3 })
+      // pictures with nothing on them (a carousel's slides) are pictures, not cards
+      if (!logoCell && media && !tx.length && !ctls.length) continue
+      const inner = { title: tt ? Math.round(parseFloat(getComputedStyle(tt).fontSize)) : 0, tone2, arrow, button, ui, media, stat, logo: cardLogo }
+      // cells divided by hairlines: a 1-2px gap that shows the parent's fill is a rule between them
+      const pbg = P(getComputedStyle(p).backgroundColor)
+      const rules = gap >= 1 && gap <= 2 && opaque(pbg) && css(pbg) !== css(P(face.backgroundColor)) ? css(pbg) : ''
+      // each card's photo, as much of it as the card shows (for colour and material)
+      const shots = media === 'picture' ? same.slice(0, deck ? 6 : 4).map((k) => { const q = R(k), ms = [...k.querySelectorAll('*')].filter((m) => /^(IMG|PICTURE)$/.test(m.tagName) || /url\(/.test(getComputedStyle(m).backgroundImage)).map(R).sort((a, b) => b.w * b.h - a.w * a.h)[0]; if (!ms) return null; const x0 = Math.max(ms.x, q.x, 0), x1 = Math.min(ms.x + ms.w, q.x + q.w, vw), y0 = Math.max(ms.y, q.y), y1 = Math.min(ms.y + ms.h, q.y + q.h); return x1 - x0 >= 40 && y1 - y0 >= 40 ? { x: Math.round(x0), y: Math.round(y0), w: Math.round(x1 - x0), h: Math.round(y1 - y0) } : null }).filter(Boolean) : []
+      const rec = { deck, shots, area, logo: logoCell, inner, rules, grey: greyLogo, dim: logoCell && op < 0.9 ? op : 0, n: same.length, row, w: Math.round(kr.w), h: Math.round(kr.h), r: radius(face), bg: css(P(face.backgroundColor)), border: border(face), shadow: face.boxShadow !== 'none' && !/^rgba\(0, 0, 0, 0\) 0px 0px 0px 0px$/.test(face.boxShadow), pic, over, big: Math.round(big), gap }
       if (logoCell) cells = rec; else rows.push({ p, y: kr.y, rec })
     }
     // the biggest row of boxes, and a second one elsewhere in the section (a 2-up row above a 3-up row), in page order
@@ -338,6 +369,57 @@ export function CANVAS_SPOT(cv) {
     }
     return null
   } finally { if (el) el.style.pointerEvents = was }
+}
+
+/** In the page: a screenshot (base64 PNG) of a picture → its two or three main colours, named, and what it is made of:
+ * a photo (many colours, soft texture), a pattern (a mark that repeats), flat colour, or an interface/drawing (few colours, hard edges) */
+export async function PICTURE_PIXELS(b64) {
+  const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode()
+  const W = 96, H = Math.max(24, Math.round((96 * img.height) / img.width)), c2 = document.createElement('canvas'); c2.width = W; c2.height = H
+  const g = c2.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, W, H)
+  const d = g.getImageData(0, 0, W, H).data, n = W * H
+  // colours: 4-bit bins, merged by weight
+  const bins = new Map()
+  for (let i = 0; i < d.length; i += 4) { const k = (d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | d[i + 2] >> 4; const b = bins.get(k) || [0, 0, 0, 0]; b[0] += d[i]; b[1] += d[i + 1]; b[2] += d[i + 2]; b[3]++; bins.set(k, b) }
+  const cols = []
+  for (const b of [...bins.values()].sort((a, b) => b[3] - a[3])) {
+    const c = [b[0] / b[3], b[1] / b[3], b[2] / b[3]]
+    const near = cols.find((x) => Math.abs(x.c[0] - c[0]) + Math.abs(x.c[1] - c[1]) + Math.abs(x.c[2] - c[2]) < 70)
+    if (near) near.n += b[3]; else cols.push({ c, n: b[3] })
+  }
+  cols.sort((a, b) => b.n - a.n)
+  const name = ([r, g2, b]) => {
+    const mx = Math.max(r, g2, b) / 255, mn = Math.min(r, g2, b) / 255, l = (mx + mn) / 2, sat = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1))
+    let h = 0
+    if (mx !== mn) { const R = r / 255, G = g2 / 255, B = b / 255, dd = mx - mn; h = mx === R ? ((G - B) / dd) % 6 : mx === G ? (B - R) / dd + 2 : (R - G) / dd + 4; h = (h * 60 + 360) % 360 }
+    if (l < 0.12) return 'near-black'
+    if (l > 0.93) return 'white'
+    if (sat < 0.12 || mx - mn < 0.06) return l < 0.35 ? 'dark grey' : l > 0.75 ? 'light grey' : 'grey'
+    const dark = l < 0.3 ? 'dark ' : l > 0.78 ? 'pale ' : ''
+    if (h < 14 || h >= 345) return dark + (sat > 0.45 ? 'red' : 'brick')
+    if (h < 32) return l > 0.62 ? (sat > 0.5 ? 'peach' : 'tan') : sat > 0.35 ? 'terracotta' : 'brown'
+    if (h < 48) return l > 0.55 ? (sat > 0.45 ? 'ochre' : 'tan') : sat > 0.4 ? 'amber' : 'brown'
+    if (h < 68) return dark + (sat > 0.45 ? 'yellow' : 'khaki')
+    if (h < 85) return dark + (sat > 0.45 ? 'lime' : 'olive')
+    if (h < 165) return dark + (sat < 0.3 ? 'sage' : 'green')
+    if (h < 200) return dark + 'teal'
+    if (h < 250) return dark + (sat < 0.3 ? 'slate blue' : 'blue')
+    if (h < 290) return dark + 'violet'
+    return dark + (sat > 0.45 ? 'pink' : 'mauve')
+  }
+  const main = cols.filter((x) => x.n >= n * 0.08).slice(0, 3)
+  const names = [...new Set(main.map((x) => name(x.c)))]
+  // texture: the mean step between neighbouring pixels in luminance; hard edges: steps over 40
+  const L = (i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]
+  let tex = 0, hard = 0, m = 0
+  for (let y = 0; y < H; y++) for (let x = 0; x < W - 1; x++) { const i = (y * W + x) * 4, v = Math.abs(L(i) - L(i + 4)); tex += v; if (v > 40) hard++; m++ }
+  tex /= m; hard /= m
+  // richness: how many fine colour bins hold a real share (a photo's light and grain spread it over dozens)
+  const fine = [...bins.values()].filter((b) => b[3] >= n * 0.002).length
+  // mostly one colour with marks on it (a white app screen with text) is an interface, however many shades its text has
+  const one = (cols[0]?.n || 0) / n >= 0.7
+  const material = tex < 2.5 && (fine <= 6 || one) ? 'flat colour' : one ? 'an interface or drawing' : fine >= 30 || (fine >= 10 && hard < 0.02) ? 'a photo' : hard > 0.02 ? 'an interface or drawing' : 'a texture'
+  return { names, material, m: [+tex.toFixed(1), +hard.toFixed(3), fine, +((cols[0]?.n || 0) / n).toFixed(2)], hex: main.map((x) => '#' + x.c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')) }
 }
 
 /** In the page: a PNG screenshot (base64) of a patch of a drawn background → { kind, tile, c } when it is a fine repeating mark */
@@ -409,6 +491,45 @@ export function navLine(o, palette) {
   return `${n.h}px ${/fixed|sticky/.test(n.pos) ? n.pos : 'static'} bar, ${bg}${n.blur ? ` with ${n.blur}` : ''}${n.line ? `, ${n.line.replace(/rgba?\([^)]+\)/, (c) => nm(c))} line below` : ''}${n.inset ? `, inset ${n.inset}px with ${rad(n.radius)}` : ''}; logo ${n.logo || 'left'}${L ? `, then ${L} beside it` : ''}${C ? `; ${C} in the middle` : ''}${Rr ? `; on the right ${Rr}` : ''}${btn ? ` (buttons ${btn.h}px, ${rad(btn.r)})` : ''}`
 }
 
+/** Node side: screenshot the first sections' pictures and card photos and read each one's colours and material into
+ * holder.looks (a Playwright page scrolled at will; at most 14 shots) */
+export async function pictureLooks(page, outline, dbg = () => {}) {
+  let shotsLeft = 14
+  for (const s of (outline?.sections || []).slice(0, 5)) {
+    for (const holder of [s.place, s.items, s.items2].filter(Boolean)) {
+      const looks = []
+      for (const r of (holder.shots || []).slice(0, holder === s.place || holder.deck ? 6 : 3)) {
+        if (shotsLeft-- <= 0) break
+        try {
+          const h = Math.min(r.h, 700), top = Math.max(0, r.y + r.h / 2 - 450)
+          await page.evaluate((y) => scrollTo(0, y), top)
+          await page.waitForTimeout(120)
+          const sy = await page.evaluate(() => scrollY)
+          const y = Math.max(0, r.y + (r.h - h) / 2 - sy)
+          if (y + 8 > 900) continue
+          const png = await page.screenshot({ clip: { x: r.x, y, width: Math.min(r.w, 1440 - r.x), height: Math.min(h, 900 - y) } })
+          const b64 = png.toString('base64')
+          const look = await page.evaluate(PICTURE_PIXELS, b64)
+          const pat = await page.evaluate(PATTERN_PIXELS, b64).catch(() => null)
+          looks.push({ ...look, pattern: !!pat })
+        } catch (e) { dbg('picture look: ' + e.message) }
+      }
+      if (looks.length) holder.looks = looks
+    }
+  }
+}
+
+/** the pictures' look in a few words: "photos in terracotta, tan and sage; grey patterns" (the same material grouped) */
+export function looksOf(looks) {
+  if (!looks?.length) return ''
+  const by = new Map()
+  for (const l of looks) { if (!l) continue; const k = l.pattern ? 'patterned panels' : l.material === 'a photo' ? ((l.names || []).every((n) => /white|grey|black/.test(n)) ? 'greyscale pictures' : 'photos') : l.material === 'a texture' ? 'textures' : l.material === 'flat colour' ? 'flat blocks' : 'drawn interfaces'; const e = by.get(k) || new Set(); for (const nm of l.names || []) e.add(nm); by.set(k, e) }
+  const and = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0] || '')
+  // the hues lead: whites and greys are named only when a group has no hue (a grey patterned panel, a white app screen)
+  const grey = (n) => /white|grey|black/.test(n)
+  return [...by].map(([k, cs]) => { const hue = [...cs].filter((n) => !grey(n)); return [k, hue.length ? hue : [...cs]] }).map(([k, cs]) => `${k}${cs.length ? ` in ${and(cs.slice(0, 4))}` : ''}`).join('; ')
+}
+
 /** one line a section: what paints it, how its words sit, its actions, its pictures and its repeated boxes */
 export function sectionLines(o, palette, ground, type = []) {
   const nm = namer(palette)
@@ -440,8 +561,14 @@ export function sectionLines(o, palette, ground, type = []) {
     // a fine pattern behind it (dots, grid lines) is part of the ground, not a picture
     const pat = s.pattern ? `${s.pattern.kind === 'dots' ? 'a fine dotted grid' : s.pattern.kind === 'grid lines' ? 'fine grid lines' : s.pattern.kind === 'stripes' ? 'fine stripes' : s.pattern.kind}${s.pattern.tile ? ` (${s.pattern.tile}px tile` : ''}${s.pattern.c ? `${s.pattern.tile ? ', ' : ' ('}${nm(s.pattern.c)}` : ''}${s.pattern.tile || s.pattern.c ? ')' : ''} behind it` : ''
     for (const it of [s.items, s.items2, s.cells].filter(Boolean)) {
-      const inn = it.inner && !it.logo ? [it.inner.title >= 16 && `a ${step(it.inner.title)}${it.inner.tone2 ? ' two-tone' : ''} title`, it.inner.arrow && 'an arrow button', !it.inner.arrow && it.inner.button && 'a button', it.inner.ui ? 'product UI inside' : it.inner.media === 'canvas' ? 'a drawn canvas filling it' : it.inner.media === 'video' ? 'a video inside' : it.pic && !it.over && 'a picture inside'].filter(Boolean) : []
-      bits.push(`${it.n} ${it.logo ? `logo cells${it.dim ? ` (logos at ${Math.round(it.dim * 100)}% opacity)` : ''}` : it.inner?.media && it.inner.title ? 'cards' : it.pic ? (it.over ? 'picture cards with words over the picture' : 'picture cards') : 'boxes'}${it.row > 1 && it.row < it.n ? `, ${it.row} a row` : it.row === it.n ? ' in a row' : ''}, ${it.w}×${it.h}${it.gap ? `, ${it.gap}px apart` : it.row > 1 ? ', touching' : ''}, ${rad(it.r)}${it.bg && parse(it.bg)?.[3] > 0.05 ? `, ${nm(it.bg)}` : ''}${it.border ? `, ${it.border.replace(/rgba?\([^)]+\)/, (c) => nm(c))} line` : ''}${it.shadow ? ', a shadow' : ''}${it.big >= 32 && !inn.length ? `, ${step(it.big)} figures on them` : ''}${inn.length ? `; each holds ${inn.join(', ').replace(/, ([^,]*)$/, ' and $1')}` : ''}`)
+      const I = it.inner || {}, lk = looksOf(it.looks)
+      const photo = I.media === 'picture' && it.over
+      const inn = it.inner && !it.logo ? [I.logo && 'a logo', I.stat && `a ${step(I.stat)} stat numeral`, I.title >= 16 && !(I.stat && I.title === I.stat) && `a ${step(I.title)}${I.tone2 ? ' two-tone' : ''} title`, I.arrow && 'an arrow button', !I.arrow && I.button && 'a button', I.ui ? (it.pic ? `product UI laid over a photo${lk ? ` (${lk})` : ''}` : 'product UI inside') : I.media === 'canvas' ? 'a drawn canvas filling it' : I.media === 'video' ? 'a video inside' : photo ? `a photo behind the words${lk ? ` (${lk})` : ''}` : it.pic && `a picture inside${lk ? ` (${lk})` : ''}`].filter(Boolean) : []
+      const kind = it.logo ? 'logo cells' : photo ? 'photo cards' : I.media && I.title ? 'cards' : it.pic ? 'picture cards' : 'boxes'
+      const face = `${rad(it.r)}${it.bg && parse(it.bg)?.[3] > 0.05 && !photo ? `, ${nm(it.bg)}` : ''}${it.border ? `, ${it.border.replace(/rgba?\([^)]+\)/, (c) => nm(c))} line` : ''}${it.rules ? `, divided by ${it.gap}px ${nm(it.rules)} rules` : ''}${it.shadow ? ', a shadow' : ''}`
+      const logoBit = it.logo ? `; each holds one ${it.grey ? 'grey ' : ''}logo${it.dim ? ` at ${Math.round(it.dim * 100)}% opacity` : ''}` : ''
+      if (it.deck) { bits.push(`${it.n} ${kind} stacked in a carousel deck that slides sideways, the front one ${it.w}×${it.h}, ${face}${inn.length ? `; each holds ${inn.join(', ').replace(/, ([^,]*)$/, ' and $1')}` : ''}`); continue }
+      bits.push(`${it.n} ${kind}${it.row > 1 && it.row < it.n ? `, ${it.row} a row` : it.row === it.n ? ' in a row' : ''}, ${it.w}×${it.h}${it.rules ? '' : it.gap ? `, ${it.gap}px apart` : it.row > 1 ? ', touching' : ''}, ${face}${it.big >= 32 && !inn.length && !it.logo ? `, ${step(it.big)} figures on them` : ''}${logoBit}${inn.length ? `; each holds ${inn.join(', ').replace(/, ([^,]*)$/, ' and $1')}` : ''}`)
     }
     if (s.logos) bits.push(`${s.logos.n} logos${s.logos.rows > 1 ? ` in ${s.logos.rows} rows` : ' in a row'}${s.logos.cell ? `, each in a cell${s.logos.cell.border ? ` with a ${s.logos.cell.border.replace(/rgba?\([^)]+\)/, (c) => nm(c))} line` : ''}${s.logos.cell.r ? ` and ${s.logos.cell.r}px corners` : ''}` : ''}${s.logos.grey ? ', greyed' : ''}`)
     // pictures by where they sit against the words, never by the share they cover (a share reads as a picture behind everything)
@@ -450,7 +577,8 @@ export function sectionLines(o, palette, ground, type = []) {
       const what = pl?.panel ? `${pl.panel.n <= 1 ? `one ${pl.video ? 'video' : 'picture'}` : pl.panel.n + ' pictures'} inside a ${pl.panel.bg ? nm(pl.panel.bg) + ' ' : ''}panel with ${rad(pl.panel.r)}${pl.panel.border ? `, ${pl.panel.border.replace(/rgba?\([^)]+\)/, (c) => nm(c))} line` : ''}, ${inset(pl.panel.x, pl.panel.w)}${pl.panel.pad ? `, the picture ${pl.panel.pad}px in from its edge` : ''}`
         : pl?.run ? `a row of ${pl.n} pictures running off both edges`
         : `${pl.n === 1 ? `one ${pl?.video ? 'video' : 'picture'}, ` : pl.n + ' pictures, the biggest '}${pl ? `${pl.w}×${pl.h}${pl.r ? ` with ${rad(pl.r)}` : ''}, ${inset(pl.x, pl.w)}` : ''}`
-      bits.push(`${what}${pl?.rel ? `, ${pl.rel}` : ''}`)
+      const lk = looksOf(pl.looks)
+      bits.push(`${what}${pl?.rel ? `, ${pl.rel}` : ''}${lk ? ` (${lk})` : ''}`)
     }
     for (const x of s.strips || []) bits.push(`${x.at === 'under' ? 'under it, ' : x.at === 'bottom' ? 'along its bottom, ' : x.at === 'top' ? 'along its top, ' : ''}a ${x.h}px strip${x.bg ? ` on ${nm(x.bg)}` : ''}${x.moving ? ' that moves sideways' : ''}: ${x.label.fs ? step(x.label.fs) + ' ' : ''}${x.label.mono ? 'mono ' : ''}${x.label.upper ? 'caps ' : ''}labels, each with a number${x.chip ? ` in a ${x.chip.bg ? nm(x.chip.bg) + ' ' : ''}chip${x.chip.r ? ` (${rad(x.chip.r)})` : ''}` : ''}, ${x.pairs} of them`)
     out.push(`${i + 1}. ${s.h}px on ${where}${pat ? `, ${pat}` : ''}; ${head}${words.length ? ': ' + words.join(' → ') : ''}${bits.length ? '; ' + bits.join('; ') : ''}`)

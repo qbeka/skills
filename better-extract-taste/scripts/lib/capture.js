@@ -2,7 +2,7 @@
 import { mkdirSync, writeFileSync, readFileSync, copyFileSync, existsSync, readdirSync, rmSync, linkSync } from 'node:fs'
 import { join, extname, basename } from 'node:path'
 import { execFileSync, spawnSync, spawn } from 'node:child_process'
-import { OUTLINE, CANVAS_SPOT, PATTERN_PIXELS } from './outline.js'
+import { OUTLINE, CANVAS_SPOT, PATTERN_PIXELS, pictureLooks } from './outline.js'
 import { INIT, CONSENT, STILL, UNROLL, SCAN, TARGETS, SNAP, DIGEST, EXPORT, SMOOTHLIB, WHEEL, BLENDS, CURSOR_ON, CURSOR_OFF, TRAIL_ON, TRAIL_OFF, PT_ON, PT_GO, PT_OFF, HOVERS, HOV_ON, HOV_MARK, HOV_END, PROFILE, RESP, FOCUSED, FIELD, SCHEME, HIDE_PROMO } from './inpage.js'
 import { parse, light, dist } from './color.js'
 import { analyse } from './motion.js'
@@ -373,7 +373,10 @@ export async function captureUrl(browser, ref, dir, log) {
       if (pat) { s.pattern = pat; s.place = s.cv.without; s.pics = s.place?.n || 0 }
     } catch (e) { dbg('canvas pattern: ' + e.message) }
   }
-  if (outline?.sections?.some((s) => s.cv)) await page.evaluate(() => scrollTo(0, 0)).catch(() => {})
+  // the pictures' colours and material (warm photos, grey patterned panels, a drawn interface), from screenshots of the
+  // first sections' pictures and card photos: agents otherwise paint every picture grey
+  await pictureLooks(page, outline, dbg)
+  if (outline?.sections?.length) await page.evaluate(() => scrollTo(0, 0)).catch(() => {})
   const at1440 = await page.evaluate(RESP).catch(() => null)
   dbg('profile done')
   ctx.on('page', (p) => p.close().catch(() => {}))

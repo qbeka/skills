@@ -74,3 +74,35 @@ test('every size the outline names is a step in the type table', () => {
   assert.doesNotMatch(all, /\d+px (headline|line) /)
   for (const m of all.matchAll(/(\d+)px ([a-z-]+) (headline|line)/g)) assert.ok(['display', 'title', 'card-title', 'lead', 'body', 'mono'].includes(m[2]), m[0])
 })
+
+test('customer cards: a photo behind the words, a logo and a big stat numeral on each', () => {
+  assert.match(secs[5], /3 photo cards in a row, \d+×337, 0px corners, divided by 1px ground #ffffff rules;/)
+  assert.match(secs[5], /each holds a logo, a 64px display stat numeral and a photo behind the words/)
+})
+
+test('logo cells: white cells divided by 1px rules, each holding one grey logo', () => {
+  assert.match(secs[5], /6 logo cells in a row, \d+×163, 0px corners, ground #ffffff, divided by 1px #d4d1cd rules; each holds one grey logo at 40% opacity/)
+})
+
+test('pictures are read for colour and material: a warm photo, a grey pattern, a flat block', async () => {
+  const { PICTURE_PIXELS, looksOf } = await import('../lib/outline.js')
+  const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch())
+  const page = await browser.newPage()
+  // drawn stand-ins: a noisy warm photo (terracotta, tan, sage bands), a grey grid pattern, one flat colour
+  const shots = await page.evaluate(() => {
+    const make = (draw) => { const c = document.createElement('canvas'); c.width = 240; c.height = 160; const g = c.getContext('2d'); draw(g); return c.toDataURL('image/png').split(',')[1] }
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+    const photo = make((g) => { const bands = [[181, 101, 63], [201, 162, 122], [138, 154, 120]]; for (let y = 0; y < 160; y++) for (let x = 0; x < 240; x++) { const b = bands[Math.min(2, Math.floor((x + y * 0.3) / 95))]; const n = (rnd() - 0.5) * 36; g.fillStyle = `rgb(${b[0] + n},${b[1] + n},${b[2] + n})`; g.fillRect(x, y, 1, 1) } })
+    const pattern = make((g) => { g.fillStyle = '#9a9a9a'; g.fillRect(0, 0, 240, 160); g.fillStyle = '#c8c8c8'; for (let y = 0; y < 160; y += 12) for (let x = 0; x < 240; x += 12) g.fillRect(x, y, 6, 6) })
+    const flat = make((g) => { g.fillStyle = '#1a1919'; g.fillRect(0, 0, 240, 160) })
+    return { photo, pattern, flat }
+  })
+  const look = async (b64) => page.evaluate(PICTURE_PIXELS, b64)
+  const photo = await look(shots.photo), pattern = await look(shots.pattern), flat = await look(shots.flat)
+  await browser.close()
+  assert.equal(photo.material, 'a photo')
+  assert.ok(photo.names.some((n) => /terracotta|brick|brown/.test(n)) && photo.names.some((n) => /tan|ochre|peach/.test(n)) && photo.names.some((n) => /sage|olive|green/.test(n)), photo.names.join())
+  assert.ok(pattern.names.every((n) => /grey/.test(n)), pattern.names.join())
+  assert.equal(flat.material, 'flat colour')
+  assert.equal(looksOf([{ ...photo }, { ...pattern, pattern: true }]), `photos in ${photo.names.slice(0, -1).join(', ')} and ${photo.names.at(-1)}; patterned panels in ${pattern.names.length > 1 ? pattern.names.slice(0, -1).join(', ') + ' and ' + pattern.names.at(-1) : pattern.names[0]}`)
+})
