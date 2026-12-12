@@ -82,6 +82,18 @@ test('the lime accent is called lime in the Feels line', () => {
   assert.doesNotMatch(md, /green accent/)
 })
 
+/* 4. light means under 400 */
+test('weight 400 is regular, never light', () => {
+  const disp = t.type.find((x) => x.role === 'display')
+  assert.equal(disp.weight, 400)
+  assert.doesNotMatch(md, /set light: weight 400/)
+  assert.match(drafts(t).feels, /regular-weight/)
+  const light = { palette: [], fonts: {}, profile: {}, type: [{ role: 'display', size: 64, weight: 300, ls: 0 }] }
+  assert.ok(signatureMoves(light).some((m) => /Big type set light: weight 300/.test(m)))
+  const reg = { ...light, type: [{ role: 'display', size: 64, weight: 400, ls: 0 }] }
+  assert.ok(!signatureMoves(reg).some((m) => /light/.test(m)))
+})
+
 /* 5. hashed names */
 test('loop names lose their CSS-module hash', () => {
   const loop = lines.find((l) => /^Loop:/.test(l))

@@ -277,7 +277,9 @@ export function signatureMoves(t) {
   if (disp) {
     if (disp.ls <= -0.02) add(Math.min(1.4, Math.abs(disp.ls) * 30), `Display type tracked tight: ${disp.ls}em at ${disp.size}px`)
     if (disp.size >= 72) add(0.6 + (disp.size - 72) / 60, `Very large display type: ${disp.size}px, ${P?.type?.jump ? P.type.jump + '× the body size' : ''}`.replace(/, $/, ''))
-    if (disp.size >= 40 && disp.weight <= 400) add(0.9, `Big type set light: weight ${disp.weight} at ${disp.size}px`)
+    // light is under 400; 400 is regular, still a choice at display sizes where most sites go bold
+    if (disp.size >= 40 && disp.weight < 400) add(0.9, `Big type set light: weight ${disp.weight} at ${disp.size}px`)
+    else if (disp.size >= 40 && disp.weight <= 400) add(0.7, `Big type at a regular weight: ${disp.weight} at ${disp.size}px`)
     if (disp.weight >= 700 && disp.size >= 40) add(0.6, `Heavy display weight: ${disp.weight} at ${disp.size}px`)
     if (kind(disp) === 'serif' && body && kind(body) !== 'serif') add(1.2, `Serif headlines over a sans body`)
     if (disp.upper) add(1, `All-caps display type at ${disp.size}px`)

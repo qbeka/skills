@@ -101,7 +101,7 @@ export function drafts(t) {
   const words = [
     `${t.dark ? 'dark' : 'light'}${sp.section >= 120 ? ' and airy' : sp.section && sp.section <= 64 ? ' and dense' : ''}`,
     acc ? `one ${hue(acc)} accent` : 'no colour beyond greys',
-    `${disp?.size >= 56 ? 'big ' : ''}${disp?.weight >= 600 ? 'heavy ' : disp?.weight <= 400 ? 'regular-weight ' : ''}${disp && t.fonts[disp.fam]?.kind === 'serif' ? 'serif' : disp && t.fonts[disp.fam]?.kind === 'mono' ? 'mono' : 'sans'} headlines`,
+    `${disp?.size >= 56 ? 'big ' : ''}${disp?.weight >= 600 ? 'heavy ' : disp?.weight < 400 ? 'light ' : disp?.weight <= 400 ? 'regular-weight ' : ''}${disp && t.fonts[disp.fam]?.kind === 'serif' ? 'serif' : disp && t.fonts[disp.fam]?.kind === 'mono' ? 'mono' : 'sans'} headlines`,
     sh && (sh.control === 999 ? 'pill buttons' : sh.control === 0 && sh.card === 0 ? 'square edges' : `${sh.card || sh.control}px corners`),
     hoverMs ? (hoverMs <= 150 ? 'quick hovers' : 'unhurried hovers') : 'almost no motion',
   ].filter(Boolean)
