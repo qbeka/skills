@@ -5,7 +5,7 @@ description: 'Turn a URL (or up to five refs: sites, images, videos, blended by 
 
 # better-extract-taste
 
-Run commands from the project root. `T` is `npx https://github.com/qbeka/skills/releases/download/better-extract-taste-v0.2.0/better-extract-taste-0.2.0.tgz` (Node 18+, Chrome or Playwright's Chromium); from source, `node <skill>/scripts/taste.mjs` after `pnpm i` in `scripts/`.
+Run commands from the project root. `T` is `npx https://github.com/qbeka/skills/releases/download/better-extract-taste-v0.2.1/better-extract-taste-0.2.1.tgz` (Node 18+, Chrome or Playwright's Chromium); from source, `node <skill>/scripts/taste.mjs` after `pnpm i` in `scripts/`.
 
 The script measures and writes drafts. You check them against the screenshots and add what needs eyes.
 
@@ -22,7 +22,7 @@ T capture poster.jpg clip.mp4                         # images, videos (ffmpeg) 
 | File | What |
 |---|---|
 | `SKILL.md`, `tokens.css`, `tokens.json`, `tailwind.config.js` | Ready to drop in (motion as `--taste-*`, springs in tokens.json); rewritten from taste.md on every capture, blend and check |
-| `taste.md` | Tokens (`:root`), type table, profile (type detail, colour roles, layout at 390/768/1440, components, voice, accessibility), motion, drafted Feels, Signature moves, Rules, Avoid, Copy |
+| `taste.md` | Tokens (`:root`), type table, profile (page outline: top bar and each section's composition, type detail, colour roles, layout at 390/768/1440, components, voice, accessibility), motion, drafted Feels, Signature moves, Rules, Avoid, Copy |
 | `index.html` + `canvas.js` | The canvas: measured pieces, Moments beside their source clips, your Signature, the proof |
 | `proof.html` | A stub for the proof |
 | `capture/` | Screens, films, raw data. Gitignored: someone else's work |

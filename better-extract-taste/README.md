@@ -1,6 +1,6 @@
 # better-extract-taste
 
-Drop a URL, get that site's taste back as a skill your agent can build from: measured colour roles and their share of the page, type scale and faces (licensed ones swapped for the nearest open face), layout at 390, 768 and 1440px, components and their states, corners, shadows, imagery, voice, accessibility and drafted signature moves. Motion is measured, not guessed: easing curves and springs, smooth-scroll lerp, intro curtains (split ones too), text scrambles, hover effects, cursor followers and image trails, blend modes, marquees and page transitions, each exact when the page's own animations give it and fitted from frames otherwise. It writes a `SKILL.md`, tokens as CSS variables (motion as `--taste-*` durations and curves), a Tailwind config and W3C JSON with springs, plus a canvas of every measured piece and an original proof screen.
+Drop a URL, get that site's taste back as a skill your agent can build from: measured colour roles and their share of the page, type scale and faces (licensed ones swapped for the nearest open face), layout at 390, 768 and 1440px, a page outline (the top bar and each section: what paints it, how the words sit, its actions, cards and pictures), components and their states, corners, shadows, imagery, voice, accessibility and drafted signature moves. Motion is measured, not guessed: easing curves and springs, smooth-scroll lerp, intro curtains (split ones too), text scrambles, hover effects, cursor followers and image trails, blend modes, marquees and page transitions, each exact when the page's own animations give it and fitted from frames otherwise. It writes a `SKILL.md`, tokens as CSS variables (motion as `--taste-*` durations and curves), a Tailwind config and W3C JSON with springs, plus a canvas of every measured piece and an original proof screen.
 
 ![The harbour light canvas: brief, source, palette, a measured moment beside its source clip, Signature and proof](assets/canvas.png)
 
@@ -9,7 +9,7 @@ Drop a URL, get that site's taste back as a skill your agent can build from: mea
 One line, nothing to set up first:
 
 ```bash
-npx https://github.com/qbeka/skills/releases/download/better-extract-taste-v0.2.0/better-extract-taste-0.2.0.tgz https://site.com
+npx https://github.com/qbeka/skills/releases/download/better-extract-taste-v0.2.1/better-extract-taste-0.2.1.tgz https://site.com
 ```
 
 It writes `taste/site-com/` with `SKILL.md`, `tokens.css`, `tokens.json` and `tailwind.config.js`. Needs Node 18+ and Chrome (or `npx playwright install chromium`). Video references need `ffmpeg`.
