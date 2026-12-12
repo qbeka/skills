@@ -1,5 +1,6 @@
 import { parseTaste, exportsOf } from '../../scripts/lib/export.js'
 import { zip } from './zip'
+import pkg from '../../package.json'
 import { motionPreviews, wireMotion } from './motion'
 import { signatureSection, profileSections } from './sections'
 import { mountPanel, type Tunable } from './panel'
@@ -26,7 +27,9 @@ const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g,
 const form = $<HTMLFormElement>('#go'), input = $<HTMLInputElement>('#url'), status = $('#status'), report = $('#report'), picks = $('#picks')
 const board = $('#board'), frame = board.querySelector('iframe')!
 // the CLI in one line, from the GitHub release
-const RUN = 'npx https://github.com/qbeka/skills/releases/download/better-extract-taste-v0.2.0/better-extract-taste-0.2.0.tgz'
+// (the version comes from package.json, so a release never leaves an old install line here)
+const RUN = `npx https://github.com/qbeka/skills/releases/download/better-extract-taste-v${pkg.version}/better-extract-taste-${pkg.version}.tgz`
+for (const b of document.querySelectorAll<HTMLElement>('#install [data-copy]')) { const line = `${RUN} https://site.com`; b.dataset.copy = line; const c = b.parentElement?.querySelector('code'); if (c) c.textContent = line }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 picks.innerHTML = PICKS.map((p) => `<button type="button" data-dir="${p.dir}">${esc(p.label)}</button>`).join('')
@@ -312,7 +315,8 @@ function tunables(md: string): Tunable[] {
     const k = short(x.name)
     if (/^(ground|surface(-2)?|band|ink(-soft)?|accent(-2)?)$/.test(k) && /^#[0-9a-f]{6}$/i.test(x.value)) out.push({ group: 'colour', id: x.name, label: k, kind: 'colour', value: x.value })
   }
-  for (const r of t.type.filter((r: any) => /^(display|heading|body)$/.test(r.role))) out.push({ group: 'type', id: 'type:' + r.role, label: r.role, kind: 'number', value: r.size, min: 8, max: Math.max(120, r.size * 1.6), step: 1, unit: 'px' })
+  // every row of the type table, the outline's title, lead and eyebrow rows too
+  for (const r of t.type as any[]) out.push({ group: 'type', id: 'type:' + r.role, label: r.role, kind: 'number', value: r.size, min: 8, max: Math.max(120, r.size * 1.6), step: 1, unit: 'px' })
   const num = (n: string, label: string, max: number, unit = 'px') => { const x = t.vars.find((y) => y.name === '--taste-' + n); if (x && /^\d+(\.\d+)?(px|ms)$/.test(x.value)) out.push({ group: unit === 'ms' ? 'motion' : n.startsWith('radius') ? 'shape' : 'space', id: x.name, label, kind: 'number', value: Math.min(parseFloat(x.value), max), min: 0, max, step: 1, unit }) }
   num('radius', 'controls', 40); num('radius-card', 'cards', 48); num('section', 'section', 320); num('gap', 'gap', 64); num('measure', 'measure', 1600); num('enter', 'enter', 2000, 'ms')
   const hv = t.vars.find((y) => y.name === '--taste-hover')
