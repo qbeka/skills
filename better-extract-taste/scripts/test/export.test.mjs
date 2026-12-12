@@ -40,3 +40,17 @@ test('SKILL.md has frontmatter, a usable description and no TODO left', () => {
   assert.ok(!/TODO/.test(s))
   assert.ok(s.includes('## Tokens') || s.includes(':root'))
 })
+
+test('SKILL.md stays compact: no token padding, no Copy, a source face named once, long gradients cut, no footage lines', () => {
+  const padded = md.replace(/^(\s*--taste-ground:)/m, '$1        ') + '\n'
+  const extra = padded.replace(/\n## Motion\n/, '\n## Motion\n- Video: a <video> plays at y 900; footage, not motion to copy\n')
+    .replace(/\n## Rules\n/, '\n## Colour roles\n- Gradients: `linear-gradient(0deg, #111 0%, #222 10%, #333 20%, #444 30%, #555 40%, #666 50%)` on overlays\n\n## Rules\n')
+  const skill = exportsOf(extra, 'linear.app')['SKILL.md']
+  assert.doesNotMatch(skill, /--taste-ground: {2,}/)
+  assert.doesNotMatch(skill, /^## Copy/m)
+  assert.doesNotMatch(skill, /^- Video:/m)
+  assert.match(skill, /linear-gradient\(0deg, #111 0%, #222 10%, …, #666 50%\)/)
+  const fors = [...skill.matchAll(/^\|[^|\n]*\| [^|\n]+ \(for ([^)]+)\)/gm)].map((m) => m[1])
+  assert.equal(fors.length, new Set(fors).size)
+  assert.ok(skill.length < 11000, `${skill.length} characters`)
+})
