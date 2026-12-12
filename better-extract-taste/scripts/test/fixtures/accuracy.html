@@ -27,6 +27,9 @@
   /* cards with a design tool's shadow numbers */
   .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
   .card { background: #fff; border-radius: 12px; padding: 24px; min-height: 160px; box-shadow: 0 6.022px 5.559px rgba(0, 0, 0, .11); }
+  /* a deck: five copies of one 16px card stacked in one place (a looping carousel's clones) are one card, not five */
+  .deck { position: relative; height: 200px; width: 320px; margin-top: 40px; }
+  .deck div { position: absolute; inset: 0; background: #fff; border: 1px solid #ddd; border-radius: 16px; }
   p { max-width: 640px; }
 </style></head>
 <body><main>
@@ -41,5 +44,6 @@
     <div class="card"><h3>Second card</h3><p>Short text inside a card that carries the measured shadow.</p></div>
     <div class="card"><h3>Third card</h3><p>Short text inside a card that carries the measured shadow.</p></div>
   </div>
+  <div class="deck"><div></div><div></div><div></div><div></div><div></div></div>
   <p style="height: 900px">More body text below the cards, so the page scrolls a little and has something under the first screen.</p>
 </main></body></html>

@@ -114,3 +114,44 @@ test('the shadow token is the computed shadow in sensible numbers', () => {
   assert.equal(roundShadow('rgba(0, 0, 0, 0.15) 0px 1.853px 5.559px 0px'), 'rgba(0, 0, 0, 0.15) 0px 2px 6px 0px')
   assert.equal(roundShadow('rgba(86, 131, 210, 0.047) 0px 0px 0px 0.379679px'), 'rgba(86, 131, 210, 0.05) 0px 0px 0px 0.5px')
 })
+
+/* found on the re-run: a treatment on a few pictures is not the site's picture style */
+test('three blended textures among 23 pictures are not "duotone pictures"', () => {
+  const base = { palette: [], type: [], fonts: {} }
+  const few = signatureMoves({ ...base, profile: { comp: { images: { n: 23, fx: ['duotone or blend (3)'] } } } })
+  assert.ok(!few.some((m) => /Duotone/.test(m)), few.join('\n'))
+  const most = signatureMoves({ ...base, profile: { comp: { images: { n: 6, fx: ['duotone or blend (4)', 'greyscale (5)'] } } } })
+  assert.ok(most.includes('Duotone or blended pictures') && most.includes('Greyscale pictures'), most.join('\n'))
+})
+
+test('big gradient numerals outside the headlines are display text, not headlines', () => {
+  const base = { palette: [], type: [], fonts: {} }
+  const stats = signatureMoves({ ...base, profile: { colour: { gradText: true, gradHead: true, gradHeadline: false, gradSize: 48, gradients: [] } } })
+  assert.ok(stats.includes('Gradient-filled display text at 48px, not on headlines'), stats.join('\n'))
+})
+
+test('stacked copies of one card count once: the card corner is 12px, not the deck\'s 16px', () => {
+  assert.equal(t.shape.card, 12)
+})
+
+test('videos, canvases and text effects that run by themselves are motion: no "nothing else moves"', () => {
+  const c = (hex, rgb, a = 1, role) => ({ hex, rgb, a, css: hex, role, share: 0.1 })
+  const t0 = { dark: false, palette: [c('#ffffff', [255, 255, 255], 1, 'ground'), c('#0c0a08', [12, 10, 8], 1, 'ink')], type: [{ role: 'display', fam: 'X', size: 64, weight: 400, lh: 1, ls: 0 }, { role: 'body', fam: 'X', size: 16, weight: 400, lh: 1.4, ls: 0 }], fonts: {}, shape: null, space: {} }
+  const still = drafts({ ...t0, motion: { hover: { ms: 300, ease: 'ease' } } }).rules
+  assert.match(still, /nothing else moves on its own/)
+  for (const extra of [{ media: [{ tag: 'video', video: true, y: 500 }] }, { text: [{ kind: 'count', trigger: 'load' }] }, { ambient: { moved: 0.2 } }]) {
+    assert.doesNotMatch(drafts({ ...t0, motion: { hover: { ms: 300, ease: 'ease' }, ...extra } }).rules, /nothing else moves/, JSON.stringify(extra))
+  }
+})
+
+test('a see-through secondary ink is named with its alpha, not as the ink twice', () => {
+  const c = (hex, rgb, a = 1, role) => ({ hex, rgb, a, css: a < 1 ? `rgba(${rgb.join(', ')}, ${a})` : hex, role, share: 0.1 })
+  const t0 = { dark: false, palette: [c('#ffffff', [255, 255, 255], 1, 'ground'), c('#0c0a08', [12, 10, 8], 1, 'ink'), c('#0c0a08', [12, 10, 8], 0.6, 'ink-soft'), c('#e4f222', [228, 242, 34], 1, 'accent')], type: [{ role: 'display', fam: 'X', size: 64, weight: 400, lh: 1, ls: 0 }, { role: 'body', fam: 'X', size: 16, weight: 400, lh: 1.4, ls: 0 }], fonts: {}, shape: null, space: {}, motion: {} }
+  const r = drafts(t0).rules
+  assert.match(r, /the rest is #ffffff, #0c0a08 and #0c0a08 at 60%/)
+})
+
+test('consent-manager variables are not the site\'s danger colour; the page-wide ::selection wins', () => {
+  assert.doesNotMatch(md, /--fides-/)
+  assert.match(md, /Selection: #111111 on #e4f222/)
+})

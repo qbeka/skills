@@ -109,11 +109,11 @@ export function drafts(t) {
   const tr = (x) => (x.ls ? `, ${x.ls > 0 ? '+' : '−'}${Math.abs(x.ls)}em` : '')
   const rules = [
     disp && body && `Headlines ${face(disp)} ${disp.weight} at ${disp.size}/${Math.round(disp.size * disp.lh)}${tr(disp)}; body ${body.size}/${Math.round(body.size * body.lh)}; only the sizes in the type table`,
-    acc ? `${acc.hex} ${/art|imagery/.test(acc.where || '') ? 'in the hero art and a few marks' : 'only on links and actions'}, under ${Math.max(2, pct(acc))}% of a screen; the rest is ${[g.hex, ink?.hex || 'ink', soft?.hex].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1')}`
-      : `Greys only: ${g.hex} ground on ${pct(g)}% of a screen, ${ink?.hex || 'ink'} for text${soft ? ', ' + soft.hex + ' for secondary text' : ''}`,
+    acc ? `${acc.hex} ${/art|imagery/.test(acc.where || '') ? 'in the hero art and a few marks' : 'only on links and actions'}, under ${Math.max(2, pct(acc))}% of a screen; the rest is ${[g, ink, soft].filter(Boolean).map(nm).filter((x, i, a) => a.indexOf(x) === i).join(', ').replace(/, ([^,]*)$/, ' and $1')}`
+      : `Greys only: ${g.hex} ground on ${pct(g)}% of a screen, ${ink ? nm(ink) : 'ink'} for text${soft ? ', ' + nm(soft) + ' for secondary text' : ''}`,
     sh && `Corners ${sh.control === 999 ? 'fully round' : sh.control + 'px'} on controls, ${sh.card}px on cards; ${sh.shadow ? 'raise things with --taste-shadow only' : role('line') ? 'separate with 1px lines, never shadows' : 'no shadows'}`,
     (sp.section || sp.gap) && [sp.section && `Sections ${sp.section}px apart`, sp.gap && `items ${sp.gap}px apart`, sp.width && `content ${sp.width}px wide`].filter(Boolean).join(', '),
-    hoverMs && `Hover ${m.hover.ms}ms ${m.hover.ease}${m.enter ? `; entrances ${m.enter.duration}ms ${m.enter.easing.length > 40 ? 'on --taste-ease' : m.enter.easing}` : (m.intro || m.loops?.length || m.marquee?.length || m.smooth || m.cursor ? '' : '; nothing else moves on its own')}`,
+    hoverMs && `Hover ${m.hover.ms}ms ${m.hover.ease}${m.enter ? `; entrances ${m.enter.duration}ms ${m.enter.easing.length > 40 ? 'on --taste-ease' : m.enter.easing}` : (m.intro || m.loops?.length || m.marquee?.length || m.smooth || m.cursor || m.text?.length || m.media?.length || m.ambient ? '' : '; nothing else moves on its own')}`,
     /(\d+)-column grid(, (\d+)px gutters)?/.test(t.look?.layout || '') && `Lay pages on a ${t.look.layout.match(/\d+-column grid(, \d+px gutters)?/)[0].replace(', ', ' with ')}`,
   ].filter(Boolean).slice(0, 6).map((r) => '- ' + (r.length > 128 ? r.slice(0, 127).replace(/[ ,;]+\S*$/, '') : r)).join('\n')
   const faces = [...new Set(Object.values(t.fonts).map((f) => f.swap))]

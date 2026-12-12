@@ -8,7 +8,8 @@ const r2 = (v) => Math.round(v * 100) / 100
 const pctOf = (a, b) => (b ? Math.round((a / b) * 100) : 0)
 const median = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1] }
 /** "rgba(255, 255, 255, 0.08)" → "#ffffff14"-free text: a hex, with its alpha as a percentage when it has one */
-export const colText = (c) => { const p = parse(c); if (!p) return String(c || ''); const a = p[3] ?? 1; return a < 0.995 ? `${hex(p)} at ${Math.round(a * 100)}%` : hex(p) }
+const VENDOR = /^--(fides|ot|onetrust|osano|didomi|cky|cc|cmp|truste|usercentrics|uc|klaro|iubenda|cookie|consent|intercom|hs|hubspot|drift|zendesk|crisp|grecaptcha|recaptcha|tw)-/i
+export const colText = (c) => { const p = parse(c); if (!p) return String(c || ''); const a = p[3] ?? 1; return a < 0.005 ? 'transparent' : a < 0.995 ? `${hex(p)} at ${Math.round(a * 100)}%` : hex(p) }
 const solidOn = (c, g) => { const p = parse(c); if (!p) return null; return (p[3] ?? 1) < 1 ? over(p, g) : p.slice(0, 3) }
 
 const VERBS = new Set('get start try sign log book request contact talk see view explore learn read watch download install buy shop order join create build make go open discover find browse compare schedule apply subscribe upgrade claim chat ask call meet register reserve play listen visit use deploy launch ship plan manage sell send save switch continue begin join enter check let take'.split(' '))
@@ -84,7 +85,8 @@ function colourRoles(p, d, G, by) {
   const SEM = { success: /success|positive|(^|-)valid/i, warning: /warn|caution/i, danger: /danger|error|destructive|critical|negative|invalid/i, info: /(^|-)info($|-)|notice/i }
   const weak = /bg|background|border|subtle|light|muted|hover|active|surface|soft|weak|tint|fill|50\b|100\b|200\b|300\b|alpha|a\d|shadow|ring|focus|outline/i
   for (const [role, re] of Object.entries(SEM)) {
-    const hit = (C.semantic || []).filter((s) => re.test(s.name) && !(role === 'success' && /invalid/i.test(s.name))).map((s) => ({ ...s, p: parse(s.v) })).filter((s) => s.p && (s.p[3] ?? 1) > 0.8 && chroma(s.p) >= 0.05).sort((a, b) => (weak.test(a.name) - weak.test(b.name)) || a.name.length - b.name.length)[0]
+    // a consent manager's or chat widget's variables (--fides-…-error-color) are the vendor's colours, not the site's
+    const hit = (C.semantic || []).filter((s) => re.test(s.name) && !VENDOR.test(s.name) && !(role === 'success' && /invalid/i.test(s.name))).map((s) => ({ ...s, p: parse(s.v) })).filter((s) => s.p && (s.p[3] ?? 1) > 0.8 && chroma(s.p) >= 0.05).sort((a, b) => (weak.test(a.name) - weak.test(b.name)) || a.name.length - b.name.length)[0]
     if (hit) put(role, hit.v, 'named in CSS', hit.name)
   }
   // contrast pairs, most text first, and the share of text below WCAG AA
@@ -95,7 +97,7 @@ function colourRoles(p, d, G, by) {
   const fails = (C.fails || []).slice(0, 3).map((e) => { const [fg, bg] = String(e.v).split('|'); return { fg: colText(fg), bg: colText(bg), ratio: e.ratio, size: Math.round(e.size), share: pctOf(e.n, known) } })
   const gradients = gradientsOf(C.gradients || [])
   const sel = C.selection && (C.selection.bg || C.selection.color) ? { bg: C.selection.bg ? colText(C.selection.bg) : '', color: C.selection.color ? colText(C.selection.color) : '' } : null
-  return { roles, pairs, fails, failShare: pctOf(C.failChars || 0, known), unknown: pctOf(C.unknownChars || 0, C.textChars || 1), gradients, gradText: (C.gradText || 0) > 0, gradHead: (C.gradHead || 0) >= 3 && (C.gradHead || 0) >= (C.gradText || 0) * 0.25, gradSize: C.gradSize || 0, masks: C.masks || 0, selection: sel }
+  return { roles, pairs, fails, failShare: pctOf(C.failChars || 0, known), unknown: pctOf(C.unknownChars || 0, C.textChars || 1), gradients, gradText: (C.gradText || 0) > 0, gradHead: (C.gradHead || 0) >= 3 && (C.gradHead || 0) >= (C.gradText || 0) * 0.25, gradHeadline: (C.gradH12 || 0) >= 3, gradSize: C.gradSize || 0, masks: C.masks || 0, selection: sel }
 }
 const cap0 = (d) => null
 
@@ -297,7 +299,7 @@ export function signatureMoves(t) {
   if (!acc) add(0.5, 'No accent colour: greys only')
   const grad = P?.colour?.gradients || []
   // a gradient on headlines is a signature; one on small product labels is a detail, claimed as one
-  if (P?.colour?.gradHead) add(1.1, 'Gradient-filled headline text')
+  if (P?.colour?.gradHead) add(1.1, P.colour.gradHeadline || P.colour.gradHeadline == null ? 'Gradient-filled headline text' : `Gradient-filled display text${P.colour.gradSize ? ` at ${P.colour.gradSize}px` : ''}, not on headlines`)
   else if (P?.colour?.gradText && P.colour.gradSize) add(0.3, `Gradient-filled text on small labels (${P.colour.gradSize}px), never on headlines`)
   if (!P?.colour?.gradHead) { const g = grad.find((x) => x.blend && x.where.some((w) => w === 'sections' || w === 'cards')); if (g) add(0.7, `Colour-blended gradients on ${g.where.includes('sections') ? 'sections' : 'cards'}: ${g.stops.filter((s) => (parse(s.c)?.[3] ?? 1) >= 0.6).slice(0, 4).map((s) => hex(parse(s.c))).join(' → ')}`) }
   const sh = t.shape
@@ -313,8 +315,11 @@ export function signatureMoves(t) {
   if (sec >= 160) add(0.8, `Very open section spacing: ${sec}px`)
   if (P?.type?.cpl?.ch && P.type.cpl.ch <= 55) add(0.6, `A narrow reading measure: ${P.type.cpl.ch} characters a line`)
   const im = P?.comp?.images
-  if (im?.fx?.some((x) => /greyscale/.test(x))) add(1.1, 'Greyscale pictures')
-  if (im?.fx?.some((x) => /duotone/.test(x))) add(1, 'Duotone or blended pictures')
+  // a treatment is the picture style when it is on a good share of the pictures, not on three textures among 23
+  const fxN = (re) => +((im?.fx || []).find((x) => re.test(x))?.match(/\((\d+)\)$/)?.[1] || 0)
+  const most = (k) => k >= 2 && k >= (im?.n || 0) * 0.3
+  if (most(fxN(/greyscale/))) add(1.1, 'Greyscale pictures')
+  if (most(fxN(/duotone/))) add(1, 'Duotone or blended pictures')
   if (im?.grain) add(0.9, 'A grain texture over the page')
   const v = P?.voice
   if (v?.headlines?.casing === 'lower') add(1, 'All-lowercase headlines')
@@ -367,7 +372,7 @@ export function profileMd(t, keepSig, by = '') {
   const pairs = tbl(['text', 'on', 'ratio', 'share of text', 'WCAG'], C.pairs.map((x) => [x.fg, x.bg, x.ratio + ':1', x.share + '%', x.level]))
   const alt = S.alt ? `\`\`\`css\n/* ${S.to} scheme, measured by switching ${S.via === 'prefers-color-scheme' ? 'prefers-color-scheme' : 'the ' + S.via + ' toggle'} */\n${S.via === 'prefers-color-scheme' ? `@media (prefers-color-scheme: ${S.to}) {\n  :root {\n${S.alt.map((c) => `    --taste-${c.role}: ${c.css};`).join('\n')}\n  }\n}` : `${S.via.replace(/^\[/, ':root[').replace(/^\./, ':root.')} {\n${S.alt.map((c) => `  --taste-${c.role}: ${c.css};`).join('\n')}\n}`}\n\`\`\`` : ''
   const colourD = list([
-    C.gradients.length ? `Gradients: ${C.gradients.slice(0, 3).map((x) => `\`${x.css}\` on ${x.where.join(', ')}`).join('; ')}${C.gradHead ? '; one fills headline text' : C.gradText ? '; one fills small labels' : ''}` : 'Gradients: none',
+    C.gradients.length ? `Gradients: ${C.gradients.slice(0, 3).map((x) => `\`${x.css}\` on ${x.where.join(', ')}`).join('; ')}${C.gradHead ? (C.gradHeadline === false ? '; one fills big display text' : '; one fills headline text') : C.gradText ? '; one fills small labels' : ''}` : 'Gradients: none',
     S.alt ? `${S.to[0].toUpperCase() + S.to.slice(1)} scheme: switched by ${S.via === 'prefers-color-scheme' ? 'a prefers-color-scheme rule' : `a ${S.via} toggle`}; tokens below` : `Other scheme: ${S.rules.dark || S.rules.light ? `${S.rules.dark + S.rules.light} prefers-color-scheme rules, but switching changed nothing on the first screen` : S.rules.toggles.length ? `the CSS names ${S.rules.toggles.join(', ')}, but switching changed nothing on the first screen` : `none (no prefers-color-scheme rule, no theme toggle in the CSS)`}${S.unreadable ? ` (${S.unreadable} stylesheet${S.unreadable > 1 ? 's' : ''} could not be read)` : ''}`,
     `Selection: ${C.selection ? `${C.selection.color || 'text unchanged'} on ${C.selection.bg || 'the default'}` : 'browser default'}`,
     K.ring ? `Focus ring: ${K.ring.visible ? `${K.ring.style} (on ${K.ring.visible} of ${K.ring.seen} controls the keyboard reached)` : `none visible on ${K.ring.seen} controls the keyboard reached`}` : null,

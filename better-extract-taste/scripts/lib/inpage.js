@@ -445,6 +445,7 @@ export function DIGEST() {
   const clear = (c) => !c || /rgba\(0, 0, 0, 0\)|transparent/.test(c)
   const type = tally(), ink = tally(), linkInk = tally(), fill = tally(), line = tally(), radius = tally(), shadow = tally(), padY = tally(), gap = tally(), widths = tally(), grads = tally(), blur = tally(), svgFill = tally(), trans = tally()
   let chars = 0
+  const boxAt = new Set()
   // an open dialog or a fixed newsletter/promo box is not the site's type: its styles stay out of the tally
   const PROMO = /newsletter|subscribe|sign ?up|join (us|our)|offer|discount|% off|promo|download (the|our) app/i
   const over = [...document.querySelectorAll('dialog[open], [aria-modal=true], [role=dialog], [role=alertdialog], body *')].filter((el, i, a) => {
@@ -501,7 +502,9 @@ export function DIGEST() {
       const control = /^(button|a|input|select|textarea)$/.test(tag) || el.getAttribute('role') === 'button'
       const boxed = !clear(cs.backgroundColor) || (parseFloat(cs.borderTopWidth) > 0 && !clear(cs.borderTopColor)) || (cs.boxShadow !== 'none' && !/^rgba\(0, 0, 0, 0\)/.test(cs.boxShadow))
       const role = media || frame ? null : control && r.height < 64 && r.width > 12 && (boxed || rad > 0) ? 'control' : boxed && r.width >= 120 && r.width < vw * 0.7 && r.height >= 80 && r.height < 900 ? 'card' : boxed && rad > 0 && r.width >= vw * 0.7 && r.width < vw - 16 && r.height >= 200 ? 'panel' : null
-      if (role && (rad > 0 || role === 'card' || boxed)) add(radius, role + '|' + cs.borderTopLeftRadius, 1, { tag, h: Math.round(r.height), role })
+      // copies stacked in one place (a carousel's clones, a wrapper the size of its card) are one box
+      const at = role === 'card' || role === 'panel' ? [Math.round(r.left + scrollX), Math.round(r.top + scrollY), Math.round(r.width), Math.round(r.height), cs.borderTopLeftRadius].join('|') : null
+      if (role && (rad > 0 || role === 'card' || boxed) && !(at && boxAt.has(at))) { if (at) boxAt.add(at); add(radius, role + '|' + cs.borderTopLeftRadius, 1, { tag, h: Math.round(r.height), role }) }
     }
     if (cs.boxShadow !== 'none' && !/^(rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, )?)+$/.test(fixAll(cs.boxShadow).replace(/rgba\(0, 0, 0, 0\)[^,]*0px 0px 0px 0px/g, 'rgba(0, 0, 0, 0) 0px 0px 0px 0px'))) {
       // the computed shadow is unscaled CSS, but one inside a scaled mockup (a product shot drawn at 0.4) is the mockup's, not
@@ -991,7 +994,7 @@ export function PROFILE(sheets = []) {
   const weights = tally(), feats = tally(), styleN = tally(), opsz = tally(), fvs = tally(), measure = tally(), pairs = tally(), fails = tally(), grads = tally(), inlineLinks = tally()
   const btns = tally(), inputs = tally(), cards = tally(), tags = tally(), disabled = tally(), inset = tally(), contain = tally(), iconSize = tally(), iconKind = tally(), iconFam = tally(), iconStroke = tally()
   const imgRatio = tally(), imgFit = tally(), imgFx = tally()
-  let textChars = 0, failChars = 0, unknownChars = 0, masks = 0, gradText = 0, gradHead = 0, gradArea = 0, gradSize = 0
+  let textChars = 0, failChars = 0, unknownChars = 0, masks = 0, gradText = 0, gradHead = 0, gradH12 = 0, gradArea = 0, gradSize = 0
   const ctas = [], rhythm = {}
   const H = (t) => (rhythm[t] = rhythm[t] || { size: [], above: [], below: [], n: 0 })
   const visKid = (el) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.height > 0 && r.width > 0 && seen(cs) && !/absolute|fixed/.test(cs.position) }
@@ -1075,6 +1078,8 @@ export function PROFILE(sheets = []) {
           gradText += n; gradArea += r.width * r.height; gradSize = Math.max(gradSize, fs)
           // a headline: big type, or a top-level heading's own words (a 12px product label is not one)
           if (fs >= 28 || (el.closest('h1, h2') && fs >= 22)) gradHead += n
+          // (inside an h1 or h2 it is a headline; big elsewhere it is display text, a stat's numerals)
+          if (el.closest('h1, h2') && fs >= 22) gradH12 += n
         }
       }
       // links inside running text
@@ -1205,7 +1210,8 @@ export function PROFILE(sheets = []) {
         if ((ctx === 'dark' || tog) && darkVars.size < 400) darkVars.add(p)
         if ((ctx === 'light' || togl) && lightVars.size < 400) lightVars.add(p)
       }
-      if (/::selection/.test(sel) && !selection) { const b = r.style.getPropertyValue('background-color') || r.style.getPropertyValue('background'), c = r.style.getPropertyValue('color'); if (b || c) selection = { bg: b.trim(), color: c.trim() } }
+      // ::selection: the page-wide rule wins over a utility scoped to one block (.selection\:bg-transparent ::selection)
+      if (/::selection/.test(sel) && (!selection || !selection.global)) { const b = r.style.getPropertyValue('background-color') || r.style.getPropertyValue('background'), c = r.style.getPropertyValue('color'); const global = sel.split(/,(?![^(]*\))/).some((x) => /^\s*(\*|html|body|:root)?\s*::selection\s*$/.test(x)); if ((b || c) && (!selection || global)) selection = { bg: b.trim(), color: c.trim(), global } }
       if (/:focus(-visible)?\b/.test(sel)) { const o = r.style.getPropertyValue('outline'), ow = r.style.getPropertyValue('outline-width'), bs = r.style.getPropertyValue('box-shadow'); if (o || ow || bs) add(focusRules, /focus-visible/.test(sel) ? 'focus-visible' : 'focus', 1) }
     }
     if (r.cssRules && !(r.type === 4)) walk(r.cssRules, ctx)
@@ -1252,7 +1258,7 @@ export function PROFILE(sheets = []) {
   const rh = Object.fromEntries(Object.entries(rhythm).map(([k, e]) => [k, { n: e.n, size: median(e.size), above: median(e.above), below: median(e.below), m: Math.min(e.above.length, e.below.length) }]))
   return {
     type: { weights: top(weights, 16), feats: top(feats, 20), styleN: top(styleN, 40), opsz: top(opsz, 4), fvs: top(fvs, 6), measure: top(measure, 8), rhythm: rh },
-    colour: { pairs: top(pairs, 30), fails: top(fails, 8), textChars, failChars, unknownChars, gradients: top(grads, 8), gradText, gradHead, gradArea: Math.round(gradArea), gradSize: Math.round(gradSize), masks, semantic: semantic.slice(0, 60), inlineLinks: top(inlineLinks, 4), selection },
+    colour: { pairs: top(pairs, 30), fails: top(fails, 8), textChars, failChars, unknownChars, gradients: top(grads, 8), gradText, gradHead, gradH12, gradArea: Math.round(gradArea), gradSize: Math.round(gradSize), masks, semantic: semantic.slice(0, 60), inlineLinks: top(inlineLinks, 4), selection },
     scheme: { declared: rootCs.colorScheme, darkRules, lightRules, darkVars: darkVars.size, lightVars: lightVars.size, toggles: top(toggles, 4) },
     layout: { inset: top(inset, 4), contain: top(contain, 4), sections, density: { text: +(tC / txtC.length).toFixed(3), media: +(mC / medC.length).toFixed(3) }, bps: top(bps, 24), containerRules, hoverMq },
     comp: { btns: top(btns, 8), inputs: top(inputs, 4), cards: top(cards, 5), tags: top(tags, 4), disabled: top(disabled, 3), nav, tabs, lists: listInfo, links, ctas },
