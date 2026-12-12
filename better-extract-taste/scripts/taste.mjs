@@ -171,7 +171,7 @@ async function check() {
   // taste.md carries the full profile (type detail, colour roles, layout, components, voice, accessibility); SKILL.md is the cut an agent builds from
   if (md.length > 16000) notes.push(`taste.md is ${md.length} characters; keep it compact.`)
   const skillLen = existsSync(join(dir, 'SKILL.md')) ? readFileSync(join(dir, 'SKILL.md'), 'utf8').length : 0
-  if (skillLen > 11000) notes.push(`SKILL.md is ${skillLen} characters; cut Rules, Signature moves or Copy so an agent reads it whole.`)
+  if (skillLen > 11000) notes.push(`SKILL.md is ${skillLen} characters; cut Rules, Signature moves or lines added by hand (tokens, type rows, motion) so an agent reads it whole.`)
   // pieces and proof
   const html = readFileSync(join(dir, 'index.html'), 'utf8')
   const sig = html.match(/<template id="signature"[^>]*data-name="([^"]*)"[^>]*>([\s\S]*?)<\/template>/)

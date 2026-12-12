@@ -164,18 +164,29 @@ function skillBody(md) {
   const out = []
   const put = (h, body) => { if (body && body.trim()) out.push(`## ${h}\n${body.trim()}`) }
   const sig = get('Signature moves'); if (sig) put(sig.head, sig.body.replace(/^Drafted from the measurements.*\n/m, ''))
-  for (const h of ['Rules', 'Avoid', 'Tokens', 'Type']) { const x = get(h); if (x) put(x.head, x.body) }
+  for (const h of ['Rules', 'Avoid']) { const x = get(h); if (x) put(x.head, x.body) }
+  // tokens without column padding; the type table names the source face once
+  const tk = get('Tokens'); if (tk) put(tk.head, tk.body.replace(/^(\s*--[\w-]+:) +/gm, '$1 ').replace(/; +\/\*/g, '; /*'))
+  const ty = get('Type')
+  if (ty) { const said = new Set(); put(ty.head, ty.body.replace(/^\|[^|\n]*\| ([^|\n]+?) \(for ([^)|]+)\)/gm, (m, face, src) => { const k = face + src; if (said.has(k)) return m.replace(` (for ${src})`, ''); said.add(k); return m })) }
   const po = get('Page outline'); if (po) put(po.head, po.body)
-  const td = get('Type detail'); if (td) put(td.head, lines(td, /^- (Pairing|Weights|OpenType|Measure|Scale|Heading space|Optical size: (?!left to))/))
-  const co = get('Colour roles'); if (co) put(co.head, co.body.replace(/Contrast pairs, most text first:\n(\|[^\n]*\n?)+/, '').split('\n').filter((l) => !/^- (Selection: browser default|Other scheme: none)/.test(l)).join('\n').replace(/\n{3,}/g, '\n\n'))
+  // (the Type table already says the pairing, the weights and the scale)
+  const td = get('Type detail'); if (td) put(td.head, lines(td, /^- (OpenType|Measure|Heading space|Optical size: (?!left to))/))
+  // a long gradient keeps its first two stops and its last
+  const shortGrad = (g) => g.replace(/((?:repeating-)?(?:linear|radial|conic)-gradient\()([^`]*)\)/g, (m, f, inner) => { const st = inner.split(/,(?![^(]*\))/); return st.length > 4 ? `${f}${st.slice(0, 3).join(',')}, …,${st.at(-1)})` : m })
+  const co = get('Colour roles'); if (co) put(co.head, shortGrad(co.body).replace(/Contrast pairs, most text first:\n(\|[^\n]*\n?)+/, '').split('\n').filter((l) => !/^- (Selection: browser default|Other scheme: none)/.test(l)).join('\n').replace(/\n{3,}/g, '\n\n'))
   const la = get('Layout'); if (la) put(la.head, lines(la, /^- (Grid|Breakpoints|Sections|Nav)/))
-  const cp = get('Components'); if (cp) put(cp.head, lines(cp, /^- (Button styles|Fields|Links in text|Tabs|Disabled|Corner scale|Borders|Elevation|Icons|Images)/))
+  // (corners are in Shape and space and the tokens)
+  const cp = get('Components'); if (cp) put(cp.head, lines(cp, /^- (Button styles|Fields|Links in text|Tabs|Disabled|Borders|Elevation|Images)/))
   // Look repeats the detail sections in brief: it stays only when they are missing
   if (!cp) { const lk = get('Look'); if (lk) put(lk.head, lk.body) }
-  for (const h of ['Shape and space', 'Motion']) { const x = get(h); if (x) put(x.head, x.body) }
+  const sh = get('Shape and space'); if (sh) put(sh.head, sh.body)
+  // Motion: footage is not motion to build, and of several lines of one kind (three text shuffles, two shimmers) two say it
+  const mo = get('Motion')
+  if (mo) { const seen = {}; put(mo.head, mo.body.split('\n').filter((l) => { if (/^- Video:/.test(l)) return false; const k = (l.match(/^- (Text|Loop|Scroll|Unmeasured):/) || [])[1]; return !k || (seen[k] = (seen[k] || 0) + 1) <= 2 }).join('\n')) }
   const vo = get('Voice'); if (vo) put(vo.head, lines(vo, /^- (Tone|Headlines|Actions)/))
   const ac = get('Accessibility'); if (ac) put(ac.head, lines(ac, /^- (Contrast|Focus|Reduced motion)/))
-  const cy = get('Copy'); if (cy) put(cy.head, cy.body.replace(/^Lines in this taste's voice[^\n]*\n/, ''))
+  // Copy stays in taste.md: it is the board's invented brand, and a project brings its own words
   return `${feels && !/TODO/.test(feels) ? '\n' + feels + '\n' : ''}\n${out.join('\n\n')}\n`
 }
 

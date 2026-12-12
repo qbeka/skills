@@ -55,9 +55,8 @@ export function tasteMd(t, name, keep = {}) {
   // (a generated name with its generated note is stale, not hand-made, and is dropped)
   const GEN = /^--taste-(ground|surface(-2)?|band|ink(-soft)?|line|accent(-2)?|accent-face|tone(-\d)?|sans|display|mono|features|radius(-card)?|shadow|hover|ease|spring|enter|stagger|rise|moment-\d|measure|section|gap|scroll-lerp|scroll|intro-in|intro-out|slot|slot-in|slot-out|shuffle|shuffle-steps|scramble|cursor-lerp|blend|marquee-speed|bar)$/
   for (const [k, v, note] of keep.vars || []) if (!tok.some(([x]) => x === k) && (!GEN.test(k) || !note || note === 'added by hand')) tok.push([k, v, note || 'added by hand'])
-  const w = Math.max(...tok.map(([k]) => k.length))
-  const vw = Math.min(46, Math.max(...tok.map(([, v]) => v.length)))
-  const css = tok.map(([k, v, note]) => `  ${(k + ':').padEnd(w + 1)} ${(v + ';').padEnd(vw + 1)}${note ? ' /* ' + note + ' */' : ''}`).join('\n')
+  // one space between name, value and note: column padding costs a tenth of the file and an agent reads it the same
+  const css = tok.map(([k, v, note]) => `  ${k}: ${v};${note ? ' /* ' + note + ' */' : ''}`).join('\n')
   const type = t.type.map((s) => { const f = t.fonts[s.fam]; return `| ${s.role} | ${f ? (f.kept ? f.swap : `${f.swap} (for ${f.source}${f.system ? ', a system face' : ''})`) : s.fam} | ${s.weight}${s.italic ? ' italic' : ''} | ${s.size}/${Math.round(s.size * s.lh)} | ${s.ls ? (s.ls > 0 ? '' : '−') + Math.abs(s.ls) + 'em' : '0'}${s.upper ? ', caps' : ''} |` }).join('\n')
   const sh = t.shape, sp = t.space
   const shape = [
