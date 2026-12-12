@@ -20,6 +20,7 @@ import { HOOKS, COLLECT, fold, sharedRuns } from './lib/audit.js'
 import { findCopies, findMarks } from './lib/copies.js'
 import { exportsOf } from './lib/export.js'
 import { nameHash } from './lib/model.js'
+import { hostFonts } from './lib/fonts.js'
 
 let chromium
 try { ({ chromium } = await import('playwright-core')) } catch {
@@ -57,6 +58,7 @@ async function build(out, caps, weights, name) {
   const keep = readKeep(existsSync(join(out, 'taste.md')) ? readFileSync(join(out, 'taste.md'), 'utf8') : '')
   writeFileSync(join(out, 'taste.md'), tasteMd(t, name, keep))
   renderCanvas(out, t, name)
+  await hostFonts(out)
   proofStub(out, readFileSync(join(out, 'taste.md'), 'utf8'))
   writeExports(out, t)
   if (!existsSync(join(out, '.gitignore'))) writeFileSync(join(out, '.gitignore'), '# the sources are someone else\'s work: kept for comparison, never committed\ncapture/\ncheck/\n')
@@ -151,6 +153,7 @@ async function check() {
   const heading = (md.match(/^# Taste · (.+)$/m) || [])[1]?.trim()
   if (heading && heading !== tj.name && !heading.includes(TODO)) { tj.name = heading; writeFileSync(join(dir, 'taste.json'), JSON.stringify(tj, null, 2)) }
   renderCanvas(dir, tj, tj.name)
+  await hostFonts(dir)
   writeExports(dir, tj)
   // taste.md
   const feels = (md.match(/^Feels:\s*(.+)$/m) || [])[1] || ''
@@ -209,7 +212,7 @@ async function check() {
   if (blobs) problems.push(`proof.html embeds ${blobs} raster image${blobs > 1 ? 's' : ''} as data: draw pictures with SVG, CSS or canvas.`)
   // copy: written once in taste.md, never the placeholders, never one line on every piece
   const copySec = (md.match(/## Copy\n([\s\S]*?)(\n## |\s*$)/) || [])[1] || ''
-  if (!copySec || copySec.includes(TODO)) problems.push('taste.md: write the Copy lines (headline, title, sentence, action, label) in the taste voice.')
+  if (!copySec || copySec.includes(TODO)) problems.push('taste.md: write the Copy lines (every TODO, one invented brand) in the taste voice.')
   const copyRuns = sharedRuns(copySec.replace(/^Lines in this taste's voice.*$/m, ''), sourceText(tj, dir))
   if (copyRuns.length) problems.push(`taste.md Copy repeats the source's words ("${copyRuns.slice(0, 2).join('", "')}"): write your own.`)
   const gen = [...html.matchAll(/<template id="([^"]+)" data-auto[^>]*>([\s\S]*?)<\/template>/g)]
