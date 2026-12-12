@@ -2,7 +2,7 @@
 import { mkdirSync, writeFileSync, readFileSync, copyFileSync, existsSync, readdirSync, rmSync, linkSync } from 'node:fs'
 import { join, extname, basename } from 'node:path'
 import { execFileSync, spawnSync, spawn } from 'node:child_process'
-import { OUTLINE } from './outline.js'
+import { OUTLINE, CANVAS_SPOT, PATTERN_PIXELS } from './outline.js'
 import { INIT, CONSENT, STILL, UNROLL, SCAN, TARGETS, SNAP, DIGEST, EXPORT, SMOOTHLIB, WHEEL, BLENDS, CURSOR_ON, CURSOR_OFF, TRAIL_ON, TRAIL_OFF, PT_ON, PT_GO, PT_OFF, HOVERS, HOV_ON, HOV_MARK, HOV_END, PROFILE, RESP, FOCUSED, FIELD, SCHEME, HIDE_PROMO } from './inpage.js'
 import { parse, light, dist } from './color.js'
 import { analyse } from './motion.js'
@@ -361,6 +361,19 @@ export async function captureUrl(browser, ref, dir, log) {
   const prof = await page.evaluate(PROFILE, await sheetsP).catch((e) => { dbg('profile failed: ' + e.message); return null })
   // the composition, section by section, and the top bar's (read before any hover can open a menu)
   const outline = await page.evaluate(OUTLINE).catch((e) => { dbg('outline failed: ' + e.message); return null })
+  // a big WebGL canvas behind a section may draw only a fine pattern (a dot field): a screenshot patch where nothing sits on it says
+  for (const s of outline?.sections || []) {
+    if (!s.cv || s.pattern) continue
+    try {
+      await page.evaluate((y) => scrollTo(0, y), Math.max(0, s.cv.y + s.cv.h * 0.4 - 450))
+      await page.waitForTimeout(250)
+      const spot = await page.evaluate(CANVAS_SPOT, s.cv)
+      const png = spot && (await page.screenshot({ clip: { x: spot.x, y: spot.y, width: spot.S, height: spot.S } }))
+      const pat = png && (await page.evaluate(PATTERN_PIXELS, png.toString('base64')))
+      if (pat) { s.pattern = pat; s.place = s.cv.without; s.pics = s.place?.n || 0 }
+    } catch (e) { dbg('canvas pattern: ' + e.message) }
+  }
+  if (outline?.sections?.some((s) => s.cv)) await page.evaluate(() => scrollTo(0, 0)).catch(() => {})
   const at1440 = await page.evaluate(RESP).catch(() => null)
   dbg('profile done')
   ctx.on('page', (p) => p.close().catch(() => {}))
