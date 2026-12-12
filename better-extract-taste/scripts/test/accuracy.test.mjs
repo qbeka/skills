@@ -9,6 +9,7 @@ import { chromium } from 'playwright-core'
 import { captureUrl } from '../lib/capture.js'
 import { derive, blend, pressScale } from '../lib/model.js'
 import { tasteMd, readKeep, motionLines } from '../lib/render.js'
+import { signatureMoves } from '../lib/profile.js'
 
 const fixture = pathToFileURL(join(fileURLToPath(new URL('.', import.meta.url)), 'fixtures/accuracy.html')).href
 let t, md, lines, dir
@@ -42,4 +43,19 @@ test('pressScale: relative to rest, only from a real press', () => {
   assert.equal(pressScale({ rest: st('matrix(0.5, 0, 0, 0.5, 0, 0)'), over: st('matrix(0.5, 0, 0, 0.5, 0, 0)'), press: st('matrix(0.4, 0, 0, 0.4, 0, 0)'), release: st('matrix(0.35, 0, 0, 0.35, 0, 0)') }), null)
   // a control that rests scaled presses relative to its rest
   assert.equal(pressScale({ rest: st('matrix(0.5, 0, 0, 0.5, 0, 0)'), over: st('matrix(0.5, 0, 0, 0.5, 0, 0)'), press: st('matrix(0.475, 0, 0, 0.475, 0, 0)', 'none', true) }), 0.95)
+})
+
+/* 2. gradient text */
+test('gradient text on small labels is not gradient-filled headlines', () => {
+  assert.equal(t.profile.colour.gradText, true)
+  assert.equal(t.profile.colour.gradHead, false)
+  assert.doesNotMatch(md, /Gradient-filled headline text/)
+  assert.doesNotMatch(md, /one fills headline text/)
+})
+
+test('gradient headlines are claimed when headlines carry them', () => {
+  const base = { palette: [], type: [], fonts: {}, profile: { colour: { gradText: true, gradHead: true, gradients: [] } } }
+  assert.ok(signatureMoves(base).includes('Gradient-filled headline text'))
+  const small = { ...base, profile: { colour: { gradText: true, gradHead: false, gradSize: 12, gradients: [] } } }
+  assert.ok(!signatureMoves(small).some((m) => /headline text/.test(m) && !/never/.test(m)))
 })

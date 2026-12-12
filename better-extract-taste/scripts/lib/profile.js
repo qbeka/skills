@@ -95,7 +95,7 @@ function colourRoles(p, d, G, by) {
   const fails = (C.fails || []).slice(0, 3).map((e) => { const [fg, bg] = String(e.v).split('|'); return { fg: colText(fg), bg: colText(bg), ratio: e.ratio, size: Math.round(e.size), share: pctOf(e.n, known) } })
   const gradients = gradientsOf(C.gradients || [])
   const sel = C.selection && (C.selection.bg || C.selection.color) ? { bg: C.selection.bg ? colText(C.selection.bg) : '', color: C.selection.color ? colText(C.selection.color) : '' } : null
-  return { roles, pairs, fails, failShare: pctOf(C.failChars || 0, known), unknown: pctOf(C.unknownChars || 0, C.textChars || 1), gradients, gradText: (C.gradText || 0) > 0, masks: C.masks || 0, selection: sel }
+  return { roles, pairs, fails, failShare: pctOf(C.failChars || 0, known), unknown: pctOf(C.unknownChars || 0, C.textChars || 1), gradients, gradText: (C.gradText || 0) > 0, gradHead: (C.gradHead || 0) >= 3 && (C.gradHead || 0) >= (C.gradText || 0) * 0.25, gradSize: C.gradSize || 0, masks: C.masks || 0, selection: sel }
 }
 const cap0 = (d) => null
 
@@ -294,8 +294,10 @@ export function signatureMoves(t) {
   if (acc && acc.share < 0.05 && chroma(acc.rgb) >= 0.1) add(0.7, `One saturated accent ${acc.hex} kept to ${Math.max(1, Math.round(acc.share * 100))}% of the page`)
   if (!acc) add(0.5, 'No accent colour: greys only')
   const grad = P?.colour?.gradients || []
-  if (P?.colour?.gradText) add(1.1, 'Gradient-filled headline text')
-  else { const g = grad.find((x) => x.blend && x.where.some((w) => w === 'sections' || w === 'cards')); if (g) add(0.7, `Colour-blended gradients on ${g.where.includes('sections') ? 'sections' : 'cards'}: ${g.stops.filter((s) => (parse(s.c)?.[3] ?? 1) >= 0.6).slice(0, 4).map((s) => hex(parse(s.c))).join(' → ')}`) }
+  // a gradient on headlines is a signature; one on small product labels is a detail, claimed as one
+  if (P?.colour?.gradHead) add(1.1, 'Gradient-filled headline text')
+  else if (P?.colour?.gradText && P.colour.gradSize) add(0.3, `Gradient-filled text on small labels (${P.colour.gradSize}px), never on headlines`)
+  if (!P?.colour?.gradHead) { const g = grad.find((x) => x.blend && x.where.some((w) => w === 'sections' || w === 'cards')); if (g) add(0.7, `Colour-blended gradients on ${g.where.includes('sections') ? 'sections' : 'cards'}: ${g.stops.filter((s) => (parse(s.c)?.[3] ?? 1) >= 0.6).slice(0, 4).map((s) => hex(parse(s.c))).join(' → ')}`) }
   const sh = t.shape
   if (sh) {
     if (sh.control === 999) add(0.7, `Pill-shaped controls${sh.card ? `, ${sh.card}px cards` : ''}`)
@@ -363,7 +365,7 @@ export function profileMd(t, keepSig, by = '') {
   const pairs = tbl(['text', 'on', 'ratio', 'share of text', 'WCAG'], C.pairs.map((x) => [x.fg, x.bg, x.ratio + ':1', x.share + '%', x.level]))
   const alt = S.alt ? `\`\`\`css\n/* ${S.to} scheme, measured by switching ${S.via === 'prefers-color-scheme' ? 'prefers-color-scheme' : 'the ' + S.via + ' toggle'} */\n${S.via === 'prefers-color-scheme' ? `@media (prefers-color-scheme: ${S.to}) {\n  :root {\n${S.alt.map((c) => `    --taste-${c.role}: ${c.css};`).join('\n')}\n  }\n}` : `${S.via.replace(/^\[/, ':root[').replace(/^\./, ':root.')} {\n${S.alt.map((c) => `  --taste-${c.role}: ${c.css};`).join('\n')}\n}`}\n\`\`\`` : ''
   const colourD = list([
-    C.gradients.length ? `Gradients: ${C.gradients.slice(0, 3).map((x) => `\`${x.css}\` on ${x.where.join(', ')}`).join('; ')}${C.gradText ? '; one fills headline text' : ''}` : 'Gradients: none',
+    C.gradients.length ? `Gradients: ${C.gradients.slice(0, 3).map((x) => `\`${x.css}\` on ${x.where.join(', ')}`).join('; ')}${C.gradHead ? '; one fills headline text' : C.gradText ? '; one fills small labels' : ''}` : 'Gradients: none',
     S.alt ? `${S.to[0].toUpperCase() + S.to.slice(1)} scheme: switched by ${S.via === 'prefers-color-scheme' ? 'a prefers-color-scheme rule' : `a ${S.via} toggle`}; tokens below` : `Other scheme: ${S.rules.dark || S.rules.light ? `${S.rules.dark + S.rules.light} prefers-color-scheme rules, but switching changed nothing on the first screen` : S.rules.toggles.length ? `the CSS names ${S.rules.toggles.join(', ')}, but switching changed nothing on the first screen` : `none (no prefers-color-scheme rule, no theme toggle in the CSS)`}${S.unreadable ? ` (${S.unreadable} stylesheet${S.unreadable > 1 ? 's' : ''} could not be read)` : ''}`,
     `Selection: ${C.selection ? `${C.selection.color || 'text unchanged'} on ${C.selection.bg || 'the default'}` : 'browser default'}`,
     K.ring ? `Focus ring: ${K.ring.visible ? `${K.ring.style} (on ${K.ring.visible} of ${K.ring.seen} controls the keyboard reached)` : `none visible on ${K.ring.seen} controls the keyboard reached`}` : null,

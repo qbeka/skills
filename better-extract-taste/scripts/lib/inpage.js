@@ -985,7 +985,7 @@ export function PROFILE(sheets = []) {
   const weights = tally(), feats = tally(), styleN = tally(), opsz = tally(), fvs = tally(), measure = tally(), pairs = tally(), fails = tally(), grads = tally(), inlineLinks = tally()
   const btns = tally(), inputs = tally(), cards = tally(), tags = tally(), disabled = tally(), inset = tally(), contain = tally(), iconSize = tally(), iconKind = tally(), iconFam = tally(), iconStroke = tally()
   const imgRatio = tally(), imgFit = tally(), imgFx = tally()
-  let textChars = 0, failChars = 0, unknownChars = 0, masks = 0, gradText = 0
+  let textChars = 0, failChars = 0, unknownChars = 0, masks = 0, gradText = 0, gradHead = 0, gradArea = 0, gradSize = 0
   const ctas = [], rhythm = {}
   const H = (t) => (rhythm[t] = rhythm[t] || { size: [], above: [], below: [], n: 0 })
   const visKid = (el) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.height > 0 && r.width > 0 && seen(cs) && !/absolute|fixed/.test(cs.position) }
@@ -1045,8 +1045,8 @@ export function PROFILE(sheets = []) {
         }
       }
       // contrast: the text colour, faded by its ancestors, on what is behind it
-      const c = P(fixAll(cs.color))
-      if (c && c[3] > 0) {
+      const c = P(fixAll(cs.color)), tf = P(fixAll(cs.webkitTextFillColor))
+      if (c && c[3] > 0 && !(tf && tf[3] === 0)) {
         const bg = overMedia(r) ? null : bgOf(el)
         if (!bg) unknownChars += n
         else {
@@ -1061,7 +1061,16 @@ export function PROFILE(sheets = []) {
             if (q < (large ? 3 : 4.5)) { failChars += n; add(fails, k, n, { ratio: q, large, size: fs, tag }) }
           }
         }
-      } else if (/text/.test(cs.webkitBackgroundClip || cs.backgroundClip || '')) gradText += n
+      } else {
+        // text painted by a clipped background (its own, or a wrapper's a level or two up): gradient text
+        let clip = null
+        for (let a = el, k = 0; a && k < 3 && !clip; a = a.parentElement, k++) { const ac = k ? getComputedStyle(a) : cs; if (/text/.test(ac.webkitBackgroundClip || ac.backgroundClip || '') && ac.backgroundImage !== 'none') clip = a }
+        if (clip) {
+          gradText += n; gradArea += r.width * r.height; gradSize = Math.max(gradSize, fs)
+          // a headline: big type, or a top-level heading's own words (a 12px product label is not one)
+          if (fs >= 28 || (el.closest('h1, h2') && fs >= 22)) gradHead += n
+        }
+      }
       // links inside running text
       if (tag !== 'a' && el.querySelector(':scope > a')) for (const a of el.querySelectorAll(':scope > a')) { if (a.closest('nav, header, footer')) continue; const ac = getComputedStyle(a); add(inlineLinks, fixAll(ac.color) + '|' + ac.textDecorationLine + '|' + ac.textDecorationThickness + '|' + ac.textUnderlineOffset + '|' + ac.fontWeight, (a.textContent || '').length) }
     }
@@ -1237,7 +1246,7 @@ export function PROFILE(sheets = []) {
   const rh = Object.fromEntries(Object.entries(rhythm).map(([k, e]) => [k, { n: e.n, size: median(e.size), above: median(e.above), below: median(e.below), m: Math.min(e.above.length, e.below.length) }]))
   return {
     type: { weights: top(weights, 16), feats: top(feats, 20), styleN: top(styleN, 40), opsz: top(opsz, 4), fvs: top(fvs, 6), measure: top(measure, 8), rhythm: rh },
-    colour: { pairs: top(pairs, 30), fails: top(fails, 8), textChars, failChars, unknownChars, gradients: top(grads, 8), gradText, masks, semantic: semantic.slice(0, 60), inlineLinks: top(inlineLinks, 4), selection },
+    colour: { pairs: top(pairs, 30), fails: top(fails, 8), textChars, failChars, unknownChars, gradients: top(grads, 8), gradText, gradHead, gradArea: Math.round(gradArea), gradSize: Math.round(gradSize), masks, semantic: semantic.slice(0, 60), inlineLinks: top(inlineLinks, 4), selection },
     scheme: { declared: rootCs.colorScheme, darkRules, lightRules, darkVars: darkVars.size, lightVars: lightVars.size, toggles: top(toggles, 4) },
     layout: { inset: top(inset, 4), contain: top(contain, 4), sections, density: { text: +(tC / txtC.length).toFixed(3), media: +(mC / medC.length).toFixed(3) }, bps: top(bps, 24), containerRules, hoverMq },
     comp: { btns: top(btns, 8), inputs: top(inputs, 4), cards: top(cards, 5), tags: top(tags, 4), disabled: top(disabled, 3), nav, tabs, lists: listInfo, links, ctas },
