@@ -503,7 +503,13 @@ export function DIGEST() {
       const role = media || frame ? null : control && r.height < 64 && r.width > 12 && (boxed || rad > 0) ? 'control' : boxed && r.width >= 120 && r.width < vw * 0.7 && r.height >= 80 && r.height < 900 ? 'card' : boxed && rad > 0 && r.width >= vw * 0.7 && r.width < vw - 16 && r.height >= 200 ? 'panel' : null
       if (role && (rad > 0 || role === 'card' || boxed)) add(radius, role + '|' + cs.borderTopLeftRadius, 1, { tag, h: Math.round(r.height), role })
     }
-    if (cs.boxShadow !== 'none' && !/^(rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, )?)+$/.test(fixAll(cs.boxShadow).replace(/rgba\(0, 0, 0, 0\)[^,]*0px 0px 0px 0px/g, 'rgba(0, 0, 0, 0) 0px 0px 0px 0px'))) add(shadow, fixAll(cs.boxShadow).split(/,(?![^(]*\))/).filter((x) => !/rgba\(0, 0, 0, 0\)/.test(x)).join(',').trim(), 1, { tag: el.tagName.toLowerCase() })
+    if (cs.boxShadow !== 'none' && !/^(rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, )?)+$/.test(fixAll(cs.boxShadow).replace(/rgba\(0, 0, 0, 0\)[^,]*0px 0px 0px 0px/g, 'rgba(0, 0, 0, 0) 0px 0px 0px 0px'))) {
+      // the computed shadow is unscaled CSS, but one inside a scaled mockup (a product shot drawn at 0.4) is the mockup's, not
+      // the interface's: it counts half, so a shadow on the page's own cards wins
+      let sc = 1
+      for (let a = el; a && a !== document.body && sc > 0; a = a.parentElement) { const ac = a === el ? cs : getComputedStyle(a); const m = ac.transform.match(/matrix(3d)?\(([^)]+)\)/); if (m) { const v = m[2].split(',').map(Number); sc *= Math.hypot(v[0], v[1]) } if (ac.scale !== 'none') sc *= parseFloat(ac.scale) || 1 }
+      add(shadow, fixAll(cs.boxShadow).split(/,(?![^(]*\))/).filter((x) => !/rgba\(0, 0, 0, 0\)/.test(x)).join(',').trim(), Math.abs(sc - 1) > 0.02 ? 0.5 : 1, { tag: el.tagName.toLowerCase() })
+    }
     if (cs.backdropFilter && cs.backdropFilter !== 'none') add(blur, cs.backdropFilter, 1)
     for (const p of ['paddingTop', 'paddingBottom']) { const v = parseFloat(cs[p]); if (v >= 4 && r.width > vw * 0.5) add(padY, Math.round(v), 1) }
     for (const p of ['rowGap', 'columnGap']) { const v = parseFloat(cs[p]); if (v > 0) add(gap, Math.round(v), 1) }

@@ -2,7 +2,7 @@
 // signature moves, and the taste.md sections that carry them. Everything here is measured; what cannot be measured is left out
 // or said to be unmeasured, never guessed.
 import { parse, hex, contrast, light, chroma, dist, over, oklab } from './color.js'
-import { cleanFamily, shadowNote } from './model.js'
+import { cleanFamily, shadowNote, roundShadow } from './model.js'
 
 const r2 = (v) => Math.round(v * 100) / 100
 const pctOf = (a, b) => (b ? Math.round((a / b) * 100) : 0)
@@ -198,7 +198,7 @@ function componentsOf(p, dg, d, G) {
   void radii
   const borders = (dg.lines || []).slice(0, 4).map((l) => { const [w, c] = String(l.v).split('|'); return { w, c: colText(c), n: l.n } })
   const blurOf = (s) => Math.max(0, ...String(s).split(/,(?![^(]*\))/).map((x) => (x.replace(/rgba?\([^)]+\)/, '').match(/-?[\d.]+px/g) || []).map(parseFloat)[2] || 0))
-  const shadows = (dg.shadow || []).map((x) => ({ ...x, v: String(x.v || '').split(/,(?![^(]*\))/).filter((q) => !/inset/.test(q)).join(',').trim() })).filter((x) => x.v && /\d+px \d+px/.test(x.v)).map((x) => ({ css: x.v, note: shadowNote(x.v), blur: blurOf(x.v), n: x.n })).sort((a, b) => a.blur - b.blur).filter((x, i, a) => a.findIndex((y) => y.note === x.note) === i).slice(0, 4)
+  const shadows = (dg.shadow || []).map((x) => ({ ...x, v: String(x.v || '').split(/,(?![^(]*\))/).filter((q) => !/inset/.test(q)).join(',').trim() })).filter((x) => x.v && /\d+px \d+px/.test(x.v)).map((x) => ({ ...x, v: roundShadow(x.v) })).map((x) => ({ css: x.v, note: shadowNote(x.v), blur: blurOf(x.v), n: x.n })).sort((a, b) => a.blur - b.blur).filter((x, i, a) => a.findIndex((y) => y.note === x.note) === i).slice(0, 4)
   return { inv, btns, states, ring, field, link, nav, tabs, lists: C.lists || null, disabled, radius, borders, shadows, icons: iconsOf(p.icons || {}), images: imagesOf(p.images || {}, dg) }
 }
 

@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { pathToFileURL, fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { captureUrl } from '../lib/capture.js'
-import { derive, blend, pressScale } from '../lib/model.js'
+import { derive, blend, pressScale, roundShadow } from '../lib/model.js'
 import { animName } from '../lib/motion.js'
 import { hueName, parse } from '../lib/color.js'
 import { tasteMd, readKeep, motionLines, drafts } from '../lib/render.js'
@@ -105,4 +105,12 @@ test('loop names lose their CSS-module hash', () => {
 test('animName keeps the readable part of a hashed keyframe name', () => {
   const table = { kVRdyW_shimmer: 'shimmer', Hero_shimmer__x7Yz2: 'shimmer', 'page-module__E0kJGG__shimmer': 'shimmer', _shimmer_1a2b3_45: 'shimmer', Marquee_scroll__3fKq9: 'scroll', fade_in_up: 'fade_in_up', fadeIn: 'fadeIn', 'pulse-glow': 'pulse-glow', spin: 'spin', bcCCNc: '', 'sc-AxjAm': '' }
   for (const [n, want] of Object.entries(table)) assert.equal(animName(n), want, n)
+})
+
+/* 6. shadow numbers */
+test('the shadow token is the computed shadow in sensible numbers', () => {
+  assert.equal(t.shape.shadow, 'rgba(0, 0, 0, 0.11) 0px 6px 6px 0px')
+  assert.match(md, /--taste-shadow: +rgba\(0, 0, 0, 0\.11\) 0px 6px 6px 0px;/)
+  assert.equal(roundShadow('rgba(0, 0, 0, 0.15) 0px 1.853px 5.559px 0px'), 'rgba(0, 0, 0, 0.15) 0px 2px 6px 0px')
+  assert.equal(roundShadow('rgba(86, 131, 210, 0.047) 0px 0px 0px 0.379679px'), 'rgba(86, 131, 210, 0.05) 0px 0px 0px 0.5px')
 })

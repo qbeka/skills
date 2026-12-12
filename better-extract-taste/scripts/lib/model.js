@@ -289,7 +289,7 @@ function shapeOf(d, hover = []) {
     : rad.filter((r) => r.v !== 999 && r.v !== control?.v && (r.h >= 80 || /^(div|section|article|li)$/.test(r.tag))).sort((a, b) => b.n - a.n)[0]
   const pill = sum(ctl).some((r) => r.v === 999 && r.n >= 2)
   const sh = (d.shadow || []).find((x) => x.v && !/inset/.test(x.v.split(/,(?![^(]*\))/)[0]) && /\d+px \d+px/.test(x.v))
-  const shadow = sh?.v || null, shadowN = sh?.n || 0
+  const shadow = sh?.v ? roundShadow(sh.v) : null, shadowN = sh?.n || 0
   const blur = (d.blur || []).map((b) => b.v).find((v) => v && !/blur\(0(px)?\)/.test(v)) || null
   return { control: control?.v ?? (rad[0]?.v ?? 0), card: card?.v ?? control?.v ?? 0, pill, shadow, shadowN, blur }
 }
@@ -742,6 +742,15 @@ export function motionXTokens(m, ff = () => '') {
 }
 const hostOfRef = (ref) => /^file:/.test(ref || '') ? String(ref).split('/').slice(-2, -1)[0] : (/^https?:\/\//.test(String(ref || '')) ? String(ref || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : String(ref || '').replace(/\/$/, '').replace(/\/index\.html?$/i, '').split('/').pop())
 /** "1px ring 8% + 2px soft 4%": a shadow summarised, never cut mid-value */
+/** a measured box-shadow in sensible numbers: whole pixels, halves under 2px (a 0.5px ring stays), alpha to 2 places.
+ *  "0px 6.022px 5.559px" (a design tool's export) → "0px 6px 6px" */
+export function roundShadow(sh) {
+  const px = (v) => { const n = parseFloat(v), a = Math.abs(n); const r = a >= 2 ? Math.round(n) : Math.round(n * 2) / 2; return (Object.is(r, -0) ? 0 : r) + 'px' }
+  return String(sh)
+    .replace(/-?\d*\.?\d+px/g, px)
+    .replace(/(rgba?\([^)]*,\s*)(0?\.\d+)\)/g, (m, a, al) => `${a}${+(+al).toFixed(2)})`)
+}
+
 export function shadowNote(sh) {
   const parts = String(sh).split(/,(?![^(]*\))/).map((x) => x.trim()).filter(Boolean)
   return parts.map((x) => {
