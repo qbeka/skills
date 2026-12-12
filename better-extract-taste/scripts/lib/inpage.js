@@ -422,6 +422,14 @@ export function SNAP(i) {
   for (const p of P) o[p] = fixAll(cs[p])
   const svg = el.querySelector('svg')
   o.icon = !!svg
+  // a press the CSS asks for: an :active rule that matches this control (its selector without :active)
+  const T = window.__taste
+  if (!T.__active) {
+    T.__active = []
+    const walk = (list) => { for (const r of list || []) { if (r.cssRules && !r.selectorText) walk(r.cssRules); else if (/:active\b/.test(r.selectorText || '') && /transform|scale/.test(r.style?.cssText || '')) for (const sel of r.selectorText.split(/,(?![^(]*\))/)) if (/:active\b/.test(sel)) T.__active.push(sel.replace(/:active\b/g, '').trim() || '*') } }
+    for (const sh of document.styleSheets) { try { walk(sh.cssRules) } catch {} }
+  }
+  o.active = T.__active.some((sel) => { try { return el.matches(sel) } catch { return false } })
   return o
 }
 

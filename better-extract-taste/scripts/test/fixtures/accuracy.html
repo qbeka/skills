@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- Written for the tests, CC0. Each part is a trap a real page set (round 10, a fintech home page): accuracy.test.mjs checks
+     the reading does not fall in. -->
+<html lang="en"><head><meta charset="utf-8"><title>Accuracy fixture</title>
+<style>
+  /* a consent manager's variables, and a selection utility scoped to one block ahead of the page-wide rule */
+  :root { --fides-overlay-background-error-color: #f7c2c2; --fides-overlay-primary-color: #2b2e35; }
+  .quiet ::selection { background-color: transparent; }
+  ::selection { background: #e4f222; color: #111; }
+  html, body { margin: 0; background: #fff; color: #111; font: 400 17px/1.5 Arial, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 40px 48px; }
+  /* a product mockup that rests at half size: hovering and pressing it changes nothing */
+  .shot { display: block; width: 700px; height: 400px; margin: -100px -175px; transform: scale(.5); background: #f4f4f4; color: #111; text-decoration: none; border-radius: 12px; }
+  .shot b { display: block; padding: 40px; font-size: 28px; }
+  /* the one real press: an :active rule, scale(.95) */
+  .act { display: inline-block; padding: 12px 20px; background: #e4f222; color: #111; text-decoration: none; border-radius: 6px; transition: transform 100ms ease, background-color 200ms ease; }
+  .act:hover { background: #d6e41a; }
+  .act:active { transform: scale(.95); }
+  /* big type at a regular 400, no gradient */
+  h1 { font-size: 64px; line-height: 1.05; font-weight: 400; letter-spacing: -0.02em; margin: 24px 0 16px; }
+  /* gradient text on small product labels only */
+  .tag { display: inline-block; font-size: 12px; margin-right: 12px; background: linear-gradient(90deg, #1c1b17 0%, #87a1d3 50%, #1c1b17 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  /* a CSS-module keyframe name with its hash in front */
+  .bar { position: relative; overflow: hidden; height: 8px; width: 240px; background: #eee; border-radius: 4px; margin: 24px 0; }
+  .bar i { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #ccc, transparent); animation: kVRdyW_shimmer 1400ms ease-in-out infinite; }
+  @keyframes kVRdyW_shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  /* cards with a design tool's shadow numbers */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+  .card { background: #fff; border-radius: 12px; padding: 24px; min-height: 160px; box-shadow: 0 6.022px 5.559px rgba(0, 0, 0, .11); }
+  p { max-width: 640px; }
+</style></head>
+<body><main>
+  <a class="shot" href="#shot"><b>Card statement</b></a>
+  <p><a class="act" href="#start">Get started</a></p>
+  <h1>A plain headline in regular weight</h1>
+  <p><span class="tag">Receipts matched</span><span class="tag">Policy checked</span><span class="tag">Bills paid</span></p>
+  <p>Body copy sits under the headline and runs long enough to be read as the body style of the page, with a second sentence for good measure. Another line of body text keeps the tally honest and the measure wide.</p>
+  <div class="bar"><i></i></div>
+  <div class="cards">
+    <div class="card"><h3>First card</h3><p>Short text inside a card that carries the measured shadow.</p></div>
+    <div class="card"><h3>Second card</h3><p>Short text inside a card that carries the measured shadow.</p></div>
+    <div class="card"><h3>Third card</h3><p>Short text inside a card that carries the measured shadow.</p></div>
+  </div>
+  <p style="height: 900px">More body text below the cards, so the page scrolls a little and has something under the first screen.</p>
+</main></body></html>

@@ -328,6 +328,32 @@ function momentName(p) {
   return `${what ? what + ' ' : ''}${verbs(parts.join(', ')) || 'moves'}${over ? ', overshooting' : ''}${p.members > 1 && p.stagger ? `, ${p.stagger}ms apart` : ''}`
 }
 
+/** the scale a style snapshot shows: its transform's scale times the scale property (1 when neither scales) */
+export function scaleOf(st) {
+  if (!st) return null
+  let s = 1
+  const m = String(st.transform || '').match(/matrix(3d)?\(([^)]+)\)/)
+  if (m) { const v = m[2].split(',').map(Number); s *= Math.hypot(v[0], v[1]) }
+  const sc = String(st.scale || 'none')
+  if (sc !== 'none') { const v = parseFloat(sc); if (Number.isFinite(v)) s *= /%/.test(sc) ? v / 100 : v }
+  return s
+}
+
+/**
+ * press scale of one hovered control, relative to how it rests: a card that rests at 0.4 and stays there was never pressed.
+ * Only a real press counts: an :active rule asks for it, or the control springs back to its hover state once released
+ * (a carousel moving under the pointer does neither). A press shrinks a little; 0.5 is never one.
+ */
+export function pressScale(h) {
+  const rest = scaleOf(h?.rest), over = scaleOf(h?.over) ?? rest, press = scaleOf(h?.press), rel = scaleOf(h?.release)
+  if (!rest || !press || !over) return null
+  const r = press / rest
+  if (Math.abs(r - 1) < 0.005 || Math.abs(press / over - 1) < 0.005) return null
+  const real = h.press?.active || (rel != null && Math.abs(rel / over - 1) < 0.01)
+  if (!real || r < 0.8 || r > 1.2) return null
+  return +r.toFixed(3)
+}
+
 /** motion tokens + moments for one URL capture */
 function motionOf(cap) {
   const m = cap.motion || {}
@@ -341,7 +367,7 @@ function motionOf(cap) {
   const isEnter = (p) => isUi(p) && !(p.els || []).every((e) => /^(canvas|video|iframe)$/i.test(e.tag || '')) && !(p.props.o && p.props.o[0] > p.props.o[1] && Object.keys(p.props).length === 1)
   const load = (m.load || []).filter(isEnter), reveal = (m.reveal || []).filter(isEnter)
   const enter = [...load, ...reveal].sort((a, b) => (b.exact - a.exact) * 0.5 + b.score * (b.members > 1 ? 2 : 1) - a.score * (a.members > 1 ? 2 : 1)).map(tidy)
-  const press = (cap.hover || []).map((h) => { const s = parseFloat((h.press?.transform || '').match(/matrix\(([\d.]+)/)?.[1] || h.press?.scale || 1); return s }).map((s) => +(+s).toFixed(3)).find((s) => s && s < 0.995) || null
+  const press = (cap.hover || []).map(pressScale).find(Boolean) || null
   const moves = (m.hover || []).flatMap((h) => h.moves || [])
   // moments: the strongest measured moves, kept whole even when they are too big or too bold for an entrance token
   const human = (p) => (p.els || []).every((e) => !/^(g|path|rect|circle|ellipse|line|polyline|polygon|use|mask|clippath|tspan)$/i.test(e.tag || '')) && !(p.els || []).some((e) => /cookie|consent|privacy prefer/i.test(e.text || ''))
@@ -385,7 +411,10 @@ function controlsOf(cap) {
     const diff = {}
     for (const k of ['color', 'backgroundColor', 'borderTopColor', 'boxShadow', 'opacity', 'textDecorationLine', 'transform', 'filter']) if (o && r[k] !== o[k]) diff[k] = o[k]
     const pressDiff = {}
-    for (const k of ['transform', 'scale', 'backgroundColor', 'boxShadow', 'opacity']) if (p && o && p[k] !== o[k]) pressDiff[k] = p[k]
+    for (const k of ['backgroundColor', 'boxShadow', 'opacity']) if (p && o && p[k] !== o[k]) pressDiff[k] = p[k]
+    // the press scale is relative to rest, and only from a real press (pressScale), never a raw matrix
+    const ps = pressScale(h)
+    if (ps) pressDiff.scale = String(ps)
     return { kind: h.kind, nav: h.nav, w: Math.round(r.rect.w), h: Math.round(r.rect.h), icon: r.icon, style: pickStyle(r), hover: diff, press: pressDiff, transition: /[1-9]/.test(r.transitionDuration || '') ? { prop: r.transitionProperty, dur: r.transitionDuration, ease: r.transitionTimingFunction } : null }
   }).filter(Boolean)
     // two buttons that look and move the same are one control: a row each would only repeat it

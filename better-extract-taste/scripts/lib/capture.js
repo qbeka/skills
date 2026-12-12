@@ -374,9 +374,12 @@ export async function captureUrl(browser, ref, dir, log) {
       const over = await page.evaluate(SNAP, i)
       await page.mouse.down(); await sleep(130)
       const press = await page.evaluate(SNAP, i)
-      await page.mouse.up(); await page.mouse.move(2, 2); await sleep(200)
+      // released, still hovered: a real press springs back to the hover state, a moving carousel does not
+      await page.mouse.up(); await sleep(160)
+      const release = await page.evaluate(SNAP, i)
+      await page.mouse.move(2, 2); await sleep(200)
       const h1 = await page.evaluate(() => window.__taste.now())
-      hover.push({ ...tg, i, el: rest.id, t0: h0, t1: h1, rest, over, press })
+      hover.push({ ...tg, i, el: rest.id, t0: h0, t1: h1, rest, over, press, release })
     } catch {}
   }
   dbg('hover done (' + hover.length + ')')
