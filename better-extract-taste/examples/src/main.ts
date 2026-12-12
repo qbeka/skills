@@ -24,6 +24,7 @@ if (Q.get('film') === '1') location.replace('/tidepool/index.html?film=1' + loca
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T
 const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const form = $<HTMLFormElement>('#go'), input = $<HTMLInputElement>('#url'), status = $('#status'), report = $('#report'), picks = $('#picks')
+const board = $('#board'), frame = board.querySelector('iframe')!
 // the CLI in one line, from the GitHub release
 const RUN = 'npx https://github.com/qbeka/skills/releases/download/better-extract-taste-v0.2.0/better-extract-taste-0.2.0.tgz'
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -96,7 +97,8 @@ async function open(dir: string, push = false) {
   if (!md) { status.hidden = false; status.innerHTML = `<p class="err">No taste at ${esc(dir)}</p>`; return }
   const json = await fetch(dir + 'taste.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)
   // a link only to pages that exist and are built (a fresh capture's proof is still a stub)
-  const head = (f: string) => fetch(dir + f).then(async (r) => r.ok && /html/.test(r.headers.get('content-type') || '') && !/data-taste-stub|your pieces: kept[\s\S]*id="signature" data-name="TODO/.test(await r.text())).catch(() => false)
+  // (the board leaves out a Signature still to be written, so a fresh one shows)
+  const head = (f: string) => fetch(dir + f).then(async (r) => r.ok && /html/.test(r.headers.get('content-type') || '') && !(f === 'proof.html' ? /data-taste-stub|your pieces: kept[\s\S]*id="signature" data-name="TODO/ : /data-taste-stub/).test(await r.text())).catch(() => false)
   const refs = (json?.refs || []) as any[]
   const from = refs.map((r) => hostOf(r.ref) + (refs.length > 1 ? ` ${r.w}%` : '')).join(' + ')
   const [canvas, proof] = await Promise.all([head('index.html'), head('proof.html')])
@@ -108,11 +110,47 @@ async function open(dir: string, push = false) {
   tunableIds = new Set(tn.map((x) => x.id))
   measuredValues = Object.fromEntries(tn.map((x) => [x.id, x.value]))
   panel.load(tn)
+  // the board first when the taste has one; its numbers are a click away, and a taste without one opens to them
+  board.hidden = false
+  board.dataset.view = canvas ? (Q.get('view') === 'numbers' ? 'numbers' : 'board') : 'numbers'
+  board.querySelector<HTMLElement>('.b-views')!.hidden = !canvas
+  boardBase = parseTaste(md) as Taste
+  boardTuned = ''
+  if (canvas) frame.src = dir + 'index.html?embed=1'
+  else frame.removeAttribute('src')
+  views()
   draw(md)
   report.hidden = false
-  if (!reduce) report.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  if (!reduce) board.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 const hostOf = (ref: string) => String(ref || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').split('/').pop()!.replace(/\.(png|jpe?g|webp)$/i, '')
+
+/* ---------- the board: the generated canvas in a frame, tuned live from the panel ---------- */
+let boardBase: Taste | null = null
+let boardTuned = ''
+board.querySelector('.b-views')!.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-view]')
+  if (!b) return
+  board.dataset.view = b.dataset.view!
+  views()
+})
+function views() { board.querySelectorAll<HTMLElement>('[data-view]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === board.dataset.view))) }
+frame.addEventListener('load', () => { boardTuned = ''; if (current) pushBoard(parseTaste(tuned() || current.md) as Taste) })
+// every token the panel changes goes onto the board's :root (the tiles read them from there), a type size as a
+// factor on the measured one; a changed duration replays the tiles' entrances so the new timing shows
+function pushBoard(t: Taste) {
+  const doc = frame.contentDocument, win = frame.contentWindow as any
+  if (!doc?.documentElement || !boardBase || !current?.canvas) return
+  const style = doc.documentElement.style
+  for (const x of t.vars) style.setProperty(x.name, x.value)
+  for (const r of t.type as any[]) {
+    const was = (boardBase.type as any[]).find((y) => y.role === r.role)
+    if (was?.size) style.setProperty('--taste-k-' + r.role, String(r.size / was.size))
+  }
+  const motion = ['enter', 'ease', 'hover'].map((n) => t.vars.find((x) => x.name === '--taste-' + n)?.value).join('|')
+  if (boardTuned && motion !== boardTuned) win?.taste?.retune?.()
+  boardTuned = motion
+}
 
 let current: Loaded | null = null
 let base = ''
@@ -185,6 +223,9 @@ function draw(md: string) {
     <pre class="code"><code>${esc(files['SKILL.md'])}</code></pre>
   </section>`
   report.dataset.theme = dark ? 'dark' : 'light'
+  board.querySelector('.b-name')!.textContent = t.name
+  board.querySelector('.b-from')!.textContent = current.from
+  pushBoard(t)
   report.querySelectorAll<HTMLElement>('[data-tune]').forEach((el) => el.addEventListener('click', (e) => { e.stopPropagation(); panel.focus(el.dataset.tune!) }))
   preview(t)
 

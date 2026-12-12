@@ -48,6 +48,22 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 40px 120px; }
 .cmd button:hover, .tabs .act:hover { color: var(--ink); }
 .cmd.small { margin-top: 18px; }
 
+/* the board: the taste's canvas, the first thing a taste opens to; the report is its numbers */
+.board { margin-top: 96px; animation: rise 360ms var(--spring) both; scroll-margin-top: 24px; }
+.board[hidden] { display: none; }
+.b-bar { display: flex; align-items: baseline; gap: 12px; padding: 0 2px 12px; }
+.b-name { font-size: 22px; line-height: 28px; font-weight: 550; letter-spacing: -0.02em; }
+.b-from { color: var(--soft); font-size: 13px; }
+.b-bar .sp { flex: 1; }
+.b-views { display: flex; gap: 2px; padding: 2px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); align-self: center; }
+.b-views button { height: 26px; padding: 0 12px; border-radius: 999px; color: var(--soft); font-size: 13px; transition: color 120ms, background-color 120ms; }
+.b-views button:hover { color: var(--ink); }
+.b-views button[aria-selected=true] { background: var(--ink); color: #fff; }
+.board iframe { display: block; width: 100%; height: max(560px, calc(100vh - 150px)); border: 0; border-radius: 14px; background: #e9e9eb; box-shadow: 0 0 0 1px var(--line); }
+.board[data-view=numbers] iframe { display: none; }
+.board:not([hidden]) + .report { margin-top: 32px; }
+.board[data-view=board] + .report { display: none; }
+
 /* the report */
 .report { scroll-margin-top: 32px; margin-top: 96px; animation: rise 360ms var(--spring) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }

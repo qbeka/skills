@@ -1,5 +1,5 @@
 import { defineConfig, type Connect, type Plugin } from 'vite'
-import { cpSync, existsSync, readdirSync, statSync, mkdirSync } from 'node:fs'
+import { cpSync, existsSync, readdirSync, statSync, mkdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { spawn } from 'node:child_process'
 
@@ -56,7 +56,23 @@ const extract: Connect.NextHandleFunction = (req, res, next) => {
     busy = job.catch(() => {})
   })
 }
-const api: Plugin = { name: 'taste-api', configureServer: (s) => { s.middlewares.use(extract) }, configurePreviewServer: (s) => { s.middlewares.use(extract) } }
+// runs/ is outside the watcher (a capture writes hundreds of files), so vite would keep serving the first copy of a file there:
+// these are served from disk on every request, so a board rebuilt by check shows at once
+const TYPES: Record<string, string> = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', md: 'text/markdown; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', webm: 'video/webm', mp4: 'video/mp4', woff2: 'font/woff2', svg: 'image/svg+xml' }
+const runs: Connect.NextHandleFunction = (req, res, next) => {
+  const u = decodeURIComponent((req.url || '').split('?')[0])
+  if (!u.startsWith('/runs/') || u.includes('..')) return next()
+  const f = join(root, u.endsWith('/') ? u + 'index.html' : u)
+  if (!existsSync(f) || !statSync(f).isFile()) return next()
+  res.setHeader('content-type', TYPES[f.split('.').pop()!.toLowerCase()] || 'application/octet-stream')
+  res.setHeader('cache-control', 'no-store')
+  res.setHeader('accept-ranges', 'bytes')
+  const buf = readFileSync(f), m = /bytes=(\d*)-(\d*)/.exec(String(req.headers.range || ''))
+  // video seeks ask for byte ranges
+  if (m) { const a = m[1] ? +m[1] : 0, b = m[2] ? Math.min(+m[2], buf.length - 1) : buf.length - 1; res.statusCode = 206; res.setHeader('content-range', `bytes ${a}-${b}/${buf.length}`); return res.end(buf.subarray(a, b + 1)) }
+  res.end(buf)
+}
+const api: Plugin = { name: 'taste-api', configureServer: (s) => { s.middlewares.use(runs); s.middlewares.use(extract) }, configurePreviewServer: (s) => { s.middlewares.use(extract) } }
 
 export default defineConfig({
   server: { port: 5174, strictPort: true, watch: { ignored: ['**/runs/**'] } },
