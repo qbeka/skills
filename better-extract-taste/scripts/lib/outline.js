@@ -347,7 +347,7 @@ export function OUTLINE() {
   for (const x of strip) (out[x.i].strips ||= []).push(x)
   // does the site sell devices (phones, laptops, headphones)? only a yes or no is kept, never the words
   const said = [...document.querySelectorAll('header a, nav a, h1, h2, h3')].slice(0, 120).map((e) => e.textContent || '').join(' ').toLowerCase()
-  const devices = /\b(iphone|ipad|macbook|imac|pixel|galaxy|phones?|smartphones?|laptops?|tablets?|headphones|earbuds|airpods|smartwatch(es)?|apple watch|cameras?|game consoles?|tvs?|e-?readers?|vr headsets?)\b/.test(said) && /\b(buy|shop|store|pre-?order|add to bag|add to cart)\b|[$€£]\s?\d/.test(said + ' ' + (document.body.innerText || '').slice(0, 6000).toLowerCase())
+  const devices = /\b(iphone|ipad|macbook|imac|pixel|galaxy|phones?|smartphones?|laptops?|tablets?|headphones|earbuds|airpods|smartwatch(es)?|apple watch|cameras?|game consoles?|tvs?|synth(esizer)?s?|turntables?|drones?|e-?readers?|vr headsets?)\b/.test(said) && /\b(buy|shop|store|pre-?order|add to bag|add to cart)\b|[$€£]\s?\d/.test(said + ' ' + (document.body.innerText || '').slice(0, 6000).toLowerCase())
   return { vw, nav, content, devices, sections: out }
 }
 

@@ -356,7 +356,7 @@ export function swatch(t) {
   const B = pick(t, 'small', 'body')
   const n = fins.length
   // phones only for a site that sells devices; anyone else gets a picker of the names over a panel in that finish
-  if (!t.profile?.outline?.devices) return namePicker(t, names, finC, B)
+  if (!t.profile?.outline?.devices) return namePicker(t, names, [darkest, lightest, acc].filter(Boolean).filter((c, i, a) => a.indexOf(c) === i), B)
   return tpl('swatch', `Swatch · ${names.slice(0, 2).join(' and ')} finish picker`, 560, 3, `<style>${BASE}
   .w { padding: 30px 28px 26px; display: grid; justify-items: center; }
   input { position: absolute; opacity: 0; pointer-events: none; }
@@ -391,12 +391,16 @@ function namePicker(t, names, finC, B) {
   // each name on the finish it says (Ink on the dark one, Paper on the light one), the rest in order
   const by = (c) => light(c.rgb)
   const dark0 = [...finC].sort((a, b) => by(a) - by(b))[0], light0 = [...finC].sort((a, b) => by(b) - by(a))[0]
-  const said = (nm) => (/ink|black|night|dark|carbon|graphite|onyx|midnight|charcoal|coal/i.test(nm) ? dark0 : /paper|white|snow|light|chalk|bone|ivory|cloud|linen|plain/i.test(nm) ? light0 : null)
-  const fins = [], left = [...finC]
-  for (const nm of names.slice(0, finC.length)) { const c = said(nm); if (c && left.includes(c)) { fins.push(c); left.splice(left.indexOf(c), 1) } else fins.push(null) }
-  for (let i = 0; i < finC.length; i++) if (!fins[i]) fins[i] = left.shift() || finC[i]
+  const said = (nm) => finC.find((c) => word(c) && new RegExp(`\\b${word(c)}\\b`, 'i').test(nm)) || (/ink|black|night|dark|carbon|graphite|onyx|midnight|charcoal|coal/i.test(nm) ? dark0 : /paper|white|snow|light|chalk|bone|ivory|cloud|linen|plain/i.test(nm) ? light0 : null)
+  const count = Math.min(finC.length, Math.max(2, names.length)), fins = [], left = [...finC]
+  for (const nm of names.slice(0, count)) { const c = said(nm); if (c && left.includes(c)) { fins.push(c); left.splice(left.indexOf(c), 1) } else fins.push(null) }
+  for (let i = 0; i < count; i++) if (!fins[i]) fins[i] = left.shift() || finC[i]
+  const on = fins.includes(light0) ? light0 : fins[0]
   const btn = primaryBtn(t), D = pick(t, 'heading', 'title', 'display'), stats = copyList('stats')
-  const opts = fins.map((c, i) => ({ f: `var(--taste-${c.role})`, ink: light(c.rgb) < 0.6 ? 'var(--taste-ground)' : 'var(--taste-ink)', acc: /accent/.test(c.role), name: names[i] || ['One', 'Two', 'Three'][i] }))
+  // words on a finish: the darker of ground and ink on a light one, the lighter on a dark one
+  const G = t.palette.find((c) => c.role === 'ground'), I = t.palette.find((c) => c.role === 'ink')
+  const darkV = G && I && light(G.rgb) < light(I.rgb) ? 'var(--taste-ground)' : 'var(--taste-ink)', lightV = darkV === 'var(--taste-ink)' ? 'var(--taste-ground)' : 'var(--taste-ink)'
+  const opts = fins.map((c, i) => ({ f: `var(--taste-${c.role})`, ink: light(c.rgb) < 0.6 ? lightV : darkV, acc: /accent/.test(c.role), name: names[i] || ['One', 'Two', 'Three'][i] }))
   const figure = (i) => (stats[i] || '').split(':')[0].trim() || ['142', '$2.4M', '96%'][i]
   const caption = (i) => (stats[i] || '').split(':').slice(1).join(':').trim() || copy('label')
   return tpl('swatch', `Swatch · ${opts.map((o) => o.name).slice(0, 3).join(', ')} picker`, 560, 3, `<style>${BASE}
@@ -416,7 +420,7 @@ function namePicker(t, names, finC, B) {
   .pv .rows i { height: 7px; border-radius: 4px; background: currentColor; opacity: .16; } .pv .rows i:nth-child(2) { width: 78%; } .pv .rows i:nth-child(3) { width: 56%; }
   ${RM}
 </style>
-<div class="w">${opts.map((o, i) => `<input type="radio" name="pk" id="p${i}"${fins[i] === light0 ? ' checked' : ''}>`).join('')}
+<div class="w">${opts.map((o, i) => `<input type="radio" name="pk" id="p${i}"${fins[i] === on ? ' checked' : ''}>`).join('')}
 <div class="seg" role="radiogroup">${opts.map((o, i) => `<label for="p${i}">${esc(fit(o.name, 14))}</label>`).join('')}</div>
 <div class="pv">${opts.map((_, i) => `<div class="k v${i}">${esc(figure(i))}</div>`).join('')}${opts.map((_, i) => `<div class="c v${i}">${esc(fit(caption(i), 40))}</div>`).join('')}<div class="rows"><i></i><i></i><i></i></div><div>${btn.html(fit(copy('action'), 16))}</div></div></div>`)
 }
