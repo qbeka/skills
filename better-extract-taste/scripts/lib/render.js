@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync, copyFileSync, mkdirSync } from
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { tokens, shadowNote } from './model.js'
+import { animName } from './motion.js'
 import { assign } from './assign.js'
 import { easingFn } from './fit.js'
 import { parse, light, contrast, over, oklab } from './color.js'
@@ -156,7 +157,7 @@ export function motionLines(t, multi = false) {
   }
   for (const s of m.scrub || []) out.push(`Scroll: ${scrubText(s)}${by(m.scrollFrom)}`)
   for (const p of m.pins || []) out.push(`Scroll: a ${p.h || ''}px scene pins for ${p.span}px of scroll${p.sticky ? ' (position: sticky)' : ''}${by(m.scrollFrom)}`)
-  for (const l of m.loops || []) out.push(`Loop: ${l.name || 'animation'}${l.ambient ? ',' : ''} ${l.duration}ms ${String(l.easing).length > 80 ? 'on a linear() curve' : l.easing}${l.dom ? ` on ${chName(l.dom)}` : ''}${l.ambient ? ', runs on its own' : ''}${by(m.from)}`)
+  for (const l of m.loops || []) out.push(`Loop: ${(l.ambient ? l.name : animName(l.name)) || 'animation'}${l.ambient ? ',' : ''} ${l.duration}ms ${String(l.easing).length > 80 ? 'on a linear() curve' : l.easing}${l.dom ? ` on ${chName(l.dom)}` : ''}${l.ambient ? ', runs on its own' : ''}${by(m.from)}`)
   for (const v of m.media || []) {
     if (v.video || v.tag === 'video') { out.push(`Video: a <video> plays at y ${v.y}${v.pinned ? ', pinned' : ''}; footage, not motion to copy${by(v.from || m.from)}`); continue }
     const at = `<${v.tag}> scene at y ${v.y}`

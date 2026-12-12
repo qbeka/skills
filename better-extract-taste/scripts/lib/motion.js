@@ -4,6 +4,32 @@ import { marqueeOf } from './motionx.js'
 
 const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d)
 
+// a build tool's hash: "kVRdyW", "x7Yz2", "1a2b3", "E0kJGG", "sc-AxjAm" (a readable word is lower or camelCase, without digits)
+const HASHY = (t) => /^\d+$/.test(t) || (t.length >= 4 && /\d/.test(t) && /[a-z]/i.test(t)) || (t.length >= 5 && /[a-z]/.test(t) && /[A-Z]{2}|[A-Z]$|^[a-z][A-Z]/.test(t)) || /^(sc|css|jsx|emotion|svelte)-/.test(t) || (t.length >= 5 && !/[aeiouy]/i.test(t))
+/**
+ * an animation or keyframes name without its CSS-module or styled-components hash: the readable part stays
+ * ("kVRdyW_shimmer" → shimmer, "Hero_shimmer__x7Yz2" → shimmer, "page-module__E0kJGG__shimmer" → shimmer, "_shimmer_1a2b3_45" → shimmer,
+ * "fade_in_up" → fade_in_up, a name that is all hash → '')
+ */
+export function animName(name) {
+  const s = String(name || '').trim()
+  if (!s || /^(none|auto)$/.test(s)) return ''
+  // transitions record the property they move: never a hash
+  if (/^[a-z-]+$/.test(s)) return s
+  if (s.includes('__')) {
+    // [name]_[local]__[hash] (Next, css-loader) and [name]-module__[hash]__[local] (Turbopack)
+    const seg = s.split('__'), parts = seg.filter((p) => p && !HASHY(p) && !/-module$|^module$/.test(p))
+    const last = parts.at(-1)
+    if (!last) return ''
+    // the first segment of [name]_[local]__[hash] carries the file's name in front
+    return animName(last === seg[0] && last.includes('_') ? last.slice(last.indexOf('_') + 1) : last)
+  }
+  const bits = s.split(/[_]/)
+  if (!bits.some((b) => b && HASHY(b))) return HASHY(s) ? '' : s
+  const words = bits.filter((b) => b && !HASHY(b))
+  return words.join('_')
+}
+
 /** matrix()/matrix3d() + individual translate/scale/rotate → channels */
 export function channels(op, tf, tr, sc, ro, filter, clip) {
   const c = { o: num(op, 1), tx: 0, ty: 0, s: 1, r: 0, blur: 0, clip: 0 }
@@ -276,7 +302,7 @@ export function analyse(raw, win, sections = []) {
   const marqueeEls = new Set(raw.anims.filter((a) => a.iterations === Infinity && marquee.some((q) => q.source === 'css' && desc[a.el] && Math.abs(desc[a.el].y - q.y) < 40)).map((a) => a.el))
   return {
     load: loadP.slice(0, 3), reveal: revealP.slice(0, 4), cycles, scrub: scrubs, pins: pinsOut, hover, header, marquee,
-    loops: loops.filter((m) => !marqueeEls.has(m.el)).filter((m, i, a) => a.findIndex((x) => x.name === m.name && x.duration === m.duration && x.dom === m.dom) === i).slice(0, 6).map((m) => ({ name: m.name, duration: m.duration, easing: m.easing.css, dom: m.dom, props: m.props, ...(desc[m.el] ? { tag: desc[m.el].tag, w: desc[m.el].w, h: desc[m.el].h } : {}) })),
+    loops: loops.filter((m) => !marqueeEls.has(m.el)).filter((m, i, a) => a.findIndex((x) => x.name === m.name && x.duration === m.duration && x.dom === m.dom) === i).slice(0, 6).map((m) => ({ name: animName(m.name), duration: m.duration, easing: m.easing.css, dom: m.dom, props: m.props, ...(desc[m.el] ? { tag: desc[m.el].tag, w: desc[m.el].w, h: desc[m.el].h } : {}) })),
     counts: { exact: exact.length, sampled: sampled.length, timeBased: timeBased.length, tracks: raw.tracks.length },
   }
 }

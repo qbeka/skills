@@ -8,6 +8,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { captureUrl } from '../lib/capture.js'
 import { derive, blend, pressScale } from '../lib/model.js'
+import { animName } from '../lib/motion.js'
 import { tasteMd, readKeep, motionLines } from '../lib/render.js'
 import { signatureMoves } from '../lib/profile.js'
 
@@ -58,4 +59,17 @@ test('gradient headlines are claimed when headlines carry them', () => {
   assert.ok(signatureMoves(base).includes('Gradient-filled headline text'))
   const small = { ...base, profile: { colour: { gradText: true, gradHead: false, gradSize: 12, gradients: [] } } }
   assert.ok(!signatureMoves(small).some((m) => /headline text/.test(m) && !/never/.test(m)))
+})
+
+/* 5. hashed names */
+test('loop names lose their CSS-module hash', () => {
+  const loop = lines.find((l) => /^Loop:/.test(l))
+  assert.ok(loop, lines.join('\n'))
+  assert.match(loop, /^Loop: shimmer 1400ms/)
+  assert.ok(!lines.some((l) => /kVRdyW/.test(l)))
+})
+
+test('animName keeps the readable part of a hashed keyframe name', () => {
+  const table = { kVRdyW_shimmer: 'shimmer', Hero_shimmer__x7Yz2: 'shimmer', 'page-module__E0kJGG__shimmer': 'shimmer', _shimmer_1a2b3_45: 'shimmer', Marquee_scroll__3fKq9: 'scroll', fade_in_up: 'fade_in_up', fadeIn: 'fadeIn', 'pulse-glow': 'pulse-glow', spin: 'spin', bcCCNc: '', 'sc-AxjAm': '' }
+  for (const [n, want] of Object.entries(table)) assert.equal(animName(n), want, n)
 })
