@@ -89,3 +89,31 @@ export function kmeans(pts, K = 10, iters = 12) {
   })
   return out.map((e) => ({ rgb: fromOklab(e.c).map((v) => Math.round(Math.max(0, Math.min(255, v)))), share: e.n / lab.length }))
 }
+
+/** sRGB 0-255 → [hue 0-360, saturation 0-1, lightness 0-1] (HSL: the hue wheel designers name colours on) */
+export function hsl([r, g, b]) {
+  r /= 255; g /= 255; b /= 255
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn
+  if (!d) return [0, 0, l]
+  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4
+  return [(h * 60 + 360) % 360, d / (1 - Math.abs(2 * l - 1)), l]
+}
+
+/** a plain colour name a designer would agree with: #e4f222 is lime, #635bff indigo, #8b4513 brown */
+export function hueName(rgb) {
+  const [h, s, l] = hsl(rgb)
+  if (s < 0.1 || chroma(rgb) < 0.03) return l > 0.85 ? 'white' : l < 0.15 ? 'black' : 'grey'
+  if (h < 12 || h >= 345) return 'red'
+  if (h < 42) return l < 0.35 ? 'brown' : 'orange'
+  if (h < 62) return l < 0.3 ? 'olive' : 'yellow'
+  // yellow-green: lime while it is light, olive once it darkens; never "green"
+  if (h < 95) return l < 0.32 ? 'olive' : 'lime'
+  if (h < 165) return 'green'
+  if (h < 185) return 'teal'
+  if (h < 195) return 'cyan'
+  if (h < 240) return 'blue'
+  if (h < 255) return 'indigo'
+  if (h < 285) return 'violet'
+  if (h < 315) return l < 0.35 ? 'purple' : 'magenta'
+  return 'pink'
+}

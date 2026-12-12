@@ -6,7 +6,7 @@ import { tokens, shadowNote } from './model.js'
 import { animName } from './motion.js'
 import { assign } from './assign.js'
 import { easingFn } from './fit.js'
-import { parse, light, contrast, over, oklab } from './color.js'
+import { parse, light, contrast, over, hueName } from './color.js'
 import { profileMd } from './profile.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -92,7 +92,9 @@ export function drafts(t) {
   const pct = (c) => Math.max(1, Math.round((c?.share || 0) * 100))
   const g = role('ground'), ink = role('ink'), soft = role('ink-soft'), acc = role('accent'), band = role('band')
   if (!g || !t.type.length) return {}
-  const hue = (c) => { const [, a, b] = oklab(c.rgb); const h = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360; return h < 42 || h >= 345 ? 'red' : h < 80 ? 'orange' : h < 110 ? 'yellow' : h < 165 ? 'green' : h < 230 ? 'teal' : h < 290 ? 'blue' : 'violet' }
+  const hue = (c) => hueName(c.rgb)
+  // a see-through ink is named with its alpha: rgba(12, 10, 8, 0.6) is "#0c0a08 at 60%", not the ink again
+  const nm = (c) => (c.a != null && c.a < 1 ? `${c.hex} at ${Math.round(c.a * 100)}%` : c.hex)
   const disp = ty('display') || ty('heading'), body = ty('body'), sh = t.shape, sp = t.space || {}, m = t.motion || {}
   const serif = Object.values(t.fonts).some((f) => f.kind === 'serif')
   const hoverMs = parseInt(m.hover?.ms) || null

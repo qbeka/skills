@@ -9,7 +9,8 @@ import { chromium } from 'playwright-core'
 import { captureUrl } from '../lib/capture.js'
 import { derive, blend, pressScale } from '../lib/model.js'
 import { animName } from '../lib/motion.js'
-import { tasteMd, readKeep, motionLines } from '../lib/render.js'
+import { hueName, parse } from '../lib/color.js'
+import { tasteMd, readKeep, motionLines, drafts } from '../lib/render.js'
 import { signatureMoves } from '../lib/profile.js'
 
 const fixture = pathToFileURL(join(fileURLToPath(new URL('.', import.meta.url)), 'fixtures/accuracy.html')).href
@@ -59,6 +60,26 @@ test('gradient headlines are claimed when headlines carry them', () => {
   assert.ok(signatureMoves(base).includes('Gradient-filled headline text'))
   const small = { ...base, profile: { colour: { gradText: true, gradHead: false, gradSize: 12, gradients: [] } } }
   assert.ok(!signatureMoves(small).some((m) => /headline text/.test(m) && !/never/.test(m)))
+})
+
+/* 3. colour names */
+test('colour names follow the hue a designer sees', () => {
+  const table = {
+    '#e4f222': 'lime', '#c0ff00': 'lime', '#9acd32': 'lime', '#84cc16': 'lime', '#7fff00': 'lime',
+    '#ffff00': 'yellow', '#ffd700': 'yellow', '#eab308': 'yellow', '#808000': 'olive', '#556b2f': 'olive',
+    '#32cd32': 'green', '#22c55e': 'green', '#10b981': 'green', '#14b8a6': 'teal', '#06b6d4': 'cyan',
+    '#0ea5e9': 'blue', '#3b82f6': 'blue', '#0066ff': 'blue', '#5e6ad2': 'blue', '#635bff': 'indigo',
+    '#8b5cf6': 'violet', '#a855f7': 'violet', '#d946ef': 'magenta', '#800080': 'purple', '#ec4899': 'pink',
+    '#f43f5e': 'red', '#ef4444': 'red', '#ff6363': 'red', '#ff4500': 'orange', '#f97316': 'orange', '#f59e0b': 'orange',
+    '#8b4513': 'brown', '#777777': 'grey', '#f9f8f5': 'white', '#0c0a08': 'black',
+  }
+  for (const [h, name] of Object.entries(table)) assert.equal(hueName(parse(h)), name, h)
+})
+
+test('the lime accent is called lime in the Feels line', () => {
+  assert.equal(t.palette.find((c) => c.role === 'accent')?.hex, '#e4f222')
+  assert.match(drafts(t).feels, /one lime accent/)
+  assert.doesNotMatch(md, /green accent/)
 })
 
 /* 5. hashed names */
