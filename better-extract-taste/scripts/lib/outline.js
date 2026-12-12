@@ -345,7 +345,10 @@ export function OUTLINE() {
   // each strip goes with the section it sits in, else the one above it
   const strip = strips.map(({ e, ...x }) => { let i = out.findIndex((s) => x.y >= s.y && x.y < s.y + s.h); if (i < 0) i = out.reduce((k, s, j) => (s.y <= x.y ? j : k), -1); let at = ''; if (i >= 0) { const S = out[i]; at = x.y >= S.y + S.h - 2 ? 'under' : x.y - S.y < 160 ? 'top' : S.y + S.h - (x.y + x.h) < 160 ? 'bottom' : '' } if (at === 'top' && i > 0) { i--; at = 'under' } return { ...x, i, at } }).filter((x) => x.i >= 0)
   for (const x of strip) (out[x.i].strips ||= []).push(x)
-  return { vw, nav, content, sections: out }
+  // does the site sell devices (phones, laptops, headphones)? only a yes or no is kept, never the words
+  const said = [...document.querySelectorAll('header a, nav a, h1, h2, h3')].slice(0, 120).map((e) => e.textContent || '').join(' ').toLowerCase()
+  const devices = /\b(iphone|ipad|macbook|imac|pixel|galaxy|phones?|smartphones?|laptops?|tablets?|headphones|earbuds|airpods|smartwatch(es)?|apple watch|cameras?|game consoles?|tvs?|e-?readers?|vr headsets?)\b/.test(said) && /\b(buy|shop|store|pre-?order|add to bag|add to cart)\b|[$€£]\s?\d/.test(said + ' ' + (document.body.innerText || '').slice(0, 6000).toLowerCase())
+  return { vw, nav, content, devices, sections: out }
 }
 
 /** In the page: a 160px patch of a big canvas (viewport coordinates, the page scrolled to it) with nothing painted on top of it */

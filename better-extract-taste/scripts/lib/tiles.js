@@ -95,20 +95,23 @@ export function hero(t) {
   const navBtn = N ? (N.items || []).some((x) => x.k === 'filled') : true
   // the picture: a product window for an interface taste, a drawn object on a band for a picture-led one
   const scene = (t.motion?.media || []).some((v) => v.y < 900 && !v.video && /canvas/i.test(v.tag || ''))
-  const kind = scene ? 'field' : !dark(t) && (t.imagery ?? 0) >= 0.12 ? 'object' : 'window'
-  const window_ = kind === 'window'
-  const art = kind === 'field' ? fieldArt() : kind === 'object' ? objectArt() : windowArt()
+  // the measured hero first: its ground pattern, an inset panel or a framed product, a deck or run of pictures in their
+  // own colours, the strip under it; the drawn stand-ins only when the outline did not see the picture
+  const built = builtHero(t, S)
+  const kind = built ? 'built' : scene ? 'field' : !dark(t) && (t.imagery ?? 0) >= 0.12 && t.profile?.outline?.devices ? 'object' : 'window'
+  const art = built ? built.html : kind === 'field' ? fieldArt() : kind === 'object' ? objectArt() : windowArt()
   const head = `<div class="copy">
       ${S?.label || !S ? `<div class="eye" style="${fontCss(t, K)}">${esc(copy('brand'))}</div>` : `<div class="eye brand">${esc(copy('brand'))}</div>`}
       <h1 style="${fs(t, D, split ? 52 : 68)}">${esc(copy('headline'))}</h1>
       <p class="sub" style="${fs(t, B, 18)}">${esc(copy('sentence'))}</p>
-      <div class="acts">${acts === 'form' ? `<span class="field">${esc(fit(copy('label'), 22))}</span>${btn.html(fit(copy('action'), 16))}` : btn.html(fit(copy('action'), 16)) + (acts > 1 ? btn.ghost(fit(actions[0] || copy('label'), 16)) : '')}</div>
+      <div class="acts">${acts === 'form' && S?.form?.inside ? `<span class="fbox"><span class="ph">${esc(fit(copy('label'), 22))}</span>${btn.html(fit(copy('action'), 16))}</span>` : acts === 'form' ? `<span class="field">${esc(fit(copy('label'), 22))}</span>${btn.html(fit(copy('action'), 16))}` : btn.html(fit(copy('action'), 16)) + (acts > 1 ? btn.ghost(fit(actions[0] || copy('label'), 16)) : '')}</div>
     </div>`
   const nav = `<nav class="bar"><b class="logo">${esc(copy('brand'))}</b><span class="links">${links.map((l) => `<span>${esc(fit(l, 14))}</span>`).join('')}</span>${navBtn ? `<span class="nb">${esc(fit(copy('action'), 14))}</span>` : ''}</nav>`
-  const what = `${centred ? 'centred' : 'left-set'} headline${split ? `, ${split === 'r' ? 'picture right' : 'picture left'}` : picture ? { field: ', a dot-field horizon under it', object: ', the product open under it', window: ', a product window under it' }[kind] : ''}`
+  const what = `${centred ? 'centred' : 'left-set'} headline${built ? built.what : split ? `, ${split === 'r' ? 'picture right' : 'picture left'}` : picture ? { field: ', a dot-field horizon under it', object: ', the product open under it', window: ', a product window under it' }[kind] : ''}`
   return tpl('hero', `Hero · ${what}`, 880, 2, `<style>${BASE}
   ${btn.css}
   :host { background: ${paint}; }
+  ${built ? built.ground : ''}
   .bar { display: flex; align-items: center; gap: 22px; height: 52px; padding: 0 28px; border-bottom: 1px solid ${N?.line ? LINE : 'transparent'}; }
   .logo { font: 600 15px/1 var(--taste-display, var(--taste-sans)); letter-spacing: -0.01em; color: var(--taste-ink); }
   .links { display: flex; gap: 20px; font: 400 13px/1 var(--taste-sans); color: ${SOFT}; ${N?.items?.some((x) => x.side === 'centre') ? 'margin: 0 auto;' : 'margin-right: auto;'} }
@@ -120,9 +123,11 @@ export function hero(t) {
   h1 { margin: 0; color: var(--taste-ink); text-wrap: balance; max-width: 13em; }
   .sub { margin: 0; color: ${SOFT}; max-width: 32em; text-wrap: pretty; }
   .acts { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+  .fbox { display: inline-flex; align-items: center; gap: 8px; padding: 5px 5px 5px 14px; min-width: 300px; box-sizing: border-box; border-radius: ${S?.form?.r ? Math.round(S.form.r * 0.85) + 'px' : CTL_R}; border: ${S?.form?.border ? '1px solid ' + LINE : '0'}; background: color-mix(in oklab, var(--taste-ground) 92%, var(--taste-ink)); }
+  .fbox .ph { flex: 1; color: ${SOFT}; font: 400 14px/1.3 var(--taste-sans); white-space: nowrap; }
   .field { display: inline-flex; align-items: center; height: 40px; min-width: 200px; padding: 0 14px; box-sizing: border-box; border-radius: ${CTL_R}; border: 1px solid ${LINE}; background: var(--taste-ground); color: ${SOFT}; font: 400 14px/1 var(--taste-sans); }
   .art { position: relative; ${split ? 'height: 320px;' : 'height: 300px; margin-top: 40px;'} }
-  ${{ field: FIELD_CSS, object: OBJECT_CSS, window: WINDOW_CSS }[kind]}
+  ${built ? built.css : { field: FIELD_CSS, object: OBJECT_CSS, window: WINDOW_CSS }[kind]}
   ${RM}
 </style>
 ${nav}
@@ -150,6 +155,63 @@ const FIELD_CSS = `.art { overflow: hidden; margin-left: -44px; margin-right: -4
   .pl + .pl { background-image: radial-gradient(circle, color-mix(in oklab, var(--taste-ink) 55%, transparent) 0 0.9px, transparent 1.4px); background-size: 10px 10px; background-position: 5px 5px; opacity: .55; }
   .hz { position: absolute; left: 0; right: 0; top: 18%; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in oklab, ${ACC} 70%, transparent) 30%, color-mix(in oklab, ${ACC} 70%, transparent) 70%, transparent); }
   @keyframes drift { to { background-position: 0 100px; } }`
+/** the hero's picture as the outline measured it: an inset panel (or framed product) holding a product window, a deck or
+ * a run of pictures painted in the colours sampled from the real ones (photos get grain, patterned panels their marks),
+ * the strip of labelled numbers under it, and the dotted ground behind it all. null when the outline saw no picture. */
+export function builtHero(t, S) {
+  if (!S) return null
+  const P = S.place, D = S.items?.deck ? S.items : null
+  const looks = [...(D?.looks || []), ...(P?.looks || [])]
+  if (!P && !D) return null
+  const hexes = (pred) => looks.filter(pred).flatMap((l) => l.hex || []).filter((h) => { const c = parse(h); return c && chroma(c) > 0.025 })
+  const warm = [...new Set(hexes((l) => l.material === 'a photo'))]
+  const greys = [...new Set(looks.filter((l) => l.pattern || (l.names || []).every((n) => /grey|white|black/.test(n))).flatMap((l) => l.hex || []))]
+  const pat = S.pattern
+  const ground = pat?.kind === 'dots' ? `.stage { background-image: radial-gradient(circle, ${pat.c} ${Math.max(0.9, (pat.tile || 12) * 0.07).toFixed(2)}px, transparent ${Math.max(1.4, (pat.tile || 12) * 0.12).toFixed(2)}px); background-size: ${Math.round((pat.tile || 12) * 0.62)}px ${Math.round((pat.tile || 12) * 0.62)}px; }`
+    : pat?.kind === 'grid lines' ? `.stage { background-image: linear-gradient(${pat.c || LINE} 1px, transparent 1px), linear-gradient(90deg, ${pat.c || LINE} 1px, transparent 1px); background-size: ${Math.round((pat.tile || 24) * 0.62)}px ${Math.round((pat.tile || 24) * 0.62)}px; }` : ''
+  const strip = (S.strips || []).find((x) => x.at === 'under' && x.pairs >= 3)
+  const stripHtml = strip ? `<div class="tk">${Array.from({ length: 6 }, (_, i) => { const st = stats()[i % Math.max(1, stats().length)]; return `<span>${esc(fit(st?.[1] || copy('label'), 22))}<em>${esc(fit(st?.[0] || String([142, 96, 18][i % 3]), 8))}</em></span>` }).join('')}</div>` : ''
+  const stripCss = strip ? `.tk { position: absolute; left: -44px; right: -44px; bottom: 0; height: 30px; display: flex; align-items: center; gap: 22px; padding: 0 20px; border-top: 1px solid ${LINE}; background: var(--taste-ground); overflow: hidden; white-space: nowrap; font: 500 8px/1 var(--taste-sans); letter-spacing: .06em; text-transform: ${strip.label?.upper ? 'uppercase' : 'none'}; color: ${SOFT}; z-index: 3; }
+  .tk span { display: inline-flex; align-items: center; gap: 6px; } .tk em { font-style: normal; color: var(--taste-ink); padding: 3px 5px; border-radius: ${strip.chip?.r ?? 4}px; background: ${strip.chip ? 'color-mix(in oklab, var(--taste-ink) 6%, transparent)' : 'none'}; }` : ''
+  const grain = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")`
+  // one picture card: a sampled photo colour as a soft-lit texture, or a grey panel with its marks
+  const paintOf = (i) => {
+    if (warm.length && (i % 3 !== 2 || !greys.length)) { const a = warm[i % warm.length], b = warm[(i + 1) % warm.length]; return `background: ${grain}, radial-gradient(120% 90% at 28% 18%, color-mix(in oklab, ${a} 70%, #fff), transparent 62%), linear-gradient(155deg, ${a}, color-mix(in oklab, ${b} 75%, #000)); background-blend-mode: overlay, normal, normal;` }
+    const g = greys[i % Math.max(1, greys.length)] || '#9a9a9a'
+    return `background: repeating-linear-gradient(45deg, color-mix(in oklab, ${g} 80%, #fff) 0 2px, transparent 2px 9px), ${g};`
+  }
+  let html = '', css = '', what = ''
+  if (D || P?.run) {
+    // a row of picture cards off both edges, the middle one forward, a white UI card laid on the front one
+    const n = 7
+    // (paints go in the stylesheet: the grain's data URL holds quotes an inline style attribute cannot)
+    html = `<div class="dk">${Array.from({ length: n }, (_, i) => `<i${i === 3 ? ' class="f"' : ''}>${i === 3 && (D?.inner?.ui || D) ? `<b><s></s><s></s><s></s></b>` : ''}</i>`).join('')}</div>`
+    css = `.art { overflow: hidden; margin-left: -44px; margin-right: -44px; }
+  ${Array.from({ length: n }, (_, i) => `.dk i:nth-child(${i + 1}) { ${paintOf(i)} }`).join('\n  ')}
+  .dk { position: absolute; left: 50%; top: 18px; display: flex; gap: 14px; align-items: center; translate: -50% 0; }
+  .dk i { position: relative; width: 170px; height: 116px; flex: none; border-radius: ${D?.r ? Math.min(D.r, 12) + 'px' : '4px'}; overflow: hidden; scale: .82; box-shadow: 0 10px 24px -16px rgba(0,0,0,.45); }
+  .dk i.f { width: 250px; height: 168px; scale: 1; z-index: 1; }
+  .dk b { position: absolute; left: 16%; top: 22%; width: 60%; padding: 9px; border-radius: 8px; background: rgba(255,255,255,.95); display: grid; gap: 5px; box-shadow: 0 6px 12px -6px rgba(0,0,0,.3); }
+  .dk s { height: 5px; border-radius: 3px; background: color-mix(in oklab, var(--taste-ink) 22%, transparent); } .dk s:first-child { width: 70%; background: color-mix(in oklab, var(--taste-ink) 55%, transparent); } .dk s:last-child { width: 45%; }
+  ${stripCss}`
+    what = `, ${D ? 'a deck of picture cards' : 'a run of pictures'} under it${warm.length ? ' in the sampled photo colours' : ''}${strip ? ', the number strip below' : ''}`
+  } else {
+    // an inset panel (or the framed picture itself) holding the product
+    const pn = P.panel, r = Math.min(16, Math.round((pn?.r || P.r || 8) * 0.8))
+    const fill = pn?.bg ? asVar(t, pn.bg) : TILE
+    const photo = warm.length && !looks.some((l) => /interface/.test(l.material))
+    html = `<div class="pn">${photo ? '' : windowArt()}</div>`
+    css = `.pn { position: absolute; left: 0; right: 0; top: 0; bottom: ${strip ? '30px' : '-1px'}; border-radius: ${r}px ${r}px ${strip ? `${r}px ${r}px` : '0 0'}; background: ${fill}; ${pn?.border ? `box-shadow: inset 0 0 0 1px ${LINE};` : ''} overflow: hidden; padding: ${pn ? '20px 20px 0' : '0'}; box-sizing: border-box; }
+  ${photo ? `.pn { ${paintOf(0)} }` : ''}
+  .pn .win { position: relative; left: auto; right: auto; top: auto; bottom: auto; height: calc(100% + 1px); ${pn ? '' : 'border-radius: 0;'} }
+  ${WINDOW_CSS}
+  ${stripCss}`
+    what = `, ${pn ? 'the product in an inset panel' : photo ? 'a photo panel' : 'the product framed'} under it${strip ? ', the number strip below' : ''}`
+  }
+  if (pat) what = `, on a ${pat.kind === 'dots' ? 'dotted' : 'patterned'} ground` + what
+  return { html: html + stripHtml, css, ground, what }
+}
+
 const fieldArt = () => '<div class="fd"><div class="pl"></div><div class="pl"></div></div><div class="hz"></div>'
 const windowArt = () => `<div class="win"><div class="side"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="main"><div class="head"><i></i><s></s></div>${'<div class="row"><b></b><i></i><i></i><i></i></div>'.repeat(7)}</div></div>`
 
@@ -289,9 +351,12 @@ export function swatch(t) {
   const darkest = [...P].sort((a, b) => light(a.rgb) - light(b.rgb))[0], lightest = [...P].sort((a, b) => light(b.rgb) - light(a.rgb)).find((c) => c !== g) || P[0]
   const acc = P.find((c) => /accent/.test(c.role)) || P.find((c) => !isGrey(c) && c !== g)
   // finishes: a dark one, a light one, then the accent; each named by Copy
-  const fins = [darkest, lightest, acc].filter(Boolean).filter((c, i, a) => a.indexOf(c) === i).slice(0, Math.max(2, names.length)).map((c) => `var(--taste-${c.role})`)
+  const finC = [darkest, lightest, acc].filter(Boolean).filter((c, i, a) => a.indexOf(c) === i).slice(0, Math.max(2, names.length))
+  const fins = finC.map((c) => `var(--taste-${c.role})`)
   const B = pick(t, 'small', 'body')
   const n = fins.length
+  // phones only for a site that sells devices; anyone else gets a picker of the names over a panel in that finish
+  if (!t.profile?.outline?.devices) return namePicker(t, names, finC, B)
   return tpl('swatch', `Swatch · ${names.slice(0, 2).join(' and ')} finish picker`, 560, 3, `<style>${BASE}
   .w { padding: 30px 28px 26px; display: grid; justify-items: center; }
   input { position: absolute; opacity: 0; pointer-events: none; }
@@ -318,6 +383,42 @@ export function swatch(t) {
 <div class="stage" aria-hidden="true"><div class="d l"></div><div class="d m"></div><div class="d r"></div></div>
 <div class="dots">${fins.map((_, i) => `<label for="f${i}"></label>`).join('')}</div>
 <div class="nm">${fins.map((_, i) => `<span>${esc(names[i] || '')}</span>`).join('')}</div></div>`, n ? '' : '')
+}
+
+/** the picker for a site that sells no devices: a segmented control of the Copy names, and under it a panel in the
+ * picked finish (a stat, three rows, the button), the way a plan or view switch sits on an interface page */
+function namePicker(t, names, finC, B) {
+  // each name on the finish it says (Ink on the dark one, Paper on the light one), the rest in order
+  const by = (c) => light(c.rgb)
+  const dark0 = [...finC].sort((a, b) => by(a) - by(b))[0], light0 = [...finC].sort((a, b) => by(b) - by(a))[0]
+  const said = (nm) => (/ink|black|night|dark|carbon|graphite|onyx|midnight|charcoal|coal/i.test(nm) ? dark0 : /paper|white|snow|light|chalk|bone|ivory|cloud|linen|plain/i.test(nm) ? light0 : null)
+  const fins = [], left = [...finC]
+  for (const nm of names.slice(0, finC.length)) { const c = said(nm); if (c && left.includes(c)) { fins.push(c); left.splice(left.indexOf(c), 1) } else fins.push(null) }
+  for (let i = 0; i < finC.length; i++) if (!fins[i]) fins[i] = left.shift() || finC[i]
+  const btn = primaryBtn(t), D = pick(t, 'heading', 'title', 'display'), stats = copyList('stats')
+  const opts = fins.map((c, i) => ({ f: `var(--taste-${c.role})`, ink: light(c.rgb) < 0.6 ? 'var(--taste-ground)' : 'var(--taste-ink)', acc: /accent/.test(c.role), name: names[i] || ['One', 'Two', 'Three'][i] }))
+  const figure = (i) => (stats[i] || '').split(':')[0].trim() || ['142', '$2.4M', '96%'][i]
+  const caption = (i) => (stats[i] || '').split(':').slice(1).join(':').trim() || copy('label')
+  return tpl('swatch', `Swatch · ${opts.map((o) => o.name).slice(0, 3).join(', ')} picker`, 560, 3, `<style>${BASE}
+  ${btn.css}
+  .w { padding: 26px 28px 28px; display: grid; gap: 18px; }
+  input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg { display: inline-flex; justify-self: start; padding: 3px; gap: 2px; border-radius: calc(${CTL_R} + 3px); background: ${TILE}; box-shadow: inset 0 0 0 1px ${LINE}; }
+  .seg label { padding: 7px 14px; border-radius: ${CTL_R}; cursor: pointer; color: ${SOFT}; ${fontCss(t, B, B && B.size > 13 ? 13 / B.size : 1)} line-height: 1.3; font-weight: 500; white-space: nowrap; }
+  ${opts.map((o, i) => `#p${i}:checked ~ .seg label[for=p${i}] { background: var(--taste-ground); color: var(--taste-ink); box-shadow: 0 0 0 1px ${LINE}, 0 1px 2px rgba(0,0,0,.06); }
+  #p${i}:focus-visible ~ .seg label[for=p${i}] { outline: 2px solid ${ACC}; outline-offset: 2px; }
+  #p${i}:checked ~ .pv { --fin: ${o.f}; color: ${o.ink}; }${o.acc ? `\n  #p${i}:checked ~ .pv .b1 { background: var(--taste-ink); color: var(--taste-ground); border-color: transparent; }` : ''}
+  #p${i}:checked ~ .pv .v${i} { display: block; }`).join('\n  ')}
+  .pv { border-radius: ${CARD_R}; padding: 22px; min-height: 196px; box-sizing: border-box; background: var(--fin); color: var(--taste-ink); box-shadow: inset 0 0 0 1px ${LINE}; transition: background .25s; display: grid; gap: 14px; align-content: start; }
+  .pv .k { ${fontCss(t, D, D ? Math.min(1, 34 / D.size) : 1)} line-height: 1.2; color: inherit; display: none; }
+  .pv .c { font: 400 12px/1.4 var(--taste-sans); opacity: .7; display: none; margin-top: -8px; }
+  .pv .rows { display: grid; gap: 7px; }
+  .pv .rows i { height: 7px; border-radius: 4px; background: currentColor; opacity: .16; } .pv .rows i:nth-child(2) { width: 78%; } .pv .rows i:nth-child(3) { width: 56%; }
+  ${RM}
+</style>
+<div class="w">${opts.map((o, i) => `<input type="radio" name="pk" id="p${i}"${fins[i] === light0 ? ' checked' : ''}>`).join('')}
+<div class="seg" role="radiogroup">${opts.map((o, i) => `<label for="p${i}">${esc(fit(o.name, 14))}</label>`).join('')}</div>
+<div class="pv">${opts.map((_, i) => `<div class="k v${i}">${esc(figure(i))}</div>`).join('')}${opts.map((_, i) => `<div class="c v${i}">${esc(fit(caption(i), 40))}</div>`).join('')}<div class="rows"><i></i><i></i><i></i></div><div>${btn.html(fit(copy('action'), 16))}</div></div></div>`)
 }
 
 /* ---------- List: checked rows ---------- */
