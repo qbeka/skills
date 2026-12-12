@@ -8,10 +8,22 @@ description: "Build UI in the midnight ledger taste (precise and nocturnal; near
 Measured from linear.app. Before writing UI:
 1. Paste tokens.css (or the :root block below and its Load link) into the global stylesheet, or use tailwind.config.js.
 2. Set every text style from the Type table, every colour from a token, every duration and curve from Motion.
-3. Hold each Rule and Avoid. Where this file is silent, choose the plainer option that keeps its numbers.
-4. Never bring in a source's name, words, logo or pictures.
+3. Compose pages like the Page outline: its top bar, its order of sections, how each one is painted, aligned and boxed.
+4. Hold each Rule and Avoid. Where this file is silent, choose the plainer option that keeps its numbers.
+5. Never bring in a source's name, words, logo or pictures.
 
 Feels: precise and nocturnal; near-black ground, two inks, light-lifted panels and motion that settles rather than bounces
+
+## Rules
+- Headings come in two inks: the claim in #f7f8f8, its follow-on in #8a8f98, same size and weight
+- Headings at weight 590 with slight negative tracking, 44px at most; body 18/28 at 400 in ink-soft; nothing bolder
+- Panels are lifted by a 1px rgba(255,255,255,.08) line on #101112 with 20px radius, never by shadow or glow
+- Controls are pills: primary #f7f8f8 with ground-coloured text, secondary a 1px line; 100ms ease on hover
+- Eyebrows are 12px mono caps at ink-soft, about 1 per section, set above the heading
+- Content fades in at 700ms cubic-bezier(.455,.03,.515,.955), 200ms apart, top to bottom
+
+## Avoid
+Colour beyond tiny status marks, gradients, glows, drop shadows, square buttons, centred hero copy, bold
 
 ## Tokens
 ```css
@@ -64,20 +76,19 @@ Load: `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Int
 - Scroll: y 40 → 0 on a CSS scroll timeline
 - Loop: fades in, 1000ms ease on opacity, runs on its own
 
-## Rules
-- Headings come in two inks: the claim in #f7f8f8, its follow-on in #8a8f98, same size and weight
-- Headings at weight 590 with slight negative tracking, 44px at most; body 18/28 at 400 in ink-soft; nothing bolder
-- Panels are lifted by a 1px rgba(255,255,255,.08) line on #101112 with 20px radius, never by shadow or glow
-- Controls are pills: primary #f7f8f8 with ground-coloured text, secondary a 1px line; 100ms ease on hover
-- Eyebrows are 12px mono caps at ink-soft, about 1 per section, set above the heading
-- Content fades in at 700ms cubic-bezier(.455,.03,.515,.955), 200ms apart, top to bottom
-
-## Avoid
-Colour beyond tiny status marks, gradients, glows, drop shadows, square buttons, centred hero copy, bold
-
 ## Copy
+- brand: Lantern
 - headline: Ship the quiet release
 - title: Every issue in its lane
 - sentence: Triage, sprints and notes line up before the first standup of the week.
 - action: Open sprint
 - label: Backlog
+- actions: Book a walkthrough; Changelog
+- eyebrow: Teams run Lantern for
+- intro: Lantern keeps the week legible. **Triage takes minutes**, sprints close when they should and **every note stays** with the issue it explains.
+- chips: Issues; Sprints; Notes; Insights
+- stats: 4×: faster triage; 40ms: to open any issue; 9K: teams on Lantern; 99.99%: uptime last year
+- list: Keyboard first, mouse optional; Sprints that roll over on their own; Notes threaded with the issue; Sync with your repo in one step
+- names: Midnight; Slate; Signal
+- products: Lantern Plan: Roadmaps that stay true to the work underneath; Lantern Notes: Specs and decisions beside the issue
+- dialog: Invite your team.; Work email; ada@northbeam.dev; They join as members.; Member = Free | Admin = Billing | Guest = One project

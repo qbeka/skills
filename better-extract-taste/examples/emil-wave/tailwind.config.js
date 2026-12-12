@@ -49,7 +49,8 @@ export default {
         "enter": "550ms"
       },
       "transitionTimingFunction": {
-        "enter": "var(--taste-spring)"
+        "enter": "var(--taste-spring)",
+        "spring": "linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1)"
       }
     }
   }

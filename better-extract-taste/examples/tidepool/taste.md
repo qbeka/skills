@@ -72,9 +72,19 @@ Load: `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fra
 Gradients on text, pill buttons, grey cards on grey, any move longer than 900ms
 
 ## Copy
-Lines in this taste's voice for the canvas pieces, never a source's words.
+Lines in this taste's voice for the board's tiles, about an invented brand, never a source's words. Lists split with ;.
+- brand: Tidepool
 - headline: Charts for calm water
 - title: Plans that hold in rough weather
 - sentence: Each release lands quietly, with notes kept beside the work for whoever sails next.
 - action: Plot a course
 - label: Logbook
+- actions: Read the log; All charts
+- eyebrow: Crews use Tidepool for
+- intro: A good plan reads like a chart. Tidepool keeps **every decision on the map** and the notes **beside the work**, so the next crew can sail without asking.
+- chips: Charts; Logbook; Tides; Crew
+- stats: 14: harbours charted; 3 min: to plot a course; 98%: plans kept on time; 6: crews aboard
+- list: Notes pinned to the step they explain; Plans that bend without breaking; One log for every release; A calm view of what is next
+- names: Harbour; Kelp; Sand
+- products: Tidepool Charts: Plans drawn as routes, not lists; Tidepool Log: Release notes written as you go
+- dialog: Plot a new course.; Destination; Spring release; The crew sees it when you save.; Calm = 2 weeks | Brisk = 1 week | Storm = 3 days

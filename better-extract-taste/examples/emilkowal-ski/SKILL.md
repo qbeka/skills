@@ -8,10 +8,21 @@ description: "Build UI in the quiet notebook taste (quiet and literate; one narr
 Measured from emilkowal.ski. Before writing UI:
 1. Paste tokens.css (or the :root block below and its Load link) into the global stylesheet, or use tailwind.config.js.
 2. Set every text style from the Type table, every colour from a token, every duration and curve from Motion.
-3. Hold each Rule and Avoid. Where this file is silent, choose the plainer option that keeps its numbers.
-4. Never bring in a source's name, words, logo or pictures.
+3. Compose pages like the Page outline: its top bar, its order of sections, how each one is painted, aligned and boxed.
+4. Hold each Rule and Avoid. Where this file is silent, choose the plainer option that keeps its numbers.
+5. Never bring in a source's name, words, logo or pictures.
 
 Feels: quiet and literate; one narrow column of 16px text, two greys and almost nothing else
+
+## Rules
+- Every line is 16/24; hierarchy comes from ink (#21201c titles, #63635e text), never from size or weight above 500
+- One left-aligned column 692px wide, centred in the page; nothing breaks out of it, not even media
+- Sections sit about 6× the 24px line apart; a title and its one-line description stack with 0 gap
+- Links are underlined in --taste-line, 1px, with the text in ink; hover changes nothing but the cursor
+- The page fades in once in 550ms on the spring; no stagger, no movement on scroll
+
+## Avoid
+Cards, borders around content, icons, images in the flow, colour, bold, centred text, hover motion
 
 ## Tokens
 ```css
@@ -47,19 +58,19 @@ Load: `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Int
 ## Motion
 - Enter: 550ms spring (--taste-spring), fade (exact)
 
-## Rules
-- Every line is 16/24; hierarchy comes from ink (#21201c titles, #63635e text), never from size or weight above 500
-- One left-aligned column 692px wide, centred in the page; nothing breaks out of it, not even media
-- Sections sit about 6× the 24px line apart; a title and its one-line description stack with 0 gap
-- Links are underlined in --taste-line, 1px, with the text in ink; hover changes nothing but the cursor
-- The page fades in once in 550ms on the spring; no stagger, no movement on scroll
-
-## Avoid
-Cards, borders around content, icons, images in the flow, colour, bold, centred text, hover motion
-
 ## Copy
+- brand: Margin
 - headline: Notes on small details
 - title: Why the drawer feels heavy
 - sentence: A short essay about easing, written slowly and read in one sitting.
 - action: Read it
 - label: Essay
+- actions: Subscribe; All notes
+- eyebrow: Recent writing
+- intro: I write about the parts of an interface you feel before you see. **Easing, timing and weight** decide whether a drawer **feels heavy or kind**.
+- chips: Easing; Springs; Drawers; Toasts
+- stats: 24: essays so far; 6 min: average read; 2: posts a month; 1: column of text
+- list: Every essay fits one sitting; Demos you can drag yourself; No tracking and no pop-ups; Notes at the end, not in the way
+- names: Graphite; Paper; Ink
+- products: Margin Notes: Short essays on interface craft; Margin Course: A slow course on motion that feels right
+- dialog: Get new essays.; Email; you@inbox.com; One email per essay, nothing else.; Essays = Monthly | Course news = Rarely

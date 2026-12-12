@@ -48,9 +48,19 @@ Load: `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Int
 Cards, borders around content, icons, images in the flow, colour, bold, centred text, hover motion
 
 ## Copy
-Lines in this taste's voice for the canvas pieces, never a source's words.
+Lines in this taste's voice for the board's tiles, about an invented brand, never a source's words. Lists split with ;.
+- brand: Margin
 - headline: Notes on small details
 - title: Why the drawer feels heavy
 - sentence: A short essay about easing, written slowly and read in one sitting.
 - action: Read it
 - label: Essay
+- actions: Subscribe; All notes
+- eyebrow: Recent writing
+- intro: I write about the parts of an interface you feel before you see. **Easing, timing and weight** decide whether a drawer **feels heavy or kind**.
+- chips: Easing; Springs; Drawers; Toasts
+- stats: 24: essays so far; 6 min: average read; 2: posts a month; 1: column of text
+- list: Every essay fits one sitting; Demos you can drag yourself; No tracking and no pop-ups; Notes at the end, not in the way
+- names: Graphite; Paper; Ink
+- products: Margin Notes: Short essays on interface craft; Margin Course: A slow course on motion that feels right
+- dialog: Get new essays.; Email; you@inbox.com; One email per essay, nothing else.; Essays = Monthly | Course news = Rarely

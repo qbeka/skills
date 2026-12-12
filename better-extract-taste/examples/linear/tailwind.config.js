@@ -81,6 +81,9 @@ export default {
         "measure": "1250px"
       },
       "transitionDuration": {
+        "moment-1": "1600ms",
+        "moment-2": "1000ms",
+        "stagger": "200ms",
         "DEFAULT": "100ms",
         "enter": "700ms"
       },

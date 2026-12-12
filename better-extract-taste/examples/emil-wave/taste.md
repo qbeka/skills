@@ -51,9 +51,19 @@ Load: `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Int
 Gradients, bold, shadows, a second blue field, icons, centred text, wide layouts
 
 ## Copy
-Lines in this taste's voice for the canvas pieces, never a source's words.
+Lines in this taste's voice for the board's tiles, about an invented brand, never a source's words. Lists split with ;.
+- brand: Folio
 - headline: Letters with a print inside
 - title: A column that keeps its margins
 - sentence: Two greys carry the words and the blue only arrives for one thing.
 - action: Keep reading
 - label: Folio
+- actions: Subscribe; All letters
+- eyebrow: Recent letters
+- intro: Each letter is one column of text with **one print tucked inside**. The greys carry the words and **the blue arrives once**.
+- chips: Letters; Prints; Margins; Notes
+- stats: 18: letters sent; 1: print in each; 5 min: to read; 2: greys
+- list: One column, wide margins; One print per letter; Sent on the first of the month; No tracking pixels
+- names: Prussian; Graphite; Paper
+- products: Folio Letters: A monthly letter with a print inside; Folio Prints: The prints alone, on heavy paper
+- dialog: Get the letters.; Email; you@inbox.com; One letter a month.; Letters = Monthly | Prints = Quarterly

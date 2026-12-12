@@ -66,9 +66,19 @@ Load: `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Int
 Colour beyond tiny status marks, gradients, glows, drop shadows, square buttons, centred hero copy, bold
 
 ## Copy
-Lines in this taste's voice for the canvas pieces, never a source's words.
+Lines in this taste's voice for the board's tiles, about an invented brand, never a source's words. Lists split with ;.
+- brand: Lantern
 - headline: Ship the quiet release
 - title: Every issue in its lane
 - sentence: Triage, sprints and notes line up before the first standup of the week.
 - action: Open sprint
 - label: Backlog
+- actions: Book a walkthrough; Changelog
+- eyebrow: Teams run Lantern for
+- intro: Lantern keeps the week legible. **Triage takes minutes**, sprints close when they should and **every note stays** with the issue it explains.
+- chips: Issues; Sprints; Notes; Insights
+- stats: 4×: faster triage; 40ms: to open any issue; 9K: teams on Lantern; 99.99%: uptime last year
+- list: Keyboard first, mouse optional; Sprints that roll over on their own; Notes threaded with the issue; Sync with your repo in one step
+- names: Midnight; Slate; Signal
+- products: Lantern Plan: Roadmaps that stay true to the work underneath; Lantern Notes: Specs and decisions beside the issue
+- dialog: Invite your team.; Work email; ada@northbeam.dev; They join as members.; Member = Free | Admin = Billing | Guest = One project

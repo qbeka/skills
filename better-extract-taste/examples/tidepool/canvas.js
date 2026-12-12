@@ -12,37 +12,42 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches && !FILM
   window.taste = { setup: (id, fn) => setups.set(String(id), fn) }
 
+  // the board: a flat grey ground (near-black for a dark taste), square tiles, a grey "Kind · descriptor" caption with a ⠿ handle
+  // above each one, and the zoom control in the bottom-right corner
   const CSS = `
-:root{--cv:#ffffff;--cv-ink:rgba(20,20,18,.52);--cv-ink-2:#161614;--cv-line:rgba(20,20,18,.08);--cv-panel:rgba(252,252,251,.86);--cv-shadow:0 0 0 1px rgba(20,20,18,.06),0 1px 2px rgba(20,20,18,.04),0 12px 32px -18px rgba(20,20,18,.18)}
-body[data-theme=dark]{--cv:#0e0e0f;--cv-ink:rgba(237,237,235,.45);--cv-ink-2:#ededeb;--cv-line:rgba(255,255,255,.08);--cv-panel:rgba(24,24,26,.84);--cv-shadow:0 0 0 1px rgba(255,255,255,.07),0 12px 32px -18px rgba(0,0,0,.6)}
+:root{--cv:#e9e9eb;--cv-cap:#6e6e73;--cv-ink-2:#1d1d1f;--cv-line:rgba(0,0,0,.07);--cv-tile:0 0 0 1px rgba(0,0,0,.035);--cv-panel:#fdfdfd;--cv-panel-line:rgba(0,0,0,.08);--cv-hover:rgba(0,0,0,.05);--cv-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px -6px rgba(0,0,0,.12)}
+body[data-theme=dark]{--cv:#141414;--cv-cap:#8a8a8e;--cv-ink-2:#ededed;--cv-line:rgba(255,255,255,.08);--cv-tile:0 0 0 1px #262626;--cv-panel:#1b1b1b;--cv-panel-line:rgba(255,255,255,.09);--cv-hover:rgba(255,255,255,.07);--cv-shadow:0 4px 14px -6px rgba(0,0,0,.6)}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
-body{background:var(--cv);color:var(--cv-ink);font:500 12px/16px Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:var(--cv);color:var(--cv-cap);font:400 13px/16px Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 .cv-vp{position:fixed;inset:0;overflow:hidden;touch-action:none;outline:none;cursor:default}
-.cv-world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.cv-world{position:absolute;left:0;top:0;transform-origin:0 0}
+.cv-world.cv-moving{will-change:transform}
 .cv-item{position:absolute;left:0;top:0}
-.cv-label{position:absolute;left:0;bottom:100%;display:flex;align-items:baseline;gap:10px;padding-bottom:12px;white-space:nowrap;transform-origin:0 100%;transform:scale(var(--inv,1));max-width:calc(var(--w) / var(--inv,1));cursor:grab;user-select:none;-webkit-user-select:none}
+.cv-item.cv-lift{z-index:2}
+.cv-item.cv-lift .cv-frame{box-shadow:var(--cv-tile),0 18px 40px -18px rgba(0,0,0,.35)}
+.cv-label{position:absolute;left:0;bottom:100%;display:flex;align-items:center;gap:8px;padding-bottom:9px;white-space:nowrap;transform-origin:0 100%;transform:scale(var(--inv,1));max-width:calc(var(--w) / var(--inv,1));cursor:grab;user-select:none;-webkit-user-select:none;outline:none}
 .cv-label:active{cursor:grabbing}
-.cv-name{color:var(--cv-ink-2);opacity:.82;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.005em;transition:opacity 140ms}
-.cv-label:hover .cv-name{opacity:1}
+.cv-name{color:var(--cv-cap);overflow:hidden;text-overflow:ellipsis;min-width:0;letter-spacing:-.003em}
+.cv-name b{font-weight:400;color:var(--cv-cap)}
+.cv-grip{flex:none;width:8px;height:12px;color:var(--cv-cap);opacity:.75;transition:opacity 140ms}
+.cv-label:hover .cv-grip{opacity:1}
 .cv-world.cv-tiny .cv-label{opacity:0;pointer-events:none}
-.cv-name[data-copied]::after{content:"Copied";margin-left:10px;color:var(--cv-ink);font-weight:500}
-.cv-frame{position:relative;border-radius:12px;overflow:hidden;box-shadow:var(--cv-shadow);background:#fff;container-type:inline-size}
+.cv-name[data-copied]::after{content:" · copied";color:var(--cv-cap)}
+.cv-frame{position:relative;overflow:hidden;box-shadow:var(--cv-tile);background:#fff;container-type:inline-size}
 .cv-frame>div{min-height:24px}
-.cv-hud{position:fixed;left:20px;top:18px;display:flex;align-items:baseline;gap:12px;z-index:3;pointer-events:none}
-.cv-hud b{font-weight:600;color:var(--cv-ink-2);font-size:13px;letter-spacing:-.01em}
-.cv-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;border-radius:12px;background:var(--cv-panel);box-shadow:var(--cv-shadow);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);z-index:3}
-.cv-bar button{all:unset;box-sizing:border-box;height:28px;min-width:30px;padding:0 9px;border-radius:8px;text-align:center;font:500 12px/28px Inter,ui-sans-serif,system-ui,sans-serif;color:var(--cv-ink-2);font-variant-numeric:tabular-nums;cursor:default;transition:background-color 120ms}
-.cv-bar button:hover{background:var(--cv-line)}
-.cv-bar button:focus-visible,.cv-label:focus-visible{outline:2px solid #3b82f6;outline-offset:2px;border-radius:6px}
-.cv-bar i{width:1px;height:16px;background:var(--cv-line);margin:0 3px}
-body.cv-film .cv-bar,body.cv-film .cv-hud{display:none}
+.cv-bar{position:fixed;right:16px;bottom:16px;display:flex;align-items:center;gap:0;padding:3px 4px;border-radius:10px;background:var(--cv-panel);box-shadow:0 0 0 1px var(--cv-panel-line),var(--cv-shadow);z-index:3}
+.cv-bar button{all:unset;box-sizing:border-box;height:26px;min-width:28px;padding:0 9px;border-radius:7px;text-align:center;font:400 12px/26px Inter,ui-sans-serif,system-ui,sans-serif;color:var(--cv-ink-2);font-variant-numeric:tabular-nums;cursor:default;transition:background-color 120ms}
+.cv-bar button.cv-pct{min-width:52px}
+.cv-bar button:hover{background:var(--cv-hover)}
+.cv-bar button:focus-visible,.cv-label:focus-visible .cv-name{outline:2px solid #3b82f6;outline-offset:2px;border-radius:6px}
+body.cv-film .cv-bar{display:none}
 body.cv-film,body.cv-film *{cursor:none!important}
-.cv-mix{position:fixed;right:18px;top:14px;z-index:3;display:grid;gap:8px;padding:10px 12px;border-radius:12px;background:var(--cv-panel);box-shadow:var(--cv-shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--cv-ink-2);font-variant-numeric:tabular-nums}
+.cv-mix{position:fixed;right:16px;top:14px;z-index:3;display:grid;gap:8px;padding:10px 12px;border-radius:10px;background:var(--cv-panel);box-shadow:0 0 0 1px var(--cv-panel-line),var(--cv-shadow);color:var(--cv-ink-2);font-variant-numeric:tabular-nums}
 .cv-mix label{display:flex;align-items:center;gap:10px}
 .cv-mix input{width:140px;accent-color:var(--cv-ink-2)}
-.cv-mix-map{display:grid;gap:3px;max-width:320px;color:var(--cv-ink)}
-.cv-mix-map b{font-weight:600;color:var(--cv-ink-2)}
-body.cv-film .cv-mix{display:none}
+.cv-mix-map{display:grid;gap:3px;max-width:320px;color:var(--cv-cap)}
+.cv-mix-map b{font-weight:500;color:var(--cv-ink-2)}
+body.cv-film .cv-mix,body.cv-embed .cv-mix{display:none}
 .cv-sr{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}`
 
   const style = document.createElement('style')
@@ -137,6 +142,12 @@ body.cv-film .cv-mix{display:none}
         list.push(an)
       } catch (e) { console.warn('taste: bad keyframes', e) }
     }
+    // replay: every loop in the tile starts again from its first frame
+    const again = root.querySelector('.replay')
+    if (again) {
+      if (!list.length) again.hidden = true
+      again.addEventListener('click', () => list.forEach((a) => { a.currentTime = 0; a.play() }))
+    }
     const btn = root.querySelector('.pause')
     if (btn) {
       if (reduce || !list.length) btn.hidden = true
@@ -160,11 +171,11 @@ body.cv-film .cv-mix{display:none}
 
   /* ---------- canvas ---------- */
   function start(tpls, data) {
-    const key = 'taste-canvas:v1:' + location.pathname
+    const key = 'taste-canvas:v2:' + location.pathname
     let saved = {}
     try { saved = JSON.parse(localStorage.getItem(key) || '{}') || {} } catch {}
     if (FILM) saved = {}
-    const items = tpls.filter((t, i, a) => t.id && a.findIndex((x) => x.id === t.id) === i).map((tpl, i) => ({ tpl, id: tpl.id, name: tpl.dataset.name, w: Math.max(120, Math.min(4000, +tpl.dataset.w || 640)), col: +tpl.dataset.col || 0, n: i + 1, x: 0, y: 0, h: 0 }))
+    const items = tpls.filter((t, i, a) => t.id && a.findIndex((x) => x.id === t.id) === i && !(t.id === 'signature' && /TODO/.test(t.dataset.name || ''))).map((tpl, i) => ({ tpl, id: tpl.id, name: tpl.dataset.name, w: Math.max(120, Math.min(4000, +tpl.dataset.w || 640)), col: +tpl.dataset.col || 0, n: i + 1, x: 0, y: 0, h: 0 }))
     const vp = el('div', 'cv-vp'), world = el('div', 'cv-world')
     vp.tabIndex = 0
     vp.setAttribute('aria-label', 'Taste canvas. Drag or scroll to pan, Command-scroll or pinch to zoom, 1 fits, 0 resets.')
@@ -177,9 +188,10 @@ body.cv-film .cv-mix{display:none}
       item.setAttribute('aria-label', it.name)
       item.dataset.id = it.id
       label.tabIndex = 0
-      label.title = 'Click to copy, drag to move'
-      label.innerHTML = `<span class="cv-name"></span>`
-      label.lastChild.textContent = it.name
+      label.title = 'Drag to move, click to copy the name'
+      // "Kind · descriptor", then the grip
+      label.innerHTML = `<span class="cv-name"></span><svg class="cv-grip" viewBox="0 0 8 12" aria-hidden="true"><g fill="currentColor"><circle cx="1.6" cy="1.6" r="1.25"/><circle cx="6.4" cy="1.6" r="1.25"/><circle cx="1.6" cy="6" r="1.25"/><circle cx="6.4" cy="6" r="1.25"/><circle cx="1.6" cy="10.4" r="1.25"/><circle cx="6.4" cy="10.4" r="1.25"/></g></svg>`
+      label.firstChild.textContent = it.name
       frame.style.width = it.w + 'px'
       if (it.tpl.dataset.h) frame.style.height = it.tpl.dataset.h + 'px'
       frame.append(host)
@@ -189,47 +201,46 @@ body.cv-film .cv-mix{display:none}
       Object.assign(it, mount(host, it.tpl))
       grab(it)
     }
-    // HUD and controls
-    if (data.name) {
-      const hud = el('div', 'cv-hud')
-      hud.innerHTML = '<b></b><span></span>'
-      hud.firstChild.textContent = data.name
-      hud.lastChild.textContent = (data.refs || []).map((r) => host(r.ref) + (data.refs.length > 1 ? ' ' + r.w + '%' : '')).join('  ·  ')
-      document.body.append(hud)
-    }
+    // the board names nothing itself (the brief tile does); controls sit in the corner
+    if (data.name) document.title = document.title || data.name
+    if (Q.get('embed') === '1') document.body.classList.add('cv-embed')
+    // a page around the board (the examples report) re-times entrances after it changes the tokens
+    window.taste.retune = () => { for (const it of items) if (it.root?.querySelector?.('[data-anim*="enter"]')) { it.anims.forEach((a) => a.cancel()); it.anims = play(it.root) } }
     if (data.facets && window.tasteAssign && (data.refs || []).length === 2 && !FILM) mixer(data, items)
     const bar = el('div', 'cv-bar')
     bar.setAttribute('role', 'toolbar')
     const b = (t, label, fn) => { const x = el('button'); x.type = 'button'; x.textContent = t; x.setAttribute('aria-label', label); x.title = label; x.onclick = fn; bar.append(x); return x }
     b('−', 'Zoom out', () => zoomBy(1 / 1.25, true))
     const pctBtn = b('100%', 'Zoom to 100%', () => zoomTo(1, true))
+    pctBtn.classList.add('cv-pct')
     b('+', 'Zoom in', () => zoomBy(1.25, true))
-    bar.append(el('i'))
     b('Fit', 'Fit everything', () => fit(true))
+    b('Reset', 'Put every tile back and fit', () => reset())
     document.body.append(bar)
     if (FILM) document.body.classList.add('cv-film')
 
-    /* layout: columns by data-col, each stacked from measured heights; pieces moved by hand keep their spot */
-    const GX = 120, GY = 88
+    /* layout: tiles flow in reading order (data-col groups them, then the page order) into loose columns about as tall as
+       the screen is wide for them, so Fit shows one balanced board; tiles moved by hand keep their spot until Reset */
+    const GX = 96, GY = 104
     function layout() {
       for (const it of items) it.h = it.frame.offsetHeight
-      const cols = new Map()
-      const free = items.filter((it) => !saved.pos?.[it.id])
-      for (const it of free) { const c = it.col || 0; if (!cols.has(c)) cols.set(c, []); cols.get(c).push(it) }
-      // pieces without a column go to the shortest one
-      const loose = cols.get(0) || []
-      cols.delete(0)
-      const keys = [...cols.keys()].sort((a, b) => a - b)
-      const H = (c) => (cols.get(c) || []).reduce((s, it) => s + it.h + GY, 0)
-      for (const it of loose) { const c = keys.length ? keys.reduce((a, b) => (H(b) < H(a) ? b : a)) : 1; if (!cols.has(c)) { cols.set(c, []); keys.push(c) } cols.get(c).push(it) }
-      let x = 0
-      for (const c of keys.sort((a, b) => a - b)) {
-        const list = cols.get(c)
-        const w = Math.max(...list.map((it) => it.w))
-        let y = 0
-        for (const it of list) { it.x = x; it.y = y; y += it.h + GY }
-        x += w + GX
+      const free = items.filter((it) => !saved.pos?.[it.id]).sort((a, b) => (a.col || 99) - (b.col || 99) || a.n - b.n)
+      // flow into columns no taller than H; a new group starts a column once the one it would join is mostly full
+      const flow = (H, put) => {
+        let x = 0, y = 0, w = 0, group = null, bottom = 0
+        for (const it of free) {
+          if (y > 0 && (y + it.h > H || (it.col !== group && y > H * 0.72))) { x += w + GX; y = 0; w = 0 }
+          if (put) { it.x = x; it.y = y }
+          y += it.h + GY; bottom = Math.max(bottom, y - GY); w = Math.max(w, it.w); group = it.col
+        }
+        return { W: x + w, H: bottom + 40 }
       }
+      // the column height whose board has the screen's shape, so Fit fills it
+      const want = innerWidth / Math.max(1, innerHeight)
+      let best = null
+      const tall = Math.max(...free.map((it) => it.h), 1)
+      for (let H = tall; H <= tall * 8; H *= 1.06) { const b = flow(H); const d = Math.abs(Math.log(b.W / b.H / want)); if (!best || d < best.d - 0.01) best = { H, d } }
+      if (free.length) flow(best.H, true)
       for (const it of items) { const p = saved.pos?.[it.id]; if (p) { it.x = p[0]; it.y = p[1] } place(it) }
     }
     const place = (it) => (it.item.style.transform = `translate(${it.x}px,${it.y}px)`)
@@ -237,12 +248,17 @@ body.cv-film .cv-mix{display:none}
     /* camera */
     const cam = { x: 40, y: 80, z: 1 }
     let raf = 0, tween = null
+    // the world is a layer only while it moves: at rest Chrome paints it again at the new scale, so text stays sharp at any zoom
+    let still = 0
     const write = () => {
       raf = 0
       world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.z})`
-      // labels grow as the canvas shrinks, up to the gap between pieces (88px), so they never reach the piece above; too small to read, they hide
-      world.style.setProperty('--inv', String(Math.min(2.8, Math.max(1, 1 / cam.z))))
-      world.classList.toggle('cv-tiny', cam.z < 0.2)
+      world.classList.add('cv-moving')
+      clearTimeout(still)
+      still = setTimeout(() => world.classList.remove('cv-moving'), 160)
+      // captions grow as the board shrinks, a little, so they stay readable without reaching the tile above; too small to read, they hide
+      world.style.setProperty('--inv', String(Math.min(2.2, Math.max(1, Math.pow(1 / cam.z, 0.62)))))
+      world.classList.toggle('cv-tiny', cam.z < 0.16)
       pctBtn.textContent = Math.round(cam.z * 100) + '%'
     }
     const schedule = () => { if (!raf) raf = requestAnimationFrame(write) }
@@ -268,7 +284,9 @@ body.cv-film .cv-mix{display:none}
       const cy = (innerHeight - (bb.y1 - bb.y0) * z) / 2 - bb.y0 * z
       return { x: (innerWidth - (bb.x1 - bb.x0) * z) / 2 - bb.x0 * z, y: top ? Math.min(cy, 96 - bb.y0 * z) : cy, z }
     }
-    function fit(a) { const f = frameOf(items, 64, 1, true); go(f.x, f.y, f.z, a) }
+    function fit(a) { const f = frameOf(items, 56, 1, true); go(f.x, f.y, f.z, a) }
+    function reset() { saved.pos = {}; save(); layout(); fit(true) }
+    window.taste.fit = () => fit(true)
     let saveT = 0
     function save() {
       if (FILM) return
@@ -315,10 +333,11 @@ body.cv-film .cv-mix{display:none}
         if (!d) return
         const dx = (e.clientX - d.x) / cam.z, dy = (e.clientY - d.y) / cam.z
         if (!d.moved && Math.abs(dx) + Math.abs(dy) < 4 / cam.z) return
-        d.moved = true; it.x = d.ox + dx; it.y = d.oy + dy; place(it)
+        d.moved = true; it.item.classList.add('cv-lift'); it.x = d.ox + dx; it.y = d.oy + dy; place(it)
       })
       it.label.addEventListener('pointerup', () => {
         if (!d) return
+        it.item.classList.remove('cv-lift')
         if (d.moved) { saved.pos = { ...(saved.pos || {}), [it.id]: [Math.round(it.x), Math.round(it.y)] }; save() } else copy(it)
         d = null
       })

@@ -39,9 +39,19 @@ Load: `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Int
 Colour, bold, drop shadows on interface, pills, gradients on UI, sentence-case navigation, photos with backgrounds
 
 ## Copy
-Lines in this taste's voice for the canvas pieces, never a source's words.
+Lines in this taste's voice for the board's tiles, about an invented brand, never a source's words. Lists split with ;.
+- brand: oddment
 - headline: desk unit, grey
 - title: pocket sampler, second run
 - sentence: one dial, four tracks and a speaker you can hear across the room.
 - action: add to cart
 - label: instruments
+- actions: specs; all products
+- eyebrow: in the catalogue
+- intro: every object does **one job well**. a dial you can find without looking, a case you can drop, and **a speaker that fills a room**.
+- chips: instruments; audio; cases; parts
+- stats: 4: tracks; 12 h: battery; 190 g: total weight; 1: dial
+- list: aluminium case, anodised; usb-c power and sync; replaceable battery; lifetime firmware updates
+- names: grey; orange; black
+- products: ob-4: a speaker you carry by its handle; po-12: a sampler the size of a calculator
+- dialog: choose a finish.; colour; grey; ships in two days.; grey = in stock | orange = in stock | black = sold out

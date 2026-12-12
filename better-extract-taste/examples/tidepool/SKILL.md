@@ -8,10 +8,22 @@ description: "Build UI in the harbour light taste (clean white pages, serif head
 Measured from site. Before writing UI:
 1. Paste tokens.css (or the :root block below and its Load link) into the global stylesheet, or use tailwind.config.js.
 2. Set every text style from the Type table, every colour from a token, every duration and curve from Motion.
-3. Hold each Rule and Avoid. Where this file is silent, choose the plainer option that keeps its numbers.
-4. Never bring in a source's name, words, logo or pictures.
+3. Compose pages like the Page outline: its top bar, its order of sections, how each one is painted, aligned and boxed.
+4. Hold each Rule and Avoid. Where this file is silent, choose the plainer option that keeps its numbers.
+5. Never bring in a source's name, words, logo or pictures.
 
 Feels: clean white pages, serif headlines and cards that land with a small bounce
+
+## Rules
+- White #ffffff fills about 70% of a screen; the navy band takes whole sections, never chips
+- Headlines in Fraunces 400 at 44 to 76px, −0.03em; everything else Inter 14 to 19px
+- Red #d9482b shows at most twice per screen, on a small mark or a label
+- Cards get 18px corners and a 1px #e2e2e2 ring, no drop shadow
+- Things arrive with a bounce: 260ms cubic-bezier(0.3, 1.35, 0.6, 1), 65ms apart; one hero piece scales in from 0.06 over 900ms
+- At most 1 section per page pins and scrolls sideways
+
+## Avoid
+Gradients on text, pill buttons, grey cards on grey, any move longer than 900ms
 
 ## Tokens
 ```css
@@ -51,16 +63,16 @@ Feels: clean white pages, serif headlines and cards that land with a small bounc
 
 Load: `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500&family=Inter:wght@400;500&display=swap">`
 
-## Shape and space
-- Radius 10px on controls, 18px on cards and media
-- Raised: 1px ring (--taste-shadow)
-- Sections 72px apart, gaps 28px, content 1200px wide
-
 ## Look
 - Layout: 4-column grid, 16px gutters, rows of 6 equal items 20px apart, about 23 words a screen (sparse)
 - Imagery: almost no pictures: type and colour carry the page, gradients
 - Components: text links, filled buttons at 10px, 42px tall, cards with 18px corners and a soft shadow, hairline 1px dividers
 - Voice: short sentences (median 8 words), sentence-case headings, speaks as we (40%), no exclamation marks
+
+## Shape and space
+- Radius 10px on controls, 18px on cards and media
+- Raised: 1px ring (--taste-shadow)
+- Sections 72px apart, gaps 28px, content 1200px wide
 
 ## Motion
 - Enter: 260ms cubic-bezier(0.3, 1.35, 0.6, 1), fade, 90px slide, 65ms stagger (exact)
@@ -70,20 +82,19 @@ Load: `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fra
 - Scroll: horizontal scroll: vertical scroll drives a sideways track 1179px long at 0.59× while its section is pinned for 1920px
 - Ambient: 2% of the first screen keeps moving after load
 
-## Rules
-- White #ffffff fills about 70% of a screen; the navy band takes whole sections, never chips
-- Headlines in Fraunces 400 at 44 to 76px, −0.03em; everything else Inter 14 to 19px
-- Red #d9482b shows at most twice per screen, on a small mark or a label
-- Cards get 18px corners and a 1px #e2e2e2 ring, no drop shadow
-- Things arrive with a bounce: 260ms cubic-bezier(0.3, 1.35, 0.6, 1), 65ms apart; one hero piece scales in from 0.06 over 900ms
-- At most 1 section per page pins and scrolls sideways
-
-## Avoid
-Gradients on text, pill buttons, grey cards on grey, any move longer than 900ms
-
 ## Copy
+- brand: Tidepool
 - headline: Charts for calm water
 - title: Plans that hold in rough weather
 - sentence: Each release lands quietly, with notes kept beside the work for whoever sails next.
 - action: Plot a course
 - label: Logbook
+- actions: Read the log; All charts
+- eyebrow: Crews use Tidepool for
+- intro: A good plan reads like a chart. Tidepool keeps **every decision on the map** and the notes **beside the work**, so the next crew can sail without asking.
+- chips: Charts; Logbook; Tides; Crew
+- stats: 14: harbours charted; 3 min: to plot a course; 98%: plans kept on time; 6: crews aboard
+- list: Notes pinned to the step they explain; Plans that bend without breaking; One log for every release; A calm view of what is next
+- names: Harbour; Kelp; Sand
+- products: Tidepool Charts: Plans drawn as routes, not lists; Tidepool Log: Release notes written as you go
+- dialog: Plot a new course.; Destination; Spring release; The crew sees it when you save.; Calm = 2 weeks | Brisk = 1 week | Storm = 3 days
