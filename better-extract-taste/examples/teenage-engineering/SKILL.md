@@ -27,13 +27,13 @@ Colour, bold, drop shadows on interface, pills, gradients on UI, sentence-case n
 ## Tokens
 ```css
 :root {
-  --taste-ground: #d3d4d7;                              /* 59%, page */
-  --taste-band:   #000000;                              /* 35%, inverted sections */
-  --taste-ink:    #272727;                              /* 6%, headings, body */
-  --taste-sans:   "Inter Tight", system-ui, sans-serif; /* Univers TE20 → Inter Tight */
-  --taste-radius: 9px;                                  /* controls */
-  --taste-gap:    22px;                                 /* between items */
-  --taste-hover:  200ms ease-in;                        /* added by hand */
+  --taste-ground: #d3d4d7; /* 59%, page */
+  --taste-band: #000000; /* 35%, inverted sections */
+  --taste-ink: #272727; /* 6%, headings, body */
+  --taste-sans: "Inter Tight", system-ui, sans-serif; /* Univers TE20 → Inter Tight */
+  --taste-radius: 9px; /* controls */
+  --taste-gap: 22px; /* between items */
+  --taste-hover: 200ms ease-in; /* added by hand */
 }
 ```
 
@@ -48,20 +48,3 @@ Load: `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Int
 - Radius 9px on controls
 - No drop shadows
 - gaps 22px
-
-## Copy
-- brand: oddment
-- headline: desk unit, grey
-- title: pocket sampler, second run
-- sentence: one dial, four tracks and a speaker you can hear across the room.
-- action: add to cart
-- label: instruments
-- actions: specs; all products
-- eyebrow: in the catalogue
-- intro: every object does **one job well**. a dial you can find without looking, a case you can drop, and **a speaker that fills a room**.
-- chips: instruments; audio; cases; parts
-- stats: 4: tracks; 12 h: battery; 190 g: total weight; 1: dial
-- list: aluminium case, anodised; usb-c power and sync; replaceable battery; lifetime firmware updates
-- names: grey; orange; black
-- products: ob-4: a speaker you carry by its handle; po-12: a sampler the size of a calculator
-- dialog: choose a finish.; colour; grey; ships in two days.; grey = in stock | orange = in stock | black = sold out

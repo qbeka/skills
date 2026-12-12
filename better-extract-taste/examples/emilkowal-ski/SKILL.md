@@ -27,18 +27,18 @@ Cards, borders around content, icons, images in the flow, colour, bold, centred 
 ## Tokens
 ```css
 :root {
-  --taste-ground:   #fdfdfc;                                        /* 93%, page */
-  --taste-ink:      #21201c;                                        /* 2%, headings, body */
-  --taste-ink-soft: #63635e;                                        /* 2%, secondary text */
-  --taste-line:     #e9e9e7;                                        /* 3%, 1px borders */
-  --taste-sans:     "Inter", system-ui, sans-serif;                 /* Inter */
-  --taste-features: "cv01", "ss03";                                 /* font-feature-settings on body */
-  --taste-radius:   8px;                                            /* controls */
-  --taste-measure:  692px;                                          /* content width */
-  --taste-gap:      8px;                                            /* between items */
-  --taste-ease:     var(--taste-spring);                            /* entrances, exact */
-  --taste-spring:   linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1); /* spring as linear() */
-  --taste-enter:    550ms;                                          /* entrance duration */
+  --taste-ground: #fdfdfc; /* 93%, page */
+  --taste-ink: #21201c; /* 2%, headings, body */
+  --taste-ink-soft: #63635e; /* 2%, secondary text */
+  --taste-line: #e9e9e7; /* 3%, 1px borders */
+  --taste-sans: "Inter", system-ui, sans-serif; /* Inter */
+  --taste-features: "cv01", "ss03"; /* font-feature-settings on body */
+  --taste-radius: 8px; /* controls */
+  --taste-measure: 692px; /* content width */
+  --taste-gap: 8px; /* between items */
+  --taste-ease: var(--taste-spring); /* entrances, exact */
+  --taste-spring: linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1); /* spring as linear() */
+  --taste-enter: 550ms; /* entrance duration */
 }
 ```
 
@@ -57,20 +57,3 @@ Load: `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Int
 
 ## Motion
 - Enter: 550ms spring (--taste-spring), fade (exact)
-
-## Copy
-- brand: Margin
-- headline: Notes on small details
-- title: Why the drawer feels heavy
-- sentence: A short essay about easing, written slowly and read in one sitting.
-- action: Read it
-- label: Essay
-- actions: Subscribe; All notes
-- eyebrow: Recent writing
-- intro: I write about the parts of an interface you feel before you see. **Easing, timing and weight** decide whether a drawer **feels heavy or kind**.
-- chips: Easing; Springs; Drawers; Toasts
-- stats: 24: essays so far; 6 min: average read; 2: posts a month; 1: column of text
-- list: Every essay fits one sitting; Demos you can drag yourself; No tracking and no pop-ups; Notes at the end, not in the way
-- names: Graphite; Paper; Ink
-- products: Margin Notes: Short essays on interface craft; Margin Course: A slow course on motion that feels right
-- dialog: Get new essays.; Email; you@inbox.com; One email per essay, nothing else.; Essays = Monthly | Course news = Rarely

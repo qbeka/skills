@@ -27,19 +27,19 @@ Gradients, bold, shadows, a second blue field, icons, centred text, wide layouts
 ## Tokens
 ```css
 :root {
-  --taste-ground:   #fdfdfc;                                        /* 75%, page, from A */
-  --taste-ink:      #274462;                                        /* 9%, marks, lettering, from B */
-  --taste-line:     #e9e9e7;                                        /* 2%, 1px borders, from A */
-  --taste-accent:   #42647f;                                        /* 7%, colour fields, from B */
-  --taste-accent-2: #ead8b7;                                        /* 7%, colour fields, from B */
-  --taste-sans:     "Inter", system-ui, sans-serif;                 /* Inter, from A */
-  --taste-features: "cv01", "ss03";                                 /* font-feature-settings on body */
-  --taste-radius:   8px;                                            /* controls, from A */
-  --taste-measure:  692px;                                          /* content width, from A */
-  --taste-gap:      8px;                                            /* between items, from A */
-  --taste-ease:     var(--taste-spring);                            /* entrances, exact, from A */
-  --taste-spring:   linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1); /* spring as linear() */
-  --taste-enter:    550ms;                                          /* entrance duration, from A */
+  --taste-ground: #fdfdfc; /* 75%, page, from A */
+  --taste-ink: #274462; /* 9%, marks, lettering, from B */
+  --taste-line: #e9e9e7; /* 2%, 1px borders, from A */
+  --taste-accent: #42647f; /* 7%, colour fields, from B */
+  --taste-accent-2: #ead8b7; /* 7%, colour fields, from B */
+  --taste-sans: "Inter", system-ui, sans-serif; /* Inter, from A */
+  --taste-features: "cv01", "ss03"; /* font-feature-settings on body */
+  --taste-radius: 8px; /* controls, from A */
+  --taste-measure: 692px; /* content width, from A */
+  --taste-gap: 8px; /* between items, from A */
+  --taste-ease: var(--taste-spring); /* entrances, exact, from A */
+  --taste-spring: linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1); /* spring as linear() */
+  --taste-enter: 550ms; /* entrance duration, from A */
 }
 ```
 
@@ -58,20 +58,3 @@ Load: `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Int
 
 ## Motion
 - Enter: 550ms spring (--taste-spring), fade (exact), from A
-
-## Copy
-- brand: Folio
-- headline: Letters with a print inside
-- title: A column that keeps its margins
-- sentence: Two greys carry the words and the blue only arrives for one thing.
-- action: Keep reading
-- label: Folio
-- actions: Subscribe; All letters
-- eyebrow: Recent letters
-- intro: Each letter is one column of text with **one print tucked inside**. The greys carry the words and **the blue arrives once**.
-- chips: Letters; Prints; Margins; Notes
-- stats: 18: letters sent; 1: print in each; 5 min: to read; 2: greys
-- list: One column, wide margins; One print per letter; Sent on the first of the month; No tracking pixels
-- names: Prussian; Graphite; Paper
-- products: Folio Letters: A monthly letter with a print inside; Folio Prints: The prints alone, on heavy paper
-- dialog: Get the letters.; Email; you@inbox.com; One letter a month.; Letters = Monthly | Prints = Quarterly

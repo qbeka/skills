@@ -84,7 +84,7 @@
 </style>
 <div class="row"><span class="s" style="font: 100 calc(var(--taste-k-body, 1) * 14.5px)/1.5 'Inter Tight', system-ui, sans-serif; letter-spacing: 0em;">one dial, four tracks and a speaker you can hear across the room.</span><span class="cap">body · 100 · 16/24 · 0 · shown 90%</span></div>
 </template>
-<template id="hero" data-auto data-name="Hero · centred headline, the product open under it" data-w="880" data-col="2">
+<template id="hero" data-auto data-name="Hero · centred headline, a product window under it" data-w="880" data-col="2">
 <style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
   .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -93,6 +93,7 @@
   .b1 { font: 500 14px/1 var(--taste-sans); padding: 11px 16px; border-radius: var(--taste-radius, 8px); border: 1px solid transparent; background: var(--taste-ink); color: var(--taste-ground); }
   .b2 { font: 100 16px/1.15 var(--taste-sans); letter-spacing: 0; text-transform: none; color: rgb(241, 242, 242); background: rgba(0, 0, 0, 0);  border: 0; border-radius: 0px; padding: 0px 0px 0px 0px; box-shadow: none; text-decoration: none; }
   :host { background: var(--taste-ground); }
+  
   .bar { display: flex; align-items: center; gap: 22px; height: 52px; padding: 0 28px; border-bottom: 1px solid transparent; }
   .logo { font: 600 15px/1 var(--taste-display, var(--taste-sans)); letter-spacing: -0.01em; color: var(--taste-ink); }
   .links { display: flex; gap: 20px; font: 400 13px/1 var(--taste-sans); color: var(--taste-ink-soft, color-mix(in oklab, var(--taste-ink) 62%, var(--taste-ground))); margin-right: auto; }
@@ -104,22 +105,24 @@
   h1 { margin: 0; color: var(--taste-ink); text-wrap: balance; max-width: 13em; }
   .sub { margin: 0; color: var(--taste-ink-soft, color-mix(in oklab, var(--taste-ink) 62%, var(--taste-ground))); max-width: 32em; text-wrap: pretty; }
   .acts { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+  .fbox { display: inline-flex; align-items: center; gap: 8px; padding: 5px 5px 5px 14px; min-width: 300px; box-sizing: border-box; border-radius: var(--taste-radius, 8px); border: 0; background: color-mix(in oklab, var(--taste-ground) 92%, var(--taste-ink)); }
+  .fbox .ph { flex: 1; color: var(--taste-ink-soft, color-mix(in oklab, var(--taste-ink) 62%, var(--taste-ground))); font: 400 14px/1.3 var(--taste-sans); white-space: nowrap; }
   .field { display: inline-flex; align-items: center; height: 40px; min-width: 200px; padding: 0 14px; box-sizing: border-box; border-radius: var(--taste-radius, 8px); border: 1px solid var(--taste-line, color-mix(in oklab, var(--taste-ink) 12%, var(--taste-ground))); background: var(--taste-ground); color: var(--taste-ink-soft, color-mix(in oklab, var(--taste-ink) 62%, var(--taste-ground))); font: 400 14px/1 var(--taste-sans); }
   .art { position: relative; height: 300px; margin-top: 40px; }
-  .obj { position: absolute; left: 50%; top: 6px; width: 440px; height: 290px; translate: -50% 0; }
-  .lid, .base { position: absolute; top: 0; width: 218px; height: 286px; border-radius: 22px; background: linear-gradient(160deg, color-mix(in oklab, var(--taste-ink) 72%, var(--taste-ground)), var(--taste-ink)); box-shadow: 0 30px 60px -30px color-mix(in oklab, var(--taste-ink) 60%, transparent); }
-  .lid { left: 2px; transform: perspective(900px) rotateY(14deg); transform-origin: right center; }
-  .base { right: 2px; transform: perspective(900px) rotateY(-14deg); transform-origin: left center; }
-  .scr { position: absolute; inset: 7px; border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, color-mix(in oklab, var(--taste-accent, var(--taste-ink)) 55%, var(--taste-ground)) 0%, color-mix(in oklab, var(--taste-accent, var(--taste-ink)) 20%, var(--taste-ground)) 46%, color-mix(in oklab, var(--taste-ink) 35%, var(--taste-accent, var(--taste-ink))) 47%, color-mix(in oklab, var(--taste-ink) 70%, var(--taste-accent, var(--taste-ink))) 100%); }
-  .scr::after { content: ""; position: absolute; left: -10%; right: -10%; top: 44%; height: 30%; border-radius: 50%; background: color-mix(in oklab, var(--taste-ink) 45%, var(--taste-accent, var(--taste-ink))); filter: blur(1px); }
-  .apps { position: absolute; right: 16px; top: 22px; display: grid; grid-template-columns: repeat(4, 22px); gap: 9px; z-index: 1; }
-  .apps i { width: 22px; height: 22px; border-radius: 6px; background: color-mix(in oklab, var(--taste-ground) 82%, transparent); }
-  .apps i:nth-child(3n+1) { background: color-mix(in oklab, var(--taste-accent, var(--taste-ink)) 80%, var(--taste-ground)); }
-  .apps i:nth-child(5n) { background: color-mix(in oklab, var(--taste-ink) 60%, var(--taste-ground)); }
-  .clock { position: absolute; left: 18px; top: 18px; z-index: 1; font: 300 44px/1 var(--taste-display, var(--taste-sans)); color: var(--taste-ground); letter-spacing: -0.02em; }
-  .pill { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; z-index: 2; display: flex; align-items: center; gap: 22px; padding: 7px 8px 7px 16px; border-radius: 999px; background: color-mix(in oklab, var(--taste-ground) 88%, transparent); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px var(--taste-line, color-mix(in oklab, var(--taste-ink) 12%, var(--taste-ground))); font: 500 11px/1.25 var(--taste-sans); color: var(--taste-ink); white-space: nowrap; }
-  .pill em { font-style: normal; color: var(--taste-ink-soft, color-mix(in oklab, var(--taste-ink) 62%, var(--taste-ground))); display: block; font-weight: 400; }
-  .pill b { font-weight: 500; padding: 5px 11px; border-radius: 999px; background: var(--taste-accent, var(--taste-ink)); color: var(--taste-ground); }
+  .win { position: absolute; left: 6%; right: 6%; top: 0; bottom: -1px; border-radius: var(--taste-radius-card, var(--taste-radius, 8px)) var(--taste-radius-card, var(--taste-radius, 8px)) 0 0; background: var(--taste-surface, color-mix(in oklab, var(--taste-ink) 5%, var(--taste-ground))); box-shadow: var(--taste-shadow, 0 0 0 1px var(--taste-line, color-mix(in oklab, var(--taste-ink) 12%, var(--taste-ground)))); overflow: hidden; display: grid; grid-template-columns: 22% 1fr; }
+  .side { border-right: 1px solid var(--taste-line, color-mix(in oklab, var(--taste-ink) 12%, var(--taste-ground))); padding: 16px 12px; display: grid; align-content: start; gap: 9px; }
+  .side i { display: block; height: 7px; border-radius: 4px; background: color-mix(in oklab, var(--taste-ink) 16%, transparent); }
+  .side i:nth-child(1) { width: 60%; background: var(--taste-ink); opacity: .7; } .side i:nth-child(3) { width: 80%; } .side i:nth-child(4) { width: 55%; } .side i:nth-child(5) { width: 70%; background: var(--taste-accent, var(--taste-ink)); opacity: .85; }
+  .main { padding: 18px 20px; display: grid; align-content: start; gap: 12px; }
+  .row { display: grid; grid-template-columns: 14px 1fr 60px 40px; gap: 12px; align-items: center; height: 26px; border-bottom: 1px solid var(--taste-line, color-mix(in oklab, var(--taste-ink) 12%, var(--taste-ground))); }
+  .row b { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--taste-ink-soft, color-mix(in oklab, var(--taste-ink) 62%, var(--taste-ground))); }
+  .row:nth-child(2) b { background: var(--taste-accent, var(--taste-ink)); box-shadow: none; }
+  .row i { height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--taste-ink) 22%, transparent); }
+  .row i + i { background: color-mix(in oklab, var(--taste-ink) 12%, transparent); }
+  .row:nth-child(odd) i:first-of-type { width: 70%; } .row:nth-child(3n) i:first-of-type { width: 48%; }
+  .head { display: flex; gap: 8px; align-items: center; height: 22px; }
+  .head i { height: 8px; width: 120px; border-radius: 4px; background: var(--taste-ink); opacity: .75; }
+  .head s { margin-left: auto; height: 18px; width: 54px; border-radius: var(--taste-radius, 6px); background: color-mix(in oklab, var(--taste-ink) 10%, transparent); }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 <nav class="bar"><b class="logo">oddment</b><span class="links"><span>instruments</span><span>audio</span><span>cases</span><span>parts</span></span><span class="nb">add to cart</span></nav>
@@ -128,7 +131,7 @@
       <h1 style="font: 100 calc(var(--taste-k-body, 1) * 16px)/1.5 'Inter Tight', system-ui, sans-serif; letter-spacing: 0em;">desk unit, grey</h1>
       <p class="sub" style="font: 100 calc(var(--taste-k-body, 1) * 16px)/1.5 'Inter Tight', system-ui, sans-serif; letter-spacing: 0em;">one dial, four tracks and a speaker you can hear across the room.</p>
       <div class="acts"><button class="b1" type="button" >add to cart</button><button class="b2" type="button">specs</button></div>
-    </div><div class="art" aria-hidden="true"><div class="obj"><div class="lid"><div class="scr"><span class="clock">9:41</span></div></div><div class="base"><div class="scr"><div class="apps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div><div class="pill"><span>4<em>pocket sampler, second run</em></span><b>add to</b></div></div></div>
+    </div><div class="art" aria-hidden="true"><div class="win"><div class="side"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="main"><div class="head"><i></i><s></s></div><div class="row"><b></b><i></i><i></i><i></i></div><div class="row"><b></b><i></i><i></i><i></i></div><div class="row"><b></b><i></i><i></i><i></i></div><div class="row"><b></b><i></i><i></i><i></i></div><div class="row"><b></b><i></i><i></i><i></i></div><div class="row"><b></b><i></i><i></i><i></i></div><div class="row"><b></b><i></i><i></i><i></i></div></div></div></div></div>
 </template>
 <template id="text" data-auto data-name="Text · soft intro with lifted phrases" data-w="560" data-col="2">
 <style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
@@ -234,43 +237,36 @@
 <span class="s">focus</span><button class="p fc" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 4.8v6.4M4.8 8h6.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>cases</button>
 <span class="s">open</span><div class="o"><button class="p" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>parts</button><p>a dial you can find without looking, a case you can drop, and <b>a speaker that fills a room</b>.</p></div></div>
 </template>
-<template id="swatch" data-auto data-name="Swatch · grey and orange finish picker" data-w="560" data-col="3">
+<template id="swatch" data-auto data-name="Swatch · grey, orange picker" data-w="560" data-col="3">
 <style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
   .cap { font: 500 11px/14px var(--taste-sans); letter-spacing: .01em; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .9; font-variant-numeric: tabular-nums; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-  .w { padding: 30px 28px 26px; display: grid; justify-items: center; }
+  .b1, .b2 { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; transition: background-color var(--taste-hover, 150ms ease), color var(--taste-hover, 150ms ease), box-shadow var(--taste-hover, 150ms ease), transform 120ms cubic-bezier(.2,.8,.2,1); }
+  .b1:focus-visible, .b2:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+  .b1 { font: 500 14px/1 var(--taste-sans); padding: 11px 16px; border-radius: var(--taste-radius, 8px); border: 1px solid transparent; background: var(--taste-ink); color: var(--taste-ground); }
+  .b2 { font: 100 16px/1.15 var(--taste-sans); letter-spacing: 0; text-transform: none; color: rgb(241, 242, 242); background: rgba(0, 0, 0, 0);  border: 0; border-radius: 0px; padding: 0px 0px 0px 0px; box-shadow: none; text-decoration: none; }
+  .w { padding: 26px 28px 28px; display: grid; gap: 18px; }
   input { position: absolute; opacity: 0; pointer-events: none; }
-  .stage { --fin: var(--taste-band); position: relative; width: 100%; height: 280px; }
-  #f0:checked ~ .stage { --fin: var(--taste-band); }
-  #f1:checked ~ .stage { --fin: var(--taste-ink); }
-  .d { position: absolute; top: 16px; border-radius: 30px; background: linear-gradient(150deg, color-mix(in oklab, var(--fin) 70%, #fff) 0%, var(--fin) 38%, color-mix(in oklab, var(--fin) 78%, #000) 100%); box-shadow: 0 1px 0 1px color-mix(in oklab, var(--fin) 60%, #000), 0 26px 40px -26px rgba(0,0,0,.45); transition: background var(--taste-hover, 300ms ease); }
-  .m { left: 50%; width: 136px; height: 252px; translate: -50% 0; z-index: 2; }
-  .m::before { content: ""; position: absolute; inset: 5px; border-radius: 25px; background: linear-gradient(180deg, color-mix(in oklab, var(--taste-accent, var(--taste-ink)) 35%, #222) 0%, color-mix(in oklab, var(--taste-accent, var(--taste-ink)) 20%, #000) 50%, color-mix(in oklab, #000 92%, #fff) 51%, color-mix(in oklab, var(--taste-ink) 40%, #111) 100%); }
-  .m::after { content: "9:41"; position: absolute; left: 0; right: 0; top: 46px; text-align: center; font: 300 46px/1 var(--taste-display, var(--taste-sans)); letter-spacing: -0.03em; color: rgba(255,255,255,.82); }
-  .l, .r { width: 112px; height: 214px; top: 36px; }
-  .l { left: calc(50% - 196px); transform: perspective(700px) rotateY(24deg); }
-  .r { left: calc(50% + 84px); transform: perspective(700px) rotateY(-24deg); }
-  .l::before { content: ""; position: absolute; left: 12px; top: 12px; width: 42px; height: 42px; border-radius: 12px; background: color-mix(in oklab, var(--fin) 80%, #000); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--fin) 55%, #fff); }
-  .r::before { content: ""; position: absolute; inset: 5px; border-radius: 25px; background: linear-gradient(200deg, color-mix(in oklab, var(--taste-accent, var(--taste-ink)) 60%, #fff), color-mix(in oklab, var(--taste-accent, var(--taste-ink)) 50%, #000)); }
-  .dots { display: flex; gap: 12px; margin-top: 18px; }
-  label { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); position: relative; }
-  label[for=f0] { background: var(--taste-band); }
-  #f0:checked ~ .dots label[for=f0] { box-shadow: 0 0 0 2px var(--taste-ground), 0 0 0 3.5px var(--taste-ink); }
-  #f0:focus-visible ~ .dots label[for=f0] { outline: 2px solid var(--taste-accent, var(--taste-ink)); outline-offset: 4px; }
-  #f0:checked ~ .nm span:nth-child(1) { display: block; }
-  label[for=f1] { background: var(--taste-ink); }
-  #f1:checked ~ .dots label[for=f1] { box-shadow: 0 0 0 2px var(--taste-ground), 0 0 0 3.5px var(--taste-ink); }
-  #f1:focus-visible ~ .dots label[for=f1] { outline: 2px solid var(--taste-accent, var(--taste-ink)); outline-offset: 4px; }
-  #f1:checked ~ .nm span:nth-child(2) { display: block; }
-  input:focus-visible { outline: none; }
-  .nm { margin-top: 10px; height: 18px; color: var(--taste-ink); font: 100 calc(var(--taste-k-body, 1) * 13px)/1.5 'Inter Tight', system-ui, sans-serif; letter-spacing: 0em; font-weight: 600; }
-  .nm span { display: none; }
+  .seg { display: inline-flex; justify-self: start; padding: 3px; gap: 2px; border-radius: calc(var(--taste-radius, 8px) + 3px); background: var(--taste-surface, color-mix(in oklab, var(--taste-ink) 5%, var(--taste-ground))); box-shadow: inset 0 0 0 1px var(--taste-line, color-mix(in oklab, var(--taste-ink) 12%, var(--taste-ground))); }
+  .seg label { padding: 7px 14px; border-radius: var(--taste-radius, 8px); cursor: pointer; color: var(--taste-ink-soft, color-mix(in oklab, var(--taste-ink) 62%, var(--taste-ground))); font: 100 calc(var(--taste-k-body, 1) * 13px)/1.5 'Inter Tight', system-ui, sans-serif; letter-spacing: 0em; line-height: 1.3; font-weight: 500; white-space: nowrap; }
+  #p0:checked ~ .seg label[for=p0] { background: var(--taste-ground); color: var(--taste-ink); box-shadow: 0 0 0 1px var(--taste-line, color-mix(in oklab, var(--taste-ink) 12%, var(--taste-ground))), 0 1px 2px rgba(0,0,0,.06); }
+  #p0:focus-visible ~ .seg label[for=p0] { outline: 2px solid var(--taste-accent, var(--taste-ink)); outline-offset: 2px; }
+  #p0:checked ~ .pv { --fin: var(--taste-ink); color: var(--taste-ground); }
+  #p0:checked ~ .pv .v0 { display: block; }
+  #p1:checked ~ .seg label[for=p1] { background: var(--taste-ground); color: var(--taste-ink); box-shadow: 0 0 0 1px var(--taste-line, color-mix(in oklab, var(--taste-ink) 12%, var(--taste-ground))), 0 1px 2px rgba(0,0,0,.06); }
+  #p1:focus-visible ~ .seg label[for=p1] { outline: 2px solid var(--taste-accent, var(--taste-ink)); outline-offset: 2px; }
+  #p1:checked ~ .pv { --fin: var(--taste-band); color: var(--taste-ground); }
+  #p1:checked ~ .pv .v1 { display: block; }
+  .pv { border-radius: var(--taste-radius-card, var(--taste-radius, 8px)); padding: 22px; min-height: 196px; box-sizing: border-box; background: var(--fin); color: var(--taste-ink); box-shadow: inset 0 0 0 1px var(--taste-line, color-mix(in oklab, var(--taste-ink) 12%, var(--taste-ground))); transition: background .25s; display: grid; gap: 14px; align-content: start; }
+  .pv .k {  line-height: 1.2; color: inherit; display: none; }
+  .pv .c { font: 400 12px/1.4 var(--taste-sans); opacity: .7; display: none; margin-top: -8px; }
+  .pv .rows { display: grid; gap: 7px; }
+  .pv .rows i { height: 7px; border-radius: 4px; background: currentColor; opacity: .16; } .pv .rows i:nth-child(2) { width: 78%; } .pv .rows i:nth-child(3) { width: 56%; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
-<div class="w"><input type="radio" name="fin" id="f0" checked aria-label="grey"><input type="radio" name="fin" id="f1" aria-label="orange">
-<div class="stage" aria-hidden="true"><div class="d l"></div><div class="d m"></div><div class="d r"></div></div>
-<div class="dots"><label for="f0"></label><label for="f1"></label></div>
-<div class="nm"><span>grey</span><span>orange</span></div></div>
+<div class="w"><input type="radio" name="pk" id="p0" checked><input type="radio" name="pk" id="p1">
+<div class="seg" role="radiogroup"><label for="p0">grey</label><label for="p1">orange</label></div>
+<div class="pv"><div class="k v0">4</div><div class="k v1">12 h</div><div class="c v0">tracks</div><div class="c v1">battery</div><div class="rows"><i></i><i></i><i></i></div><div><button class="b1" type="button" >add to cart</button></div></div></div>
 </template>
 <template id="list" data-auto data-name="List · checked rows, 16/24" data-w="480" data-col="3">
 <style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
@@ -292,12 +288,12 @@
   .g { display: grid; grid-template-columns: 1fr 1fr; }
   .c { display: grid; place-items: center; min-height: 128px; padding: 24px; box-sizing: border-box; }
   .big { grid-column: 1 / -1; min-height: 176px; }
-  .big b { font: 100 calc(var(--taste-k-body, 1) * 16px)/1.5 'Inter Tight', system-ui, sans-serif; letter-spacing: 0em; color: var(--taste-ink); white-space: nowrap; font-size: 52px; }
+  .big b { font: 100 calc(var(--taste-k-body, 1) * 52px)/1.5 'Inter Tight', system-ui, sans-serif; letter-spacing: 0em; color: var(--taste-ink); white-space: nowrap; }
   .inv { background: var(--taste-ink); color: var(--taste-ground); }
-  .inv b { font: 600 18px/1 var(--taste-display, var(--taste-sans)); letter-spacing: -0.01em;  white-space: nowrap; }
+  .inv b { font: 600 18px/1.2 var(--taste-display, var(--taste-sans)); letter-spacing: -0.01em;  white-space: nowrap; }
   .tag { background: var(--taste-surface, color-mix(in oklab, var(--taste-ink) 5%, var(--taste-ground))); display: flex; justify-content: center; gap: 12px; }
   .tag i { width: 34px; height: 34px; border-radius: var(--taste-radius-card, var(--taste-radius, 8px)); background: var(--taste-accent, var(--taste-ink)); color: var(--taste-ground); display: grid; place-items: center; font: 700 15px/1 var(--taste-display, var(--taste-sans)); font-style: normal; letter-spacing: -0.02em; }
-  .tag b { font: 500 16px/1 var(--taste-sans); color: var(--taste-ink); white-space: nowrap; }
+  .tag b { font: 500 16px/1.2 var(--taste-sans); color: var(--taste-ink); white-space: nowrap; }
 </style>
 <div class="g"><div class="c big"><b>oddment</b></div><div class="c inv"><b>oddment</b></div><div class="c tag"><i>o</i><b>oddment</b></div></div>
 </template>

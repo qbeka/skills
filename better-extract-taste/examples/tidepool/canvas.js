@@ -68,9 +68,12 @@ body.cv-film .cv-mix,body.cv-embed .cv-mix{display:none}
     const c = tpl.content.cloneNode(true)
     c.querySelectorAll('script').forEach((s) => s.remove())
     root.append(c)
-    root.querySelectorAll('img').forEach((m) => m.addEventListener('error', () => { const shots = m.closest('[data-shots]'); if (shots) return shots.classList.add('gone'); const x = root.querySelector('.missing'); if (x) x.hidden = false }))
+    // a source tile whose screenshot is not here (a copy of the board without capture/) leaves the board instead of showing a hole
+    const gone = () => host.dispatchEvent(new CustomEvent('cv-gone', { bubbles: true }))
+    const isSource = /^source-/.test(tpl.id)
+    root.querySelectorAll('img').forEach((m) => m.addEventListener('error', () => { const shots = m.closest('[data-shots]'); if (shots) return shots.classList.add('gone'); if (isSource) return gone(); const x = root.querySelector('.missing'); if (x) x.hidden = false }))
     root.querySelectorAll('video').forEach((v) => {
-      const stage = v.closest('.stage'), miss = () => { const x = v.parentElement.querySelector('.missing'); if (x) x.hidden = false }
+      const stage = v.closest('.stage'), miss = () => { if (isSource) return gone(); const x = v.parentElement.querySelector('.missing'); if (x) x.hidden = false }
       // a moment clip whose file is not here (a build without capture/) leaves the rebuild on its own
       if (v.dataset.clip && v.poster) { const im = new Image(); im.onerror = () => stage?.classList.add('solo'); im.src = v.poster }
       v.addEventListener('error', () => {
@@ -224,7 +227,7 @@ body.cv-film .cv-mix,body.cv-embed .cv-mix{display:none}
     const GX = 96, GY = 104
     function layout() {
       for (const it of items) it.h = it.frame.offsetHeight
-      const free = items.filter((it) => !saved.pos?.[it.id]).sort((a, b) => (a.col || 99) - (b.col || 99) || a.n - b.n)
+      const free = items.filter((it) => !it.gone && !saved.pos?.[it.id]).sort((a, b) => (a.col || 99) - (b.col || 99) || a.n - b.n)
       // flow into columns no taller than H; a new group starts a column once the one it would join is mostly full
       const flow = (H, put) => {
         let x = 0, y = 0, w = 0, group = null, bottom = 0
@@ -243,6 +246,14 @@ body.cv-film .cv-mix,body.cv-embed .cv-mix{display:none}
       if (free.length) flow(best.H, true)
       for (const it of items) { const p = saved.pos?.[it.id]; if (p) { it.x = p[0]; it.y = p[1] } place(it) }
     }
+    world.addEventListener('cv-gone', (e) => {
+      const it = items.find((x) => x.frame.contains(e.target))
+      if (!it || it.gone) return
+      it.gone = true
+      it.item.hidden = true
+      layout()
+      fit(false)
+    })
     const place = (it) => (it.item.style.transform = `translate(${it.x}px,${it.y}px)`)
 
     /* camera */
@@ -284,7 +295,7 @@ body.cv-film .cv-mix,body.cv-embed .cv-mix{display:none}
       const cy = (innerHeight - (bb.y1 - bb.y0) * z) / 2 - bb.y0 * z
       return { x: (innerWidth - (bb.x1 - bb.x0) * z) / 2 - bb.x0 * z, y: top ? Math.min(cy, 96 - bb.y0 * z) : cy, z }
     }
-    function fit(a) { const f = frameOf(items, 56, 1, true); go(f.x, f.y, f.z, a) }
+    function fit(a) { const f = frameOf(items.filter((it) => !it.gone), 56, 1, true); go(f.x, f.y, f.z, a) }
     function reset() { saved.pos = {}; save(); layout(); fit(true) }
     window.taste.fit = () => fit(true)
     let saveT = 0
