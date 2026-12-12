@@ -7,7 +7,7 @@ export function parseTaste(md, from) {
   const sec = (h) => ((md.match(new RegExp(`## ${h}\\n([\\s\\S]*?)(?=\\n## |$)`)) || [])[1] || '').trim()
   const root = (md.match(/```css\n([\s\S]*?:root\s*\{[\s\S]*?\})\s*\n```/) || [, ':root {}'])[1]
   const vars = [...root.matchAll(/^\s*(--[\w-]+):\s*([^;]+);\s*(?:\/\*\s*(.*?)\s*\*\/)?/gm)].map((m) => ({ name: m[1], value: m[2].trim(), note: m[3] || '' }))
-  const type = sec('Type').split('\n').filter((l) => /^\|\s*[a-z][a-z-]*\s*\|/.test(l) && !/^\|\s*role\s*\|/.test(l)).map((l) => {
+  const type = sec('Type').split('\n').filter((l) => /^\|\s*[a-z][a-z0-9-]*\s*\|/.test(l) && !/^\|\s*role\s*\|/.test(l)).map((l) => {
     const [role, face, weight, sl, tracking] = l.split('|').slice(1, -1).map((s) => s.trim())
     const [size, line] = sl.split('/').map(Number)
     return { role, face: face.replace(/\s*\(for .*\)$/, ''), weight: parseInt(weight) || 400, italic: /italic/.test(weight), size, line, tracking: parseFloat(tracking.replace('−', '-')) || 0, caps: /caps/.test(tracking) }

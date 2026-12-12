@@ -318,7 +318,7 @@ export function fromMd(t, md) {
   const px = (k) => (v[k] ? parseFloat(v[k].val) : null)
   // a hand fix to the Type table reaches the canvas too: size, line, weight and tracking are read back by role
   const fonts = { ...(t.fonts || {}) }
-  const rows = Object.fromEntries([...md.matchAll(/^\| ([a-z-]+) \| ([^|]*?) \| (\d+)( italic)? \| ([\d.]+)\/([\d.]+) \| ([−\d.-]+)(em)?(, caps)?/gm)].map((m) => {
+  const rows = Object.fromEntries([...md.matchAll(/^\| ([a-z][a-z0-9-]*) \| ([^|]*?) \| (\d+)( italic)? \| ([\d.]+)\/([\d.]+) \| ([−\d.-]+)(em)?(, caps)?/gm)].map((m) => {
     // a face written in the table is the face: "Host Grotesk (for Labil Grotesk)" reads as Host Grotesk
     const fam = m[2].replace(/\s*\(for [^)]*\)\s*$/, '').trim()
     if (fam && !Object.values(fonts).some((f) => f.swap === fam) && !fonts[fam]) fonts[fam] = { swap: fam, kept: true, source: fam, kind: /serif|garamond|caslon|spectral|fraunces|lora|newsreader/i.test(fam) && !/sans/i.test(fam) ? 'serif' : /mono|code/i.test(fam) ? 'mono' : 'sans' }

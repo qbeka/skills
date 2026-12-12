@@ -194,6 +194,35 @@ function typeOf(d) {
   return pick.map(({ t, role }) => ({ role, fam: t.fam, stack: t.stack, size: t.size, weight: t.weight, lh: t.lh, ls: t.ls, upper: t.upper, italic: t.italic, n: t.n, ...(t.features && { features: t.features }) }))
 }
 
+/** the sizes the page outline uses (section headlines, intro lines, labels) join the table when no row is within 7%,
+ * so the outline and a rule like "only the sizes in the type table" agree; each takes its face from the page's own text at that size */
+function withOutlineSizes(type, d, outline) {
+  if (!type.length || !outline?.sections?.length) return type
+  const near = (fs) => type.some((x) => Math.abs(x.size - fs) / x.size <= 0.07)
+  const uses = []
+  for (const s of outline.sections) {
+    if (s.H?.fs) uses.push({ fs: s.H.fs, use: 'title', w: s.H.w })
+    if (s.sub?.fs) uses.push({ fs: s.sub.fs, use: 'lead' })
+    if (s.label?.fs) uses.push({ fs: s.label.fs, use: 'eyebrow', upper: s.label.upper, mono: s.label.mono })
+    for (const it of [s.items].filter(Boolean)) if (it.inner?.title >= 16) uses.push({ fs: it.inner.title, use: 'card-title' })
+    for (const x of s.strips || []) if (x.label?.fs) uses.push({ fs: x.label.fs, use: 'eyebrow', upper: x.label.upper, mono: x.label.mono })
+  }
+  const out = [...type]
+  const taken = {}
+  // the most used first, by role
+  const by = new Map()
+  for (const u of uses) { const k = u.use + '|' + Math.round(u.fs); by.set(k, { ...u, n: (by.get(k)?.n || 0) + 1 }) }
+  for (const u of [...by.values()].sort((a, b) => b.n - a.n)) {
+    if (out.length >= 11 || out.some((x) => Math.abs(x.size - u.fs) / x.size <= 0.07)) continue
+    const st = (d.type || []).filter((t) => Math.abs(t.size - u.fs) <= 0.6 && (u.mono == null || /\b(mono|monospace|code)\b/i.test(t.stack) === !!u.mono)).sort((a, b) => b.n - a.n)[0] || (d.type || []).filter((t) => Math.abs(t.size - u.fs) <= 0.6).sort((a, b) => b.n - a.n)[0]
+    if (!st) continue
+    taken[u.use] = (taken[u.use] || 0) + 1
+    const role = taken[u.use] > 1 ? `${u.use}-${taken[u.use]}` : u.use
+    out.push({ role, fam: cleanFamily(st.fam), stack: st.stack, size: +st.size.toFixed(1), weight: st.weight, lh: st.lh, ls: st.ls, upper: st.upper, italic: st.italic, n: st.n, ...(st.features && { features: st.features }) })
+  }
+  return out
+}
+
 /** Next.js and other build tools rename faces: __Inter_d65c78 → Inter */
 export const cleanFamily = (f) => String(f || '').replace(/^__/, '').replace(/_Fallback.*$/i, '').replace(/_[0-9a-f]{5,}$/i, '').replace(/[-_ ](Variable|VF|Web|var)$/i, '').replace(/_/g, ' ').trim()
 const fromFile = (src) => cleanFamily(String(src || '').replace(/\.(woff2?|ttf|otf)$/i, '').replace(/[-_.](regular|medium|bold|book|light|semibold|italic|roman|var|variable|vf|wght|latin|subset|[0-9a-f]{6,}|\d{3}).*$/i, '').replace(/[-_]+/g, ' '))
@@ -294,11 +323,13 @@ function shapeOf(d, hover = []) {
   return { control: control?.v ?? (rad[0]?.v ?? 0), card: card?.v ?? control?.v ?? 0, pill, shadow, shadowN, blur }
 }
 
-function spaceOf(d) {
+function spaceOf(d, outline) {
+  // the centred container measured on the page is the content width; a max-width tally only stands in without it
+  const edges = outline?.content
   const big = (d.padY || []).filter((p) => p.v >= 48).sort((a, b) => b.n - a.n)[0]
   const gap = (d.gap || []).filter((g) => g.v >= 8 && g.v <= 40).sort((a, b) => b.n - a.n)[0]
   const width = (d.widths || []).filter((w) => w.v >= 560 && w.v < d.vw * 0.94).sort((a, b) => b.n - a.n)[0]
-  return { section: big?.v ?? null, gap: gap?.v ?? null, width: width?.v ?? null }
+  return { section: big?.v ?? null, gap: gap?.v ?? null, width: edges?.w >= 560 ? edges.w : width?.v ?? null }
 }
 
 /** long linear() springs → 24 even points, 3 decimals */
@@ -483,9 +514,9 @@ export async function derive(cap) {
   }
   const pal = urlPalette(cap)
   const shape = shapeOf(cap.digest, cap.hover)
-  const type = typeOf(cap.digest)
+  const type = withOutlineSizes(typeOf(cap.digest), cap.digest, cap.profile?.outline)
   const fonts = await resolveFonts(cap.digest, type)
-  const space = spaceOf(cap.digest), controls = controlsOf(cap)
+  const space = spaceOf(cap.digest, cap.profile?.outline), controls = controlsOf(cap)
   return { ref: cap.ref, kind: 'url', title: cap.title, size: cap.size, ...pal, type, fonts, shape, space, motion: motionOf(cap), controls, look: lookOf(cap, pal, shape), profile: profileOf(cap, { palette: pal.palette, type, fonts, shape, space, controls }) }
 }
 
@@ -629,10 +660,13 @@ export function blend(refs, weights) {
   const dispRef = by('display'), bodyRef = by('body')
   const type = [], fonts = {}
   const put = (t, r) => { type.push(t); if (r.fonts?.[t.fam]) fonts[t.fam] = r.fonts[t.fam] }
-  if (dispRef) for (const t of dispRef.type.filter((x) => /^(display|heading)$/.test(x.role))) put(t, dispRef)
-  if (bodyRef) for (const t of bodyRef.type.filter((x) => !/^(display|heading)$/.test(x.role))) put(t, bodyRef)
+  const big = /^(display|heading|title(-\d)?|card-title(-\d)?)$/
+  if (dispRef) for (const t of dispRef.type.filter((x) => big.test(x.role))) put(t, dispRef)
+  if (bodyRef) for (const t of bodyRef.type.filter((x) => !big.test(x.role))) put(t, bodyRef)
   if (!type.some((t) => t.role === 'mono')) for (const { r } of order) { const m = r.type?.find((t) => t.role === 'mono'); if (m) { put(m, r); break } }
-  type.sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role))
+  // the measured roles in their order, then the outline's sizes from biggest down
+  const ord = (r) => (/^(display|heading|title(-\d)?|card-title(-\d)?)$/.test(r.role) ? 0 : ROLE_ORDER.includes(r.role) ? ROLE_ORDER.indexOf(r.role) : /^lead/.test(r.role) ? 1.8 : 5.5)
+  type.sort((a, b) => ord(a) - ord(b) || b.size - a.size)
   const shapeRef = by('shape'), moRef = by('motion'), scRef = by('scroll'), measRef = by('measure'), denRef = by('density')
   const mo = moRef?.motion, sc = scRef?.motion
   const motion = mo || sc ? {

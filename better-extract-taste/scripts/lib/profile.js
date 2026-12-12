@@ -169,7 +169,9 @@ function layoutOf(p, dg, d) {
   const secs = L.sections || []
   const sec = secs.length >= 3 ? { n: secs.length, h: median(secs.map((s) => s.h)), pad: median(secs.map((s) => Math.max(s.pt, s.pb)).filter((v) => v > 0)) || null, bands: secs.filter((s) => s.band).length } : null
   const den = L.density || {}
-  return { col: col && col.k >= 2 ? col : null, contain, width: d.space?.width || null, bps, dir, total, widths, sec, density: den.text != null ? { text: Math.round(den.text * 100), media: Math.round(den.media * 100), empty: Math.max(0, 100 - Math.round(den.text * 100) - Math.round(den.media * 100)) } : null, container: L.containerRules || 0, errors: (p.widths || []).filter((w) => w.error).map((w) => w.vw) }
+  // the content edges measured on the page win over a max-width tally (a 1090px rule can sit inside a 1312px container)
+  const edges = p.outline?.content || null
+  return { col: col && col.k >= 2 ? col : null, contain, edges, width: d.space?.width || null, bps, dir, total, widths, sec, density: den.text != null ? { text: Math.round(den.text * 100), media: Math.round(den.media * 100), empty: Math.max(0, 100 - Math.round(den.text * 100) - Math.round(den.media * 100)) } : null, container: L.containerRules || 0, errors: (p.widths || []).filter((w) => w.error).map((w) => w.vw) }
 }
 
 /* ---------- components ---------- */
@@ -380,9 +382,9 @@ export function profileMd(t, keepSig, by = '') {
   ])
   const W = L.widths
   const navAt = (w) => (w.menu ? `menu button${w.links ? ` + ${w.links} links` : ''}` : `${w.links} links`)
-  const widthT = tbl(['width', 'columns', 'display', 'h1 / h2', 'body', 'nav', 'side gutter', 'section padding'], W.map((w) => [`${w.vw}px`, String(w.cols), w.display ? w.display + 'px' : '–', `${w.h1 ?? '–'} / ${w.h2 ?? '–'}`, w.body ? w.body + 'px' : '–', navAt(w), w.vw < 1000 && w.gutter ? w.gutter + 'px' : '–', w.pad ? w.pad + 'px' : '–']).map((r, i) => (W[i].overflow ? [...r.slice(0, -1), r.at(-1) + ', scrolls sideways'] : r)))
+  const widthT = tbl(['width', 'columns', 'display', 'h1 / h2', 'body', 'nav', 'side gutter', 'section padding'], W.map((w) => [`${w.vw}px`, String(w.cols), w.display ? w.display + 'px' : '–', `${w.h1 ?? '–'} / ${w.h2 ?? '–'}`, w.body ? w.body + 'px' : '–', navAt(w), w.vw < 1000 && w.gutter ? w.gutter + 'px' : w.vw >= 1000 && L.edges && Math.abs(w.vw - (P.outline?.vw || 1440)) < 2 ? L.edges.l + 'px' : '–', w.pad ? w.pad + 'px' : '–']).map((r, i) => (W[i].overflow ? [...r.slice(0, -1), r.at(-1) + ', scrolls sideways'] : r)))
   const layoutD = list([
-    `Grid: ${L.col ? `${L.col.k} columns${L.col.g ? `, ${L.col.g}px gutters` : ''}` : 'no multi-column grid measured'}${L.contain ? `; content max ${L.contain.w}px with ${L.contain.pad}px side padding` : L.width ? `; content max ${L.width}px` : ''}`,
+    `Grid: ${L.col ? `${L.col.k} columns${L.col.g ? `, ${L.col.g}px gutters` : ''}` : 'no multi-column grid measured'}${L.edges ? `; content runs ${L.edges.l} to ${L.edges.r}px at 1440 (${L.edges.w}px wide, ${L.edges.l}px gutters)` : L.contain ? `; content max ${L.contain.w}px with ${L.contain.pad}px side padding` : L.width ? `; content max ${L.width}px` : ''}`,
     L.bps.length && `Breakpoints in the CSS: ${L.bps.map((b) => b.w).join(', ')}px, ${L.dir}${L.container ? `; ${L.container} container queries` : ''}`,
     L.sec && `Sections: ${L.sec.n} down the page, median ${L.sec.h}px tall${L.sec.pad ? `, ${L.sec.pad}px padding` : ''}${L.sec.bands ? `, ${L.sec.bands} with their own background` : ', none with their own background'}`,
     L.density && `Density: text covers ${L.density.text}% of the first three screens, pictures ${L.density.media}%, the rest (${L.density.empty}%) is empty`,
@@ -421,7 +423,7 @@ export function profileMd(t, keepSig, by = '') {
   const from = by ? ` (from ${by})` : ''
   // the page's composition: the top bar, then each section as it comes down the page
   const O = P.outline, gnd = t.palette.find((c) => c.role === 'ground')?.hex
-  const navL = O && navLine(O, t.palette), secL = O ? sectionLines(O, t.palette, gnd) : []
+  const navL = O && navLine(O, t.palette), secL = O ? sectionLines(O, t.palette, gnd, (t.type || []).map((x) => ({ role: x.role, size: x.size }))) : []
   const outlineD = navL || secL.length ? `${navL ? `Top bar: ${navL}\n` : ''}${secL.length ? `Sections, top to bottom (height, what paints it, how the words sit, then its boxes and pictures):\n${secL.join('\n')}\n` : ''}` : ''
   const rest = [
     outlineD && `\n## Page outline${from}\n${outlineD}`,
