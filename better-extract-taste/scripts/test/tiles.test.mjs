@@ -41,6 +41,6 @@ test('the hero is built from the measured outline: dotted ground, the field hold
 test('a deck of hero pictures is painted in the colours sampled from the real ones', () => {
   const S = { items: { deck: true, n: 7, w: 546, h: 364, r: 0, inner: { ui: true }, looks: [{ names: ['terracotta', 'tan'], material: 'a photo', hex: ['#b3633d', '#caa37b'] }, { names: ['sage'], material: 'a photo', hex: ['#899977'] }, { names: ['grey'], material: 'a texture', pattern: true, hex: ['#9b9b9b'] }] } }
   const b = builtHero(taste(), S)
-  for (const h of ['#b3633d', '#caa37b', '#899977', '#9b9b9b']) assert.ok(b.html.includes(h), h)
+  for (const h of ['#b3633d', '#caa37b', '#899977', '#9b9b9b']) assert.ok((b.html + b.css).includes(h), h)
   assert.match(b.what, /a deck of picture cards under it in the sampled photo colours/)
 })
