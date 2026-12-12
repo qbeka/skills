@@ -652,7 +652,7 @@ function momentPiece(t, mo, k) {
   .bx i + i { left: auto; right: 12%; border-radius: var(--taste-radius-card, 6px); background: var(--taste-ink); opacity: .35; }
   .bx.fr { background: none; box-shadow: inset 0 0 0 1px var(--taste-line, rgba(127,127,127,.25)); }
   .bx.ch:nth-child(3n+2) { background: var(--taste-accent, var(--taste-surface-2, var(--taste-band))); }
-  .bx.tx { background: none; border-radius: 0; color: var(--taste-ink); font-family: var(--taste-display, var(--taste-sans)); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; }
+  .bx.tx { background: none; border-radius: 0; color: var(--taste-ink); font-family: var(--taste-display, var(--taste-sans)); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; }
   .card .m { height: ${n > 1 ? 70 : 110}px; border-radius: calc(var(--taste-radius-card, 10px) * .6); background: var(--taste-surface-2, var(--taste-surface, color-mix(in oklab, var(--taste-ink) 22%, var(--taste-ground)))); }
   ${n > 2 ? '.card:nth-child(3n+2) .m { background: var(--taste-accent, var(--taste-band)); }' : ''}
   .card b { font-weight: 500; font-size: 14px; line-height: 1.3; color: var(--taste-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -691,7 +691,9 @@ export function shapesOf(els, w, h) {
   for (const [k, e] of list.entries()) {
     const text = !!(e.text && !e.img && e.h < 160 && /^(h\d|p|a|span|li|b|strong|em|button|label|div)$/.test(e.tag || ''))
     const kids = !text && e.cx?.length >= 2 ? e.cx : null
-    out.push({ x: r(e.x - x0), y: r(e.y - y0), w: Math.max(6, r(e.w)), h: Math.max(6, r(e.h)), text, fs: Math.max(9, Math.round((e.fs || 16) * s)), frame: !!kids, k })
+    // a text row is at least one whole line tall at its drawn size (the 9px floor can outgrow a scaled box and cut descenders)
+    const fs = Math.max(9, Math.round((e.fs || 16) * s))
+    out.push({ x: r(e.x - x0), y: r(e.y - y0), w: Math.max(6, r(e.w)), h: Math.max(6, r(e.h), text ? Math.ceil(fs * 1.4) : 0), text, fs, frame: !!kids, k })
     if (kids) for (const [l, cw] of kids.slice(0, 12)) out.push({ x: r(l - x0), y: r(e.y - y0), w: Math.max(4, r(cw)), h: Math.max(6, r(e.h)), text: false, fs: 0, child: true, k })
   }
   out.W = r(W0); out.H = r(H0)
@@ -728,7 +730,7 @@ function scrollPiece(t, s, pin) {
   .stage { height: ${VH}px; }
   .page { position: absolute; left: 0; right: 0; top: 0; }
   .stage { -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
-  .dr { margin: 0 0 16px; color: var(--taste-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dr { margin: 0 0 16px; color: var(--taste-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25 !important; padding-bottom: .06em; }
   .sc { margin: 0 0 16px; padding: 16px 18px; background: var(--taste-surface, var(--taste-ground)); border-radius: var(--taste-radius-card, 10px); box-shadow: var(--taste-shadow, 0 0 0 1px var(--taste-line, rgba(127,127,127,.2))); }
   .sc b { display: block; font-weight: 500; font-size: 15px; line-height: 1.3; color: var(--taste-ink); }
   .sc p { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--taste-ink-soft, var(--taste-ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

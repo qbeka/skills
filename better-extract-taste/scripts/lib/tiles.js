@@ -347,12 +347,12 @@ export function mark(t) {
   .g { display: grid; grid-template-columns: 1fr 1fr; }
   .c { display: grid; place-items: center; min-height: 128px; padding: 24px; box-sizing: border-box; }
   .big { grid-column: 1 / -1; min-height: 176px; }
-  .big b { ${fontCss(t, D, D ? Math.min(1, 60 / D.size, 900 / (name.length * D.size * 0.6)) : 1)} color: var(--taste-ink); white-space: nowrap; ${D?.size < 40 ? 'font-size: 52px;' : ''} }
+  .big b { ${fontCss(t, D, D ? Math.min(D.size < 40 ? 52 / D.size : 1, 60 / D.size, 470 / (name.length * D.size * 0.62)) : 1)} color: var(--taste-ink); white-space: nowrap; }
   .inv { background: var(--taste-ink); color: var(--taste-ground); }
-  .inv b { font: 600 18px/1 var(--taste-display, var(--taste-sans)); letter-spacing: ${caps ? '.12em' : '-0.01em'}; ${caps ? 'text-transform: uppercase;' : ''} white-space: nowrap; }
+  .inv b { font: 600 ${Math.min(18, Math.floor(200 / (name.length * 0.62)))}px/1.2 var(--taste-display, var(--taste-sans)); letter-spacing: ${caps ? '.12em' : '-0.01em'}; ${caps ? 'text-transform: uppercase;' : ''} white-space: nowrap; }
   .tag { background: ${TILE}; display: flex; justify-content: center; gap: 12px; }
   .tag i { width: 34px; height: 34px; border-radius: ${t.shape?.card >= 16 ? '10px' : CARD_R}; background: ${ACC}; color: var(--taste-ground); display: grid; place-items: center; font: 700 15px/1 var(--taste-display, var(--taste-sans)); font-style: normal; letter-spacing: -0.02em; }
-  .tag b { font: 500 16px/1 var(--taste-sans); color: var(--taste-ink); white-space: nowrap; }
+  .tag b { font: 500 ${Math.min(16, Math.floor(160 / (name.length * 0.58)))}px/1.2 var(--taste-sans); color: var(--taste-ink); white-space: nowrap; }
 </style>
 <div class="g"><div class="c big"><b>${esc(name)}</b></div><div class="c inv"><b>${esc(name)}</b></div><div class="c tag"><i>${esc(mono)}</i><b>${esc(name)}</b></div></div>`)
 }
