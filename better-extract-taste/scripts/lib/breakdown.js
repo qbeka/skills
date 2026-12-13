@@ -59,9 +59,9 @@ export function philosophy(t) {
   const S = t.crops || {}, sh = t.shape || {}, sp = t.space || {}, m = t.motion || {}, W = t.words || {}
   const out = []
   if (acc) out.push(`One ${hueOf(acc.hex)} accent (${acc.hex}) on about ${pct(acc.share)}% of the page, kept for ${/action|button|link/.test(acc.where || '') ? 'the action' : acc.where || 'a few marks'}`)
-  else out.push(`No accent: ${hueOf(g.hex)} ground, ${ink ? hueOf(ink.hex) : 'dark'} ink and greys carry everything, so the content is the colour`)
+  else out.push(`No accent: a ${g.hex} ground, ${ink ? ink.hex + ' ink' : 'one ink'} and greys carry everything, so the content is the colour`)
   const grounds = [g, sur, band].filter(Boolean)
-  if (grounds.length >= 2) out.push(`Sections are told apart by ground (${grounds.map((c) => `${hueOf(c.hex)} ${c.hex}`).join(', ')}), ${sh.shadow ? 'with one soft shadow to lift' : 'never by shadows'}`)
+  if (grounds.length >= 2) out.push(`Sections are told apart by ground (${grounds.map((c) => c.hex).join(', ').replace(/, ([^,]*)$/, ' and $1')}), ${sh.shadow ? 'with one soft shadow to lift' : 'never by shadows'}`)
   const fams = [...new Set(t.type.map((s) => t.fonts[s.fam]?.source || s.fam))]
   const ws = [...new Set(t.type.filter((s) => !t.fonts[s.fam] || t.fonts[s.fam].kind !== 'mono').map((s) => s.weight))].sort()
   const sizes = t.type.map((s) => s.size), d = lead(t)
@@ -70,7 +70,7 @@ export function philosophy(t) {
   if (two) out.push(`Two-part headlines: the claim in ink, then the explanation in the same size at ${alphaOf(two.two.tone2)}% ink`)
   if (sh.control != null) out.push(`${sh.control === 999 ? 'Pill' : sh.control + 'px'} corners on controls, ${sh.card}px on cards and pictures${sh.shadow ? '' : ', flat'}${role(t, 'line') ? ', 1px hairlines where boxes need an edge' : ''}`)
   const mo = S.motif, pat = t.profile?.outline?.sections?.[0]?.pattern
-  if (mo?.device) out.push(`The product is the picture: ${mo.count > 1 ? mo.count + ' device shots' : 'device shots'} shown big on plain grounds, no illustration`)
+  if (mo?.device) out.push(`The product is the picture: ${mo.count > 1 ? mo.count + ' device shots' : 'device shots'} up to ${mo.w}×${mo.h} on plain grounds${mo.r ? `, ${mo.r}px corners` : ''}, no illustration`)
   else if (pat) out.push(`A fine ${pat.kind === 'dots' ? 'dotted grid' : pat.kind} (${pat.tile || 12}px) behind the hero gives the plain ground a texture`)
   else if (t.look?.imagery) out.push(`Imagery: ${t.look.imagery}`)
   if (sp.section || sp.width) out.push(`${sp.section ? sp.section + 'px between sections' : 'Even sections'}${sp.width ? ` inside a ${sp.width}px column` : ''}${sp.gap ? `, ${sp.gap}px between items` : ''}`)
@@ -294,7 +294,7 @@ function imageryTiles(t, C) {
   }
   const wall = by(C, 'logowall')
   if (wall) {
-    const k = fitK(wall, 640), w = S.logowall || {}
+    const k = fitK(wall, 640), w = { cells: wall.cells, opacity: wall.opacity ?? 1, filter: wall.filter, bg: wall.cellBg, border: wall.cellBorder, r: wall.cellRadius }
     out.push(T('img-logowall', `Logo wall · ${w.cells || ''} marks${w.opacity < 0.95 ? ` at ${Math.round(w.opacity * 100)}%` : ' in their own colours'}${/grayscale/.test(w.filter || '') ? ', greyed' : ''}${w.bg ? ` on ${hexOf(w.bg)} cells` : ''}${w.border ? ', hairline cells' : ''}, one row as the specimen`, 700, 6,
       shot(C, wall, k, wall.cell ? (() => { const b = rel(wall, wall.cell); return [{ box: b }, { tag: [b.x, b.y + b.h + 4], label: `cell ${wall.cell.w}×${wall.cell.h}${w.r ? ' · r ' + w.r : ''}` }] })() : [])))
   }
@@ -321,12 +321,13 @@ function voiceTile(t, C) {
   const W = C?.words || t.words
   if (!W?.headline && !(W?.heads || []).length) return null
   const words = (s) => s.split(/\s+/).filter(Boolean).length
-  const lines = [W.headline && ['headline', W.headline], W.sub && ['lead', W.sub], ...(W.heads || []).filter((h) => h.text.length > 12).slice(0, 4).map((h) => ['section', h.text, h.two]), (W.buttons || []).length && ['buttons', W.buttons.slice(0, 5).join(' · ')], (W.nav || []).length && ['nav', W.nav.slice(0, 7).join(' · ')]].filter(Boolean)
+  const h1two = by(C, 'h1')?.two
+  const lines = [W.headline && ['headline', W.headline, h1two], W.sub && ['lead', W.sub], ...(W.heads || []).filter((h) => h.text.length > 12).slice(0, 4).map((h) => ['section', h.text, h.two]), (W.buttons || []).length && ['buttons', W.buttons.slice(0, 5).join(' · ')], (W.nav || []).length && ['nav', W.nav.slice(0, 7).join(' · ')]].filter(Boolean)
   const heads = [W.headline, ...(W.heads || []).map((h) => h.text)].filter(Boolean)
   const avg = heads.length ? Math.round(heads.reduce((s, h) => s + words(h), 0) / heads.length) : 0
   const period = heads.filter((h) => /\.$/.test(h)).length
   const caseOf = heads.filter((h) => /^[A-Z][^A-Z]*$/.test(h.replace(/\b(AI|API|US|UK|EU|[A-Z]{2,})\b/g, 'x'))).length
-  const two = (W.heads || []).filter((h) => h.two).length
+  const two = (W.heads || []).filter((h) => h.two).length + (h1two ? 1 : 0)
   const pattern = [`${avg} words a headline`, `${period} of ${heads.length} end with a full stop`, caseOf >= heads.length / 2 ? 'sentence case' : 'title case', two && `${two} two-part`].filter(Boolean).join(', ')
   return T('voice-real', `Voice · ${pattern}`, 680, 7, `<style>
   .vl { display: grid; grid-template-columns: 80px 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid #eee; }

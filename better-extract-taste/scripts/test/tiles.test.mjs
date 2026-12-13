@@ -11,86 +11,65 @@ test('a moment text row is one whole line tall at its drawn size, so descenders 
   assert.ok(row.h >= Math.ceil(row.fs * 1.4), `row ${row.h}px for ${row.fs}px text`)
 })
 
-import { readFileSync } from 'node:fs'
-import { swatch, hero, builtHero } from '../lib/tiles.js'
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { breakdownTiles, philosophy, imageryLines } from '../lib/breakdown.js'
 const taste = () => JSON.parse(readFileSync(new URL('../../examples/linear/taste.json', import.meta.url), 'utf8'))
 
-test('the swatch is a phone picker only for a site that sells devices', () => {
+// a run with one url ref and a crops.json: what the breakdown draws from
+function run(crops, words) {
+  const d = mkdtempSync(join(tmpdir(), 'taste-bd-'))
   const t = taste()
-  t.profile = { ...(t.profile || {}), outline: { ...(t.profile?.outline || {}), devices: false } }
-  const plain = swatch(t)
-  assert.doesNotMatch(plain, /9:41/)
-  assert.match(plain, /class="seg"/)
-  t.profile.outline.devices = true
-  assert.match(swatch(t), /9:41/)
-})
-
-test('the hero is built from the measured outline: dotted ground, the field holding its button, an inset panel, the strip', () => {
-  const t = taste()
-  const S = { H: { align: 'left' }, paint: { kind: 'colour', c: '#ffffff' }, pattern: { kind: 'dots', tile: 12, c: '#e1e1e4' }, form: { inside: true, r: 12, border: '1px rgba(0,0,0,.1)' }, acts: [{ k: 'field' }, { k: 'filled' }],
-    place: { n: 1, rel: 'under the words', r: 12, panel: { bg: '#f4f2f0', r: 16 }, looks: [{ names: ['white'], material: 'an interface or drawing', hex: ['#faf9f8'] }] }, strips: [{ at: 'under', pairs: 8, chip: { r: 4 }, label: { upper: true } }] }
-  t.profile = { ...(t.profile || {}), outline: { sections: [S] } }
-  const h = hero(t)
-  assert.match(h, /left-set headline, on a dotted ground, the product in an inset panel under it, the number strip below/)
-  assert.match(h, /radial-gradient\(circle, #e1e1e4/)
-  assert.match(h, /class="fbox"/)
-  assert.match(h, /class="tk"/)
-  assert.doesNotMatch(h, /9:41/)
-})
-
-test('a deck of hero pictures is painted in the colours sampled from the real ones', () => {
-  const S = { items: { deck: true, n: 7, w: 546, h: 364, r: 0, inner: { ui: true }, looks: [{ names: ['terracotta', 'tan'], material: 'a photo', hex: ['#b3633d', '#caa37b'] }, { names: ['sage'], material: 'a photo', hex: ['#899977'] }, { names: ['grey'], material: 'a texture', pattern: true, hex: ['#9b9b9b'] }] } }
-  const b = builtHero(taste(), S)
-  for (const h of ['rgb(179, 99, 61)', 'rgb(202, 163, 123)', 'rgb(137, 153, 119)', 'rgb(155, 155, 155)']) assert.ok((b.html + b.css).includes(h), h)
-  assert.match(b.what, /a deck of picture cards under it in the sampled photo colours/)
-})
-
-import { mark, assetTiles, iconSvg, finishSet, cardPhotos } from '../lib/tiles.js'
-
-const withFiles = () => {
-  const t = taste()
-  const fin = (c, i) => ({ file: `product-render-${i}.png`, role: 'product render', shown: [372, 395], at: [90 + i * 392, 1670], section: 3, comp: 'card', colours: ['#f5f5f7', c], desc: 'product render, a cutout on clear ground' })
-  t.files = { icons: { text: '6 line icons, 1.5px stroke at 24px, rounded caps' }, assets: [
-    ...['#4b2b33', '#6b8fb3', '#c5b6d7'].map(fin),
-    { file: 'logo-brand.svg', role: 'logo', comp: 'logo', w: 96, h: 24, markup: '<svg viewBox="0 0 96 24" width="96" height="24"><rect width="96" height="24" fill="#111"/></svg>' },
-    ...Array.from({ length: 6 }, (_, i) => ({ file: `icon-${i}.svg`, role: 'icon', w: 24, h: 24, markup: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#111" stroke-width="1.5"><path d="M4 12h${i + 10}"/></svg>` })),
-    { file: 'photo-a.jpg', role: 'photo', comp: 'card', shown: [400, 300], section: 2 }, { file: 'photo-b.jpg', role: 'photo', comp: 'card', shown: [400, 300], section: 2 },
-  ] }
-  return t
+  t.refs = [{ ...t.refs[0], kind: 'url', slug: 'site', ref: 'https://harbor.example' }]
+  t.words = words
+  mkdirSync(join(d, 'capture', 'site', 'crops'), { recursive: true })
+  writeFileSync(join(d, 'capture', 'site', 'crops', 'crops.json'), JSON.stringify({ crops, words }))
+  return { d, t }
 }
+const box = (x, y, w, h) => ({ x, y, w, h })
+const CROPS = [
+  { id: 'nav', kind: 'nav', file: 'nav.png', css: [1440, 64], el: box(0, 0, 1440, 64), at: box(0, 0, 1440, 64), labels: ['Product', 'Pricing', 'Docs'] },
+  { id: 'logo', kind: 'logo', file: 'logo.png', css: [136, 70], el: box(24, 24, 88, 22), at: box(64, 21, 88, 22) },
+  { id: 'h1', kind: 'type', role: 'headline', file: 'h1.png', css: [900, 140], el: box(24, 24, 852, 92), at: box(64, 200, 852, 92), style: { font: { size: 64, weight: 600, lh: '67px', family: 'Inter' } }, two: { second: 'Without the overhead.', tone2: 'rgba(17, 17, 17, 0.5)' }, text: 'Ship faster. Without the overhead.' },
+  { id: 'button-0', kind: 'button', file: 'button-0.png', css: [160, 88], el: box(24, 24, 112, 40), at: box(400, 400, 112, 40), text: 'Get started', look: 'filled', style: { bg: 'rgb(43, 89, 255)', radius: 8, pad: [0, 18, 0, 18], font: { size: 15, weight: 500 } }, states: { hover: 'button-0-hover.png', press: 'button-0-press.png', focus: 'button-0-focus.png' } },
+  { id: 'logowall', kind: 'logowall', file: 'logowall.jpg', css: [900, 170], el: box(24, 24, 852, 120), at: box(64, 2000, 852, 120), cells: 6, opacity: 0.5, cell: box(64, 2000, 142, 120) },
+  { id: 'section-1', kind: 'section', file: 'section-1.jpg', css: [1440, 900], el: box(0, 0, 1440, 900), at: box(0, 64, 1440, 900) },
+]
+const WORDS = { headline: 'Ship faster. Without the overhead.', sub: 'Harbor runs your builds, previews and releases in one place.', nav: ['Product', 'Pricing', 'Docs'], buttons: ['Get started', 'Talk to sales'], heads: [{ text: 'Everything a release needs, in one calm place.', size: 40, two: null }], stats: [], labels: [] }
 
-test('the swatch shows the site\'s own renders when one product comes in several finishes', () => {
-  const t = withFiles()
-  assert.equal(finishSet(t).length, 3)
-  const s = swatch(t)
-  assert.match(s, /the site's own renders in 3 finishes/)
-  assert.equal((s.match(/<img src="assets\/product-render-/g) || []).length, 3)
-  assert.doesNotMatch(s, /9:41/)
+test('the breakdown shows the real site: its crops, its own words, redlines, and no invented brand', () => {
+  const { d, t } = run(CROPS, WORDS)
+  try {
+    const tiles = breakdownTiles(t, d, '# Taste · harbor.example\n')
+    const ids = tiles.map((x) => x.match(/id="([^"]+)"/)[1])
+    for (const id of ['palette-real', 'type-real', 'comp-nav', 'comp-buttons', 'img-logo', 'img-logowall', 'voice-real']) assert.ok(ids.includes(id), id)
+    assert.ok(ids.filter((x) => x.startsWith('philosophy-')).length >= 4, 'a philosophy drafted from the numbers')
+    const all = tiles.join('\n')
+    assert.match(all, /src="capture\/site\/crops\/button-0-hover\.png"/)
+    assert.match(all, /Ship faster\. <em>Without the overhead\.<\/em>/, 'the two-part headline in its own words')
+    assert.match(all, /class="rl-v"/, 'a height redline')
+    assert.match(all, /r 8/, 'the corner radius named')
+    // every caption is Kind · insight
+    for (const n of tiles.map((x) => x.match(/data-name="([^"]+)"/)[1])) assert.match(n, /^[A-Z][\w ]+ · \S/, n)
+    assert.doesNotMatch(all, /Tally|Halden|invented/i)
+  } finally { rmSync(d, { recursive: true, force: true }) }
 })
 
-test('the mark shows the source\'s own logo beside the invented one, the cards the real card pictures', () => {
-  const t = withFiles()
-  assert.match(mark(t), /class="c own"><svg class="lg"[\s\S]*reference only/)
-  assert.match(cardPhotos(t), /<img src="assets\/product-render-0\.png"/)
-})
-
-test('the Assets group: an icon sheet captioned with its style, renders and photos; one-colour icons take the tile colour', () => {
-  const t = withFiles()
-  const tiles = assetTiles(t).join('\n')
-  assert.match(tiles, /Icons · 6 line icons, 1\.5px stroke at 24px, rounded caps/)
-  assert.match(tiles, /id="asset-renders"/)
-  assert.match(tiles, /id="asset-photos"/)
-  assert.match(iconSvg(t.files.assets.find((a) => a.role === 'icon')), /stroke="currentColor"/)
-  assert.deepEqual(assetTiles(taste()), [])
-})
-
-test('a left-set headline over a product screenshot: the picture lies behind the words where it was measured', () => {
+test('philosophy and imagery are drafted from the measurements', () => {
   const t = taste()
-  t.profile = { ...(t.profile || {}), outline: { ...(t.profile?.outline || {}), sections: [{ y: 102, h: 1048, place: { rel: 'behind the words', share: 1, w: 1440, h: 1048, x: 0 }, H: { fs: 64, align: 'left' }, pics: 1, picArea: 1, split: '' }] } }
-  t.files = { assets: [{ file: 'illustration-screen.jpg', role: 'illustration', comp: 'hero', section: 1, at: [0, 102], shown: [1440, 1048], w: 2880, h: 2096 }] }
-  const h = hero(t)
-  assert.match(h, /Hero · left-set headline, the site's own picture behind it, placed as measured/)
-  assert.match(h, /<img class="rh" src="assets\/illustration-screen\.jpg"/)
-  assert.match(h, /\.rh \{ position: absolute; left: 0px; top: 0px; width: 880px;/)
-  assert.match(h, /\.copy \{ position: relative; z-index: 1; \}/)
+  t.crops = { logo: { w: 88, h: 22, x: 64, y: 21 }, nav: { h: 64 }, logowall: { cells: 6, opacity: 0.4, filter: 'grayscale(1)', border: '1px rgb(229, 229, 229)', r: 0 }, icons: { n: 3, stroke: 1.5, cap: 'round' }, motif: { device: true, w: 600, h: 800, r: 24 } }
+  const p = philosophy(t)
+  assert.ok(p.length >= 5 && p.length <= 8, p.join('\n'))
+  assert.ok(p.every((l) => /\d/.test(l)), 'each principle carries a number')
+  assert.ok(p.some((l) => /product is the picture/.test(l)), 'a device motif is named')
+  const im = imageryLines(t)
+  assert.ok(im.some((l) => /^Logo walls: 6 marks a row, greyed at 40% opacity/.test(l)), im.join('\n'))
+  assert.ok(im.some((l) => /^Icons: line glyphs at 1\.5px stroke, round caps/.test(l)))
+  assert.ok(!im.some((l) => /assets\//.test(l)), 'no file list')
+})
+
+test('a run with no crops (an image) gets no breakdown tiles', () => {
+  const t = taste()
+  assert.equal(breakdownTiles({ ...t, refs: [{ ...t.refs[0], kind: 'image' }] }, tmpdir(), ''), null)
 })

@@ -1028,27 +1028,7 @@ function surfaces(t) {
 </div>`)
 }
 
-function proofPiece() {
-  return tpl('proof', 'Application · proof screen, built from taste.md alone', 960, 4, `<style>
-  :host { display: block; background: var(--taste-ground); }
-  .f { width: 960px; height: 600px; overflow: hidden; }
-  iframe { width: 1440px; height: 900px; border: 0; transform: scale(${(960 / 1440).toFixed(4)}); transform-origin: 0 0; display: block; }
-</style>
-<div class="f"><iframe src="proof.html" title="Proof screen" loading="eager"></iframe></div>`)
-}
 
-function signatureStub(t) {
-  return `
-<!-- Signature: the moment people remember from the source, rebuilt in real code. Up to 960 wide, data-col="4". -->
-<template id="signature" data-name="Signature · ${TODO}" data-w="960" data-col="4">
-<style>
-  :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-display, var(--taste-sans)); }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-</style>
-<div style="padding:64px">${TODO}</div>
-</template>
-`
-}
 
 export function proofStub(dir, md) {
   // a written proof is the agent's; an untouched stub follows the latest tokens
