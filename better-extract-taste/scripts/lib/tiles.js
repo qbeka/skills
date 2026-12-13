@@ -97,9 +97,12 @@ export function hero(t) {
   const scene = (t.motion?.media || []).some((v) => v.y < 900 && !v.video && /canvas/i.test(v.tag || ''))
   // the measured hero first: its ground pattern, an inset panel or a framed product, a deck or run of pictures in their
   // own colours, the strip under it; the drawn stand-ins only when the outline did not see the picture
-  const built = builtHero(t, S)
-  const kind = built ? 'built' : scene ? 'field' : !dark(t) && (t.imagery ?? 0) >= 0.12 && t.profile?.outline?.devices ? 'object' : 'window'
-  const art = built ? built.html : kind === 'field' ? fieldArt() : kind === 'object' ? objectArt() : windowArt()
+  const real = heroPicture(t)
+  const built = builtHero(t, S, real)
+  const kind = built ? 'built' : real ? 'real' : scene ? 'field' : !dark(t) && (t.imagery ?? 0) >= 0.12 && t.profile?.outline?.devices ? 'object' : 'window'
+  // the site's own hero picture, as wide as it was shown (a share of 1440), centred or on the measured side
+  const realW = real ? Math.min(100, Math.round((real.shown[0] / 1440) * 100)) : 0
+  const art = built ? built.html : kind === 'real' ? `<img class="rh" src="assets/${encodeURI(real.file)}" alt="">` : kind === 'field' ? fieldArt() : kind === 'object' ? objectArt() : windowArt()
   const head = `<div class="copy">
       ${S?.label || !S ? `<div class="eye" style="${fontCss(t, K)}">${esc(copy('brand'))}</div>` : `<div class="eye brand">${esc(copy('brand'))}</div>`}
       <h1 style="${fs(t, D, split ? 52 : 68)}">${esc(copy('headline'))}</h1>
@@ -107,7 +110,7 @@ export function hero(t) {
       <div class="acts">${acts === 'form' && S?.form?.inside ? `<span class="fbox"><span class="ph">${esc(fit(copy('label'), 22))}</span>${btn.html(fit(copy('action'), 16))}</span>` : acts === 'form' ? `<span class="field">${esc(fit(copy('label'), 22))}</span>${btn.html(fit(copy('action'), 16))}` : btn.html(fit(copy('action'), 16)) + (acts > 1 ? btn.ghost(fit(actions[0] || copy('label'), 16)) : '')}</div>
     </div>`
   const nav = `<nav class="bar"><b class="logo">${esc(copy('brand'))}</b><span class="links">${links.map((l) => `<span>${esc(fit(l, 14))}</span>`).join('')}</span>${navBtn ? `<span class="nb">${esc(fit(copy('action'), 14))}</span>` : ''}</nav>`
-  const what = `${centred ? 'centred' : 'left-set'} headline${built ? built.what : split ? `, ${split === 'r' ? 'picture right' : 'picture left'}` : picture ? { field: ', a dot-field horizon under it', object: ', the product open under it', window: ', a product window under it' }[kind] : ''}`
+  const what = `${centred ? 'centred' : 'left-set'} headline${built ? built.what : split ? `, ${split === 'r' ? 'picture right' : 'picture left'}` : picture ? { real: `, the site's own ${real?.role === 'product render' ? 'product render' : 'picture'} under it (reference only)`, field: ', a dot-field horizon under it', object: ', the product open under it', window: ', a product window under it' }[kind] : ''}`
   return tpl('hero', `Hero · ${what}`, 880, 2, `<style>${BASE}
   ${btn.css}
   :host { background: ${paint}; }
@@ -127,7 +130,7 @@ export function hero(t) {
   .fbox .ph { flex: 1; color: ${SOFT}; font: 400 14px/1.3 var(--taste-sans); white-space: nowrap; }
   .field { display: inline-flex; align-items: center; height: 40px; min-width: 200px; padding: 0 14px; box-sizing: border-box; border-radius: ${CTL_R}; border: 1px solid ${LINE}; background: var(--taste-ground); color: ${SOFT}; font: 400 14px/1 var(--taste-sans); }
   .art { position: relative; ${split ? 'height: 320px;' : 'height: 300px; margin-top: 40px;'} }
-  ${built ? built.css : { field: FIELD_CSS, object: OBJECT_CSS, window: WINDOW_CSS }[kind]}
+  ${built ? built.css : kind === 'real' ? `.art { display: flex; justify-content: center; align-items: flex-start; overflow: hidden; ${split ? '' : 'margin-left: -44px; margin-right: -44px;'} } .rh { width: ${realW}%; max-width: none; height: auto; object-fit: contain; }` : { field: FIELD_CSS, object: OBJECT_CSS, window: WINDOW_CSS }[kind]}
   ${RM}
 </style>
 ${nav}
@@ -158,14 +161,14 @@ const FIELD_CSS = `.art { overflow: hidden; margin-left: -44px; margin-right: -4
 /** the hero's picture as the outline measured it: an inset panel (or framed product) holding a product window, a deck or
  * a run of pictures painted in the colours sampled from the real ones (photos get grain, patterned panels their marks),
  * the strip of labelled numbers under it, and the dotted ground behind it all. null when the outline saw no picture. */
-export function builtHero(t, S) {
+export function builtHero(t, S, real = null) {
   if (!S) return null
   const P = S.place, D = S.items?.deck ? S.items : null
   const looks = [...(D?.looks || []), ...(P?.looks || [])]
   if (!P && !D) return null
   const hexes = (pred) => looks.filter(pred).flatMap((l) => l.hex || []).filter((h) => { const c = parse(h); return c && chroma(c) > 0.025 })
-  const warm = [...new Set(hexes((l) => l.material === 'a photo'))]
-  const greys = [...new Set(looks.filter((l) => l.pattern || (l.names || []).every((n) => /grey|white|black/.test(n))).flatMap((l) => l.hex || []))]
+  const warm = [...new Set(hexes((l) => l.material === 'a photo'))].map(rgbOf)
+  const greys = [...new Set(looks.filter((l) => l.pattern || (l.names || []).every((n) => /grey|white|black/.test(n))).flatMap((l) => l.hex || []))].map(rgbOf)
   const pat = S.pattern
   const ground = pat?.kind === 'dots' ? `.stage { background-image: radial-gradient(circle, ${pat.c} ${Math.max(0.9, (pat.tile || 12) * 0.07).toFixed(2)}px, transparent ${Math.max(1.4, (pat.tile || 12) * 0.12).toFixed(2)}px); background-size: ${Math.round((pat.tile || 12) * 0.62)}px ${Math.round((pat.tile || 12) * 0.62)}px; }`
     : pat?.kind === 'grid lines' ? `.stage { background-image: linear-gradient(${pat.c || LINE} 1px, transparent 1px), linear-gradient(90deg, ${pat.c || LINE} 1px, transparent 1px); background-size: ${Math.round((pat.tile || 24) * 0.62)}px ${Math.round((pat.tile || 24) * 0.62)}px; }` : ''
@@ -175,7 +178,10 @@ export function builtHero(t, S) {
   .tk span { display: inline-flex; align-items: center; gap: 6px; } .tk em { font-style: normal; color: var(--taste-ink); padding: 3px 5px; border-radius: ${strip.chip?.r ?? 4}px; background: ${strip.chip ? 'color-mix(in oklab, var(--taste-ink) 6%, transparent)' : 'none'}; }` : ''
   const grain = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")`
   // one picture card: a sampled photo colour as a soft-lit texture, or a grey panel with its marks
+  // the site's own pictures from the first sections paint the deck's cards when they were saved
+  const ownPics = files(t, ['photo', 'illustration', 'product render', 'texture'], (a) => (a.section || 9) <= 2 && a.comp !== 'nav' && a.comp !== 'logo' && (a.w || 0) >= 200)
   const paintOf = (i) => {
+    if (ownPics.length >= 3 && (D || P?.run)) return `background: url("assets/${encodeURI(ownPics[i % ownPics.length].file)}") center / cover no-repeat;`
     if (warm.length && (i % 3 !== 2 || !greys.length)) { const a = warm[i % warm.length], b = warm[(i + 1) % warm.length]; return `background: ${grain}, radial-gradient(120% 90% at 28% 18%, color-mix(in oklab, ${a} 70%, #fff), transparent 62%), linear-gradient(155deg, ${a}, color-mix(in oklab, ${b} 75%, #000)); background-blend-mode: overlay, normal, normal;` }
     const g = greys[i % Math.max(1, greys.length)] || '#9a9a9a'
     return `background: repeating-linear-gradient(45deg, color-mix(in oklab, ${g} 80%, #fff) 0 2px, transparent 2px 9px), ${g};`
@@ -194,19 +200,20 @@ export function builtHero(t, S) {
   .dk b { position: absolute; left: 16%; top: 22%; width: 60%; padding: 9px; border-radius: 8px; background: rgba(255,255,255,.95); display: grid; gap: 5px; box-shadow: 0 6px 12px -6px rgba(0,0,0,.3); }
   .dk s { height: 5px; border-radius: 3px; background: color-mix(in oklab, var(--taste-ink) 22%, transparent); } .dk s:first-child { width: 70%; background: color-mix(in oklab, var(--taste-ink) 55%, transparent); } .dk s:last-child { width: 45%; }
   ${stripCss}`
-    what = `, ${D ? 'a deck of picture cards' : 'a run of pictures'} under it${warm.length ? ' in the sampled photo colours' : ''}${strip ? ', the number strip below' : ''}`
+    what = `, ${D ? 'a deck of picture cards' : 'a run of pictures'} under it${ownPics.length >= 3 ? ", the site's own pictures" : warm.length ? ' in the sampled photo colours' : ''}${strip ? ', the number strip below' : ''}`
   } else {
     // an inset panel (or the framed picture itself) holding the product
     const pn = P.panel, r = Math.min(16, Math.round((pn?.r || P.r || 8) * 0.8))
     const fill = pn?.bg ? asVar(t, pn.bg) : TILE
     const photo = warm.length && !looks.some((l) => /interface/.test(l.material))
-    html = `<div class="pn">${photo ? '' : windowArt()}</div>`
+    html = `<div class="pn">${real ? `<img class="rp" src="assets/${encodeURI(real.file)}" alt="">` : photo ? '' : windowArt()}</div>`
     css = `.pn { position: absolute; left: 0; right: 0; top: 0; bottom: ${strip ? '30px' : '-1px'}; border-radius: ${r}px ${r}px ${strip ? `${r}px ${r}px` : '0 0'}; background: ${fill}; ${pn?.border ? `box-shadow: inset 0 0 0 1px ${LINE};` : ''} overflow: hidden; padding: ${pn ? '20px 20px 0' : '0'}; box-sizing: border-box; }
   ${photo ? `.pn { ${paintOf(0)} }` : ''}
+  .pn .rp { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: ${pn ? Math.max(0, r - 6) : 0}px ${pn ? Math.max(0, r - 6) : 0}px 0 0; }
   .pn .win { position: relative; left: auto; right: auto; top: auto; bottom: auto; height: calc(100% + 1px); ${pn ? '' : 'border-radius: 0;'} }
   ${WINDOW_CSS}
   ${stripCss}`
-    what = `, ${pn ? 'the product in an inset panel' : photo ? 'a photo panel' : 'the product framed'} under it${strip ? ', the number strip below' : ''}`
+    what = `, ${real ? `the site's own picture ${pn ? 'in an inset panel' : 'framed'}` : pn ? 'the product in an inset panel' : photo ? 'a photo panel' : 'the product framed'} under it${strip ? ', the number strip below' : ''}`
   }
   if (pat) what = `, on a ${pat.kind === 'dots' ? 'dotted' : 'patterned'} ground` + what
   return { html: html + stripHtml, css, ground, what }
@@ -247,6 +254,8 @@ export function text(t) {
 /* ---------- Section head: an eyebrow, the heading, a rule with the accent's tick ---------- */
 
 export function sectionHead(t) {
+  // the site's own arrow when it was saved
+  const own = realIcon(t, 'arrow'), ch = () => (own ? iconSvg(own, 'chev ri') : chev())
   const H = pick(t, 'heading', 'display', 'body'), K = kicker(t)
   const more = copyList('actions')[1] || copyList('actions')[0] || copy('label')
   const acc = accentOn(t)
@@ -260,12 +269,12 @@ export function sectionHead(t) {
   a { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: ${CTL_R}; background: ${TILE}; color: var(--taste-ink); font: 400 12px/1 var(--taste-sans); text-decoration: none; transition: background-color var(--taste-hover, 150ms ease); }
   a:hover { background: ${TILE2}; }
   a:focus-visible { outline: 2px solid ${ACC}; outline-offset: 2px; }
-  .chev { width: 6px; height: 9px; }
+  .chev { width: 6px; height: 9px; } .chev.ri { width: 12px; height: 12px; }
   .rule { position: relative; height: 1px; margin-top: 20px; background: ${LINE}; }
   .rule i { position: absolute; left: 0; top: 0; width: 10px; height: 1px; background: ${acc ? ACC : 'var(--taste-ink)'}; }
   ${RM}
 </style>
-<div class="w"><div class="eye"><i></i>${esc(copy('eyebrow'))}</div><div class="row"><h3>${esc(copy('title'))}</h3><a href="#" tabindex="-1">${esc(fit(more, 14))}${chev()}</a></div><div class="rule"><i></i></div></div>`)
+<div class="w"><div class="eye"><i></i>${esc(copy('eyebrow'))}</div><div class="row"><h3>${esc(copy('title'))}</h3><a href="#" tabindex="-1">${esc(fit(more, 14))}${ch()}</a></div><div class="rule"><i></i></div></div>`)
 }
 
 /* ---------- Cards ---------- */
@@ -287,6 +296,8 @@ export function cardStats(t) {
 }
 
 export function cardRow(t) {
+  // the site's own arrow when it was saved
+  const own = realIcon(t, 'arrow'), ch = () => (own ? iconSvg(own, 'chev ri') : chev())
   const K = kicker(t), B = pick(t, 'small', 'body')
   const prods = copyList('products').slice(0, 3).map((x) => { const i = x.indexOf(':'); return i > 0 ? [x.slice(0, i).trim(), x.slice(i + 1).trim()] : [x, ''] })
   const tags = copyList('chips'), more = copyList('actions').at(-1) || copy('action')
@@ -306,10 +317,10 @@ export function cardRow(t) {
   .n span { padding-left: 8px; border-left: 1px solid ${LINE}; color: ${SOFT}; font: 400 12px/1 var(--taste-sans); }
   p { margin: 0; color: ${SOFT}; ${fontCss(t, B, B && B.size > 14 ? 14 / B.size : 1)} line-height: 1.5; max-width: 26em; }
   .c .b2 { justify-self: start; }
-  .chev { width: 6px; height: 9px; }
+  .chev { width: 6px; height: 9px; } .chev.ri { width: 12px; height: 12px; }
   ${RM}
 </style>
-<div class="w"><div class="row">${prods.map(([n, d], i) => `<div class="c"><div class="n"><i></i><b>${esc(n)}</b>${tags[i] ? `<span>${esc(fit(tags[i], 14))}</span>` : ''}</div><p>${esc(d)}</p>${btn.ghost(fit(more, 14)).replace('</button>', chev() + '</button>')}</div>`).join('')}</div></div>`)
+<div class="w"><div class="row">${prods.map(([n, d], i) => `<div class="c"><div class="n"><i></i><b>${esc(n)}</b>${tags[i] ? `<span>${esc(fit(tags[i], 14))}</span>` : ''}</div><p>${esc(d)}</p>${btn.ghost(fit(more, 14)).replace('</button>', ch() + '</button>')}</div>`).join('')}</div></div>`)
 }
 
 /* ---------- Pill: topic chips in every state, the last one open ---------- */
@@ -345,6 +356,8 @@ export function pill(t) {
 /* ---------- Swatch: a finish picker, the drawn product in each finish ---------- */
 
 export function swatch(t) {
+  const set = finishSet(t)
+  if (set) return realSwatch(t, set)
   const names = copyList('names').slice(0, 3)
   const P = t.palette.filter((c) => (c.a ?? 1) > 0.9)
   const g = P.find((c) => c.role === 'ground')
@@ -428,6 +441,7 @@ function namePicker(t, names, finC, B) {
 /* ---------- List: checked rows ---------- */
 
 export function list(t) {
+  const ownTick = realIcon(t, 'check'), tick = ownTick ? iconSvg(ownTick) : `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 5.2 4 7.4 8.4 2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
   const B = pick(t, 'body', 'small'), S = pick(t, 'small', 'body')
   const items = copyList('list').slice(0, 5)
   const sz = B ? `${Math.round(B.size)}/${Math.round(B.size * B.lh)}` : ''
@@ -439,7 +453,7 @@ export function list(t) {
   li i { flex: none; width: 15px; height: 15px; border-radius: min(4px, ${CTL_R}); background: ${TILE2}; box-shadow: inset 0 0 0 1px ${LINE}; display: grid; place-items: center; }
   li i svg { width: 9px; height: 9px; }
 </style>
-<div class="w"><p class="h">${esc(copy('eyebrow'))}:</p><ul>${items.map((x) => `<li><i><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 5.2 4 7.4 8.4 2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i>${esc(x)}</li>`).join('')}</ul></div>`)
+<div class="w"><p class="h">${esc(copy('eyebrow'))}:</p><ul>${items.map((x) => `<li><i>${tick}</i>${esc(x)}</li>`).join('')}</ul></div>`)
 }
 
 /* ---------- Mark: the invented brand as a wordmark, in three cuts ---------- */
@@ -447,8 +461,9 @@ export function list(t) {
 export function mark(t) {
   const D = pick(t, 'display', 'heading', 'body'), K = typeRole(t, 'label')
   const name = copy('brand'), mono = name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2)
+  const logo = files(t, 'logo', (a) => a.comp === 'logo').sort((a, b) => (b.w || 0) * (b.h || 0) - (a.w || 0) * (a.h || 0))[0]
   const caps = !!K?.upper || t.type.every((s) => s.upper)
-  return tpl('mark', `Mark · ${name}, three cuts in the ${t.fonts[D?.fam]?.swap || 'display'} face`, 560, 3, `<style>${BASE}
+  return tpl('mark', `Mark · ${name}, three cuts in the ${t.fonts[D?.fam]?.swap || 'display'} face${logo ? ", beside the source's own mark" : ''}`, 560, 3, `<style>${BASE}
   .g { display: grid; grid-template-columns: 1fr 1fr; }
   .c { display: grid; place-items: center; min-height: 128px; padding: 24px; box-sizing: border-box; }
   .big { grid-column: 1 / -1; min-height: 176px; }
@@ -457,9 +472,12 @@ export function mark(t) {
   .inv b { font: 600 ${Math.min(18, Math.floor(200 / (name.length * 0.62)))}px/1.2 var(--taste-display, var(--taste-sans)); letter-spacing: ${caps ? '.12em' : '-0.01em'}; ${caps ? 'text-transform: uppercase;' : ''} white-space: nowrap; }
   .tag { background: ${TILE}; display: flex; justify-content: center; gap: 12px; }
   .tag i { width: 34px; height: 34px; border-radius: ${t.shape?.card >= 16 ? '10px' : CARD_R}; background: ${ACC}; color: var(--taste-ground); display: grid; place-items: center; font: 700 15px/1 var(--taste-display, var(--taste-sans)); font-style: normal; letter-spacing: -0.02em; }
+  .own { grid-column: 1 / -1; min-height: 96px; display: flex; gap: 14px; justify-content: center; color: var(--taste-ink); border-top: 1px solid ${LINE}; }
+  .own svg, .own img { height: 30px; width: auto; max-width: 220px; }
+  .own span { font: 400 11px/1.2 var(--taste-sans); color: ${SOFT}; }
   .tag b { font: 500 ${Math.min(16, Math.floor(160 / (name.length * 0.58)))}px/1.2 var(--taste-sans); color: var(--taste-ink); white-space: nowrap; }
 </style>
-<div class="g"><div class="c big"><b>${esc(name)}</b></div><div class="c inv"><b>${esc(name)}</b></div><div class="c tag"><i>${esc(mono)}</i><b>${esc(name)}</b></div></div>`)
+<div class="g"><div class="c big"><b>${esc(name)}</b></div><div class="c inv"><b>${esc(name)}</b></div><div class="c tag"><i>${esc(mono)}</i><b>${esc(name)}</b></div>${logo ? `<div class="c own">${logo.markup ? iconSvg(logo, 'lg') : `<img src="${fileUrl(logo)}" alt="">`}<span>the source's own mark, reference only</span></div>` : ''}</div>`)
 }
 
 /* ---------- Application: a form in the same voice ---------- */
@@ -657,3 +675,126 @@ export function sourceNote(r) {
 }
 
 export { shadowNote, hex }
+
+/* ---------- the site's own assets (assets/, reference only): real pictures, icons, the logo ---------- */
+
+const files = (t, role, pred = () => true) => (t.files?.assets || []).filter((a) => (!role || (Array.isArray(role) ? role.includes(a.role) : a.role === role)) && pred(a))
+const fileUrl = (a) => `assets/${encodeURI(a.file)}`
+const area = (a) => (a.shown ? a.shown[0] * a.shown[1] : (a.w || 0) * (a.h || 0))
+/** an SVG of one colour takes the tile's colour; a multi-colour one keeps its own */
+export function iconSvg(a, cls = 'ri') {
+  if (!a?.markup) return ''
+  const cols = new Set([...a.markup.matchAll(/(?:fill|stroke)="(#[0-9a-f]{3,8}|rgba?\([^)]+\))"/gi)].map((m) => m[1].replace(/\s/g, '')).filter((c) => !/rgba\(0,0,0,0\)/.test(c)))
+  let m = a.markup.replace(/<svg\b/, `<svg class="${cls}" aria-hidden="true" focusable="false"`).replace(/\s(width|height)="[^"]*"/g, '').replace(/\sstyle="[^"]*"/, '')
+  if (cols.size <= 1) m = m.replace(/(fill|stroke)="(#[0-9a-f]{3,8}|rgba?\([^)]+\))"/gi, (x, k, c) => (/rgba\(0, 0, 0, 0\)/.test(c) ? x : `${k}="currentColor"`))
+  return m
+}
+/** the site's icon that best fits a job: an arrow for links and buttons, a check for lists */
+export function realIcon(t, job) {
+  const icons = files(t, 'icon', (a) => a.markup)
+  if (!icons.length) return null
+  const want = job === 'arrow' ? /arrow|chevron|next|right|forward|go|more|caret|learn/i : job === 'check' ? /check|tick|done|success|included/i : /./
+  return icons.find((a) => want.test(a.file + ' ' + (a.desc || ''))) || (job === 'check' ? null : null)
+}
+/** the hero's own picture: the biggest product render, photo or illustration in the first two sections */
+export function heroPicture(t) {
+  return files(t, ['product render', 'photo', 'illustration'], (a) => a.at && a.at[1] < 1500 && a.shown && a.shown[0] >= 360).sort((a, b) => area(b) - area(a))[0] || null
+}
+/** a set of like product shots (one product in several finishes): same shown size, two or more */
+export function finishSet(t) {
+  const shots = files(t, 'product render', (a) => a.shown && a.shown[0] >= 120)
+  const groups = []
+  for (const a of shots) { const g = groups.find((x) => Math.abs(x[0].shown[0] - a.shown[0]) <= x[0].shown[0] * 0.1 && Math.abs(x[0].shown[1] - a.shown[1]) <= x[0].shown[1] * 0.1); if (g) g.push(a); else groups.push([a]) }
+  // the set that shows the most finishes wins (one product in five colours beats two big shots of one), then the most shots
+  const hues = (g) => new Set(g.map((a) => finishName(a).name)).size
+  return groups.filter((g) => g.length >= 2 && hues(g) >= 2).sort((a, b) => hues(b) - hues(a) || b.length - a.length || area(b[0]) - area(a[0]))[0] || null
+}
+/** the colour a product shot is known by: its first colour that is not the plain ground, named */
+// (sampled colours go in as rgb(): a hex on the board is read as a token, and these are the pictures' own)
+const rgbOf = (h) => { const c = parse(h); return c ? `rgb(${c.slice(0, 3).map(Math.round).join(', ')})` : h }
+const finishName = (a) => { const c = (a.colours || []).map((h) => parse(h)).filter(Boolean).find((c) => !(a.ground && hex(c) === a.ground) && chroma(c) > 0.02) || parse(a.colours?.[1] || a.colours?.[0] || '#888'); return { c: rgbOf(hex(c)), name: hueName(c) } }
+
+/** Swatch from the site's own renders: one product in each finish, picked by its colour */
+function realSwatch(t, set) {
+  const B = pick(t, 'small', 'body')
+  const fin = set.slice(0, 6).map((a) => ({ a, ...finishName(a) }))
+  const [w, h] = set[0].shown, s = Math.min(1, 300 / h, 480 / w)
+  return tpl('swatch', `Swatch · the site's own renders in ${fin.length} finishes, reference only`, 560, 3, `<style>${BASE}
+  .w { padding: 26px 28px 24px; display: grid; justify-items: center; }
+  input { position: absolute; opacity: 0; pointer-events: none; }
+  .stage { position: relative; width: ${Math.round(w * s)}px; height: ${Math.round(h * s)}px; }
+  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .35s var(--taste-ease, ease); }
+  ${fin.map((_, i) => `#r${i}:checked ~ .stage img:nth-child(${i + 1}) { opacity: 1; }\n  #r${i}:checked ~ .dots label[for=r${i}] { box-shadow: 0 0 0 2px var(--taste-ground), 0 0 0 3.5px var(--taste-ink); }\n  #r${i}:focus-visible ~ .dots label[for=r${i}] { outline: 2px solid ${ACC}; outline-offset: 4px; }\n  #r${i}:checked ~ .nm span:nth-child(${i + 1}) { display: inline; }`).join('\n  ')}
+  .dots { display: flex; gap: 12px; margin-top: 18px; }
+  label { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); }
+  ${fin.map((f, i) => `label[for=r${i}] { background: ${f.c}; }`).join('\n  ')}
+  .nm { margin-top: 10px; height: 18px; color: var(--taste-ink); ${fontCss(t, B, B && B.size > 13 ? 13 / B.size : 1)} }
+  .nm span { display: none; }
+  ${RM}
+</style>
+<div class="w">${fin.map((_, i) => `<input type="radio" name="rf" id="r${i}"${i ? '' : ' checked'} aria-label="${esc(fin[i].name)}">`).join('')}
+<div class="stage">${fin.map((f) => `<img src="${fileUrl(f.a)}" alt="" loading="lazy" decoding="async">`).join('')}</div>
+<div class="dots">${fin.map((_, i) => `<label for="r${i}"></label>`).join('')}</div>
+<div class="nm">${fin.map((f) => `<span>${esc(f.name)}</span>`).join('')}</div></div>`)
+}
+
+/** Card · the site's own card pictures, with the invented brand's words */
+export function cardPhotos(t) {
+  const pics = files(t, ['photo', 'product render', 'illustration'], (a) => a.comp === 'card' && a.shown)
+  if (pics.length < 2) return null
+  const groups = []
+  for (const a of pics) { const g = groups.find((x) => Math.abs(x[0].shown[0] - a.shown[0]) <= 8 && Math.abs(x[0].shown[1] - a.shown[1]) <= 8); if (g) g.push(a); else groups.push([a]) }
+  const set = groups.sort((a, b) => b.length - a.length)[0].slice(0, 3)
+  if (set.length < 2) return null
+  const S = t.profile?.outline?.sections?.[(set[0].section || 1) - 1], it = S?.items, over = !!(it?.over || it?.inner?.stat)
+  const H = pick(t, 'heading', 'title', 'display'), D = pick(t, 'display', 'title'), B = pick(t, 'small', 'body')
+  const prods = copyList('products').map((x) => x.split(':').map((y) => y.trim())), st = stats()
+  const [w, h] = set[0].shown, ar = (w / h).toFixed(3)
+  return tpl('card-photos', `Card · the site's own card pictures${over ? ', words over them' : ''}, reference only`, 760, 2, `<style>${BASE}
+  .w { padding: 22px; display: grid; grid-template-columns: repeat(${set.length}, 1fr); gap: ${it?.gap != null && it.gap < 40 ? it.gap : 16}px; }
+  .c { position: relative; border-radius: ${it?.r != null ? Math.min(it.r, 28) + 'px' : CARD_R}; overflow: hidden; background: ${TILE}; ${it?.border ? `box-shadow: inset 0 0 0 1px ${LINE};` : ''} }
+  .c img { display: block; width: 100%; aspect-ratio: ${ar}; object-fit: cover; }
+  .t { padding: 14px 16px 16px; display: grid; gap: 4px; }
+  .t b { color: var(--taste-ink); ${fs(t, H, 17)} line-height: 1.25; }
+  .t span { color: ${SOFT}; ${fontCss(t, B, B && B.size > 13 ? 13 / B.size : 1)} }
+  .o { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.45)); }
+  .o b { display: block; ${fs(t, D, 40)} line-height: 1.05; }
+  .o span { font: 400 12px/1.3 var(--taste-sans); opacity: .85; }
+</style>
+<div class="w">${set.map((a, i) => `<div class="c"><img src="${fileUrl(a)}" alt="" loading="lazy" decoding="async">${over ? `<div class="o"><b>${esc(st[i]?.[0] || '')}</b><span>${esc(fit(st[i]?.[1] || '', 40))}</span></div>` : `<div class="t"><b>${esc(fit(prods[i]?.[0] || copy('title'), 28))}</b><span>${esc(fit(prods[i]?.[1] || copy('label'), 48))}</span></div>`}</div>`).join('')}</div>`)
+}
+
+/** the Assets group: the icon sheet, product renders, photos and shapes, each captioned with what it is */
+export function assetTiles(t) {
+  if (!t.files) return []
+  const out = []
+  const icons = files(t, 'icon', (a) => a.markup).slice(0, 48)
+  if (icons.length >= 4) {
+    const st = t.files.icons
+    out.push(tpl('asset-icons', `Icons · ${st?.text || icons.length + ' icons'}, the site's own, reference only`, 560, 1, `<style>${BASE}
+  .g { padding: 22px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; color: var(--taste-ink); }
+  .g div { aspect-ratio: 1; display: grid; place-items: center; border-radius: ${CTL_R}; background: ${TILE}; }
+  .g svg { width: 24px; height: 24px; }
+</style>
+<div class="g">${icons.map((a) => `<div>${iconSvg(a)}</div>`).join('')}</div>`))
+  }
+  const renders = files(t, 'product render').sort((a, b) => area(b) - area(a)).slice(0, 8)
+  if (renders.length) out.push(gallery('asset-renders', `Product renders · ${renders.length} ${renders.some((a) => /cutout/.test(a.desc)) ? 'cutouts and shots' : 'shots'}, the site's own, reference only`, renders, 'contain'))
+  const photos = files(t, ['photo', 'texture', 'illustration']).sort((a, b) => area(b) - area(a)).slice(0, 9)
+  if (photos.length) out.push(gallery('asset-photos', `Photos · ${photos.length} of the site's own pictures, ${[...new Set(photos.flatMap((a) => (a.desc || '').split(', ').slice(1, 3)).filter((w) => /^[a-z ]+$/.test(w)))].slice(0, 3).join(', ') || 'as shown'}, reference only`, photos, 'cover'))
+  const shapes = files(t, ['shape', 'pattern', 'logo'], (a) => a.markup || /\.(png|webp|avif)$/.test(a.file)).slice(0, 12)
+  if (shapes.length) out.push(tpl('asset-shapes', `Shapes · ${shapes.length} of the site's own marks, shapes and patterns, reference only`, 560, 1, `<style>${BASE}
+  .g { padding: 22px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; color: var(--taste-ink); }
+  .g div { aspect-ratio: 4 / 3; display: grid; place-items: center; padding: 14px; border-radius: ${CTL_R}; background: ${TILE}; }
+  .g svg, .g img { max-width: 100%; max-height: 100%; width: auto; height: 100%; }
+</style>
+<div class="g">${shapes.map((a) => `<div>${a.markup ? iconSvg(a, 'sh') : `<img src="${fileUrl(a)}" alt="" loading="lazy">`}</div>`).join('')}</div>`))
+  return out
+}
+function gallery(id, name, list, fitMode) {
+  return tpl(id, name, 640, 1, `<style>${BASE}
+  .g { padding: 18px; display: grid; grid-template-columns: repeat(${list.length >= 6 ? 4 : 3}, 1fr); gap: 8px; }
+  .g img { display: block; width: 100%; aspect-ratio: 1; object-fit: ${fitMode}; border-radius: ${CTL_R}; background: ${fitMode === 'contain' ? TILE : 'transparent'}; }
+</style>
+<div class="g">${list.map((a) => `<img src="${fileUrl(a)}" alt="" loading="lazy" decoding="async" title="${esc(a.desc || a.role)}">`).join('')}</div>`)
+}

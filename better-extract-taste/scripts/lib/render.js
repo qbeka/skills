@@ -87,7 +87,11 @@ ${css}
 }
 \`\`\`
 ${type ? `\n## Type\n| role | face | weight | size/line | tracking |\n|---|---|---|---|---|\n${type}\n\nLoad: \`${fontLink({ ...t, facetVars: null }).split('\n').pop()}\`\n` : keep.load ? `\nLoad: \`${keep.load}\`\n` : ''}${shape ? `\n## Shape and space\n${shape}\n` : ''}${look ? `\n## Look\n${look}\n` : ''}${prof.rest}${motion ? `\n## Motion\n${motion}\n` : ''}
-## Rules
+${t.assets?.lines?.length ? `## Assets
+The sites' own files under assets/ (assets.json lists every one with its role, colours and where it sat): use them in mockups and prototypes, swap them for your own before anything public ships.
+${t.assets.lines.join('\n')}
+
+` : ''}## Rules
 ${keep.rules || `- ${TODO} 3 to 6 rules, one line each, each with a number${multi ? '; one per ref at 30% or more saying what it brings' : ''}`}
 
 ## Avoid
@@ -253,6 +257,7 @@ const KEEP_CLOSE = '<!-- end of your pieces -->'
 export function renderCanvas(dir, t0, name) {
   const md = readFileSync(join(dir, 'taste.md'), 'utf8')
   const t = fromMd(t0, md)
+  t.files = filesOf(dir)
   t.capturedAt = (md.match(/(?:captured|estimated) (\d{4}-\d\d-\d\d)/) || [])[1] || ''
   useCopy(readKeep(md).copy)
   const old = existsSync(join(dir, 'index.html')) ? readFileSync(join(dir, 'index.html'), 'utf8') : ''
@@ -264,7 +269,9 @@ export function renderCanvas(dir, t0, name) {
   const stub = !existsSync(join(dir, 'proof.html')) || /<body data-taste-stub>\s*<\/body>/.test(readFileSync(join(dir, 'proof.html'), 'utf8'))
   const pieces = [...sources(t), palette(t), fontsPiece(t), typeScale(t),
     K.hero(t), K.text(t), K.sectionHead(t), K.cardStats(t), K.cardRow(t),
+    K.cardPhotos(t),
     controls(t), K.pill(t), K.swatch(t), K.list(t), K.mark(t),
+    ...K.assetTiles(t),
     K.app(t),
     ...motionPieces(t),
     K.spacing(t), surfaces(t), K.grid(t), K.outline(t),
@@ -278,7 +285,7 @@ export function renderCanvas(dir, t0, name) {
 <title>Taste · ${esc(name)}</title>
 <link rel="icon" href="data:,">
 ${fonts}
-<style id="taste-tokens">
+${srcFaces(t)}<style id="taste-tokens">
 ${rootFromMd(md)}
 </style>
 <script src="canvas.js"></script>${t.facetVars ? `\n<script>window.tasteAssign = ${assign.toString()}</script>` : ''}
@@ -294,6 +301,30 @@ ${stub ? '' : proofPiece()}
 `
   writeFileSync(join(dir, 'index.html'), html)
   copyFileSync(join(HERE, '..', 'canvas', 'canvas.js'), join(dir, 'canvas.js'))
+}
+
+/**
+ * the run's own assets (assets.json, files under assets/) that are on disk: the board shows the real pictures, icons, logo
+ * and faces. SVGs small enough are read in, so icons can take the tile's colour.
+ */
+export function filesOf(dir) {
+  const f = join(dir, 'assets.json')
+  if (!existsSync(f)) return null
+  let man
+  try { man = JSON.parse(readFileSync(f, 'utf8')) } catch { return null }
+  const assets = (man.assets || []).filter((a) => existsSync(join(dir, 'assets', a.file))).map((a) => {
+    if (!/\.svg$/.test(a.file) || a.bytes > 60000) return a
+    const markup = readFileSync(join(dir, 'assets', a.file), 'utf8').replace(/<\?xml[^>]*>|<!DOCTYPE[^>]*>|<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+="[^"]*"/gi, '').trim()
+    return { ...a, markup }
+  })
+  return assets.length ? { ...man, assets } : null
+}
+
+/** @font-face rules for the site's own faces, so the Fonts tile can set them (named "src <family>": never the token faces) */
+export function srcFaces(t) {
+  const fonts = (t.files?.assets || []).filter((a) => a.role === 'font')
+  if (!fonts.length) return ''
+  return `<style id="taste-src-faces">\n${fonts.map((f) => `@font-face { font-family: "src ${f.family}"; src: url("assets/${f.file}"); font-weight: ${f.weight}; font-style: ${f.style}; font-display: swap; }`).join('\n')}\n</style>\n`
 }
 
 /** the canvas follows taste.md: colours, radii and the shadow are read back from its :root, so a hand edit shows up and nothing stale stays */
@@ -458,8 +489,10 @@ function fontsPiece(t) {
     const f = { ...(t.fonts[uses[0].fam] || { swap: sw, kept: true }), source: srcs.join(', ') }
     const ws = [...new Set(uses.map((s) => s.weight))].sort()
     const isMono = f.kind === 'mono', it = uses.some((s) => s.italic)
+    // the site's own file when it was saved: its Aa beside the swap's
+    const own = (t.files?.assets || []).find((a) => a.role === 'font' && srcs.some((n) => n.toLowerCase() === a.family.toLowerCase()))
     return `<div class="f" style="font-family:'${esc(f.swap)}', system-ui${it ? '; font-style: italic' : ''}">
-  <div class="aa" style="font-weight:${ws.at(-1)}">Aa</div>
+  <div class="aa" style="font-weight:${ws.at(-1)}">Aa${own ? `<em class="own" style="font-family:'src ${esc(own.family)}'" title="${esc(own.family)}, the site's own file">Aa</em>` : ''}</div>
   <div class="meta"><b>${esc(f.swap)}</b><span>${f.kept ? 'open, used as is' : `swap for ${esc(f.source)} (${f.system ? 'a system face' : 'licensed'}) · ${f.system ? 'by name' : f.unmeasured ? 'did not load, by kind' : 'nearest in x-height and width'}`}</span><div class="set">${isMono ? '0123456789 {}[]()=&gt; abcdefghijklm' : 'ABCDEFGHIJKLM abcdefghijklm 0123456789'}</div></div>
   <div class="ws">${ws.map((w) => `<div style="font-weight:${w}"><em>${esc(isMono ? COPY.mono : COPY.title)}</em><span>${w} · ${uses.filter((s) => s.weight === w).map((s) => s.role).join(', ')}</span></div>`).join('')}</div>
 </div>`
@@ -467,7 +500,9 @@ function fontsPiece(t) {
   return tpl('fonts', `Fonts · ${K.fontWords(t)}`, 640, 1, `<style>${BASE}
   .f { padding: 28px; display: grid; grid-template-columns: auto 1fr; gap: 4px 26px; align-items: end; }
   .f + .f { border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); }
-  .aa { font-size: 112px; line-height: 1; letter-spacing: -0.03em; margin-bottom: -.12em; }
+  .aa { font-size: 112px; line-height: 1; letter-spacing: -0.03em; margin-bottom: -.12em; display: flex; gap: 22px; align-items: baseline; }
+  .aa .own { font-style: normal; color: var(--taste-ink-soft, var(--taste-ink)); }
+  .aa .own::after { content: "own file"; display: block; font: 400 11px/1 var(--taste-sans); letter-spacing: 0; margin-top: -4px; }
   .meta b { display: block; font-weight: 500; font-size: 15px; font-family: var(--taste-sans); }
   .meta span { font: 12px/16px var(--taste-sans); color: var(--taste-ink-soft, var(--taste-ink)); }
   .set { margin-top: 10px; font-size: 15px; line-height: 22px; padding-bottom: 2px; color: var(--taste-ink-soft, var(--taste-ink)); word-break: break-all; }

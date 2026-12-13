@@ -170,6 +170,8 @@ function skillBody(md) {
   const ty = get('Type')
   if (ty) { const said = new Set(); put(ty.head, ty.body.replace(/^\|[^|\n]*\| ([^|\n]+?) \(for ([^)|]+)\)/gm, (m, face, src) => { const k = face + src; if (said.has(k)) return m.replace(` (for ${src})`, ''); said.add(k); return m })) }
   const po = get('Page outline'); if (po) put(po.head, po.body)
+  // the sites' own files: the key ones and the icon style, at most eight lines
+  const as = get('Assets'); if (as) { const ls = as.body.split('\n'); put(as.head, [ls[0], ...ls.filter((l) => /^- /.test(l)).slice(0, 8)].join('\n')) }
   // (the Type table already says the pairing, the weights and the scale)
   const td = get('Type detail'); if (td) put(td.head, lines(td, /^- (OpenType|Measure|Heading space|Optical size: (?!left to))/))
   // a long gradient keeps its first two stops and its last

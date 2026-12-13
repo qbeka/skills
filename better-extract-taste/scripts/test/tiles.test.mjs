@@ -41,6 +41,45 @@ test('the hero is built from the measured outline: dotted ground, the field hold
 test('a deck of hero pictures is painted in the colours sampled from the real ones', () => {
   const S = { items: { deck: true, n: 7, w: 546, h: 364, r: 0, inner: { ui: true }, looks: [{ names: ['terracotta', 'tan'], material: 'a photo', hex: ['#b3633d', '#caa37b'] }, { names: ['sage'], material: 'a photo', hex: ['#899977'] }, { names: ['grey'], material: 'a texture', pattern: true, hex: ['#9b9b9b'] }] } }
   const b = builtHero(taste(), S)
-  for (const h of ['#b3633d', '#caa37b', '#899977', '#9b9b9b']) assert.ok((b.html + b.css).includes(h), h)
+  for (const h of ['rgb(179, 99, 61)', 'rgb(202, 163, 123)', 'rgb(137, 153, 119)', 'rgb(155, 155, 155)']) assert.ok((b.html + b.css).includes(h), h)
   assert.match(b.what, /a deck of picture cards under it in the sampled photo colours/)
+})
+
+import { mark, assetTiles, iconSvg, finishSet, cardPhotos } from '../lib/tiles.js'
+
+const withFiles = () => {
+  const t = taste()
+  const fin = (c, i) => ({ file: `product-render-${i}.png`, role: 'product render', shown: [372, 395], at: [90 + i * 392, 1670], section: 3, comp: 'card', colours: ['#f5f5f7', c], desc: 'product render, a cutout on clear ground' })
+  t.files = { icons: { text: '6 line icons, 1.5px stroke at 24px, rounded caps' }, assets: [
+    ...['#4b2b33', '#6b8fb3', '#c5b6d7'].map(fin),
+    { file: 'logo-brand.svg', role: 'logo', comp: 'logo', w: 96, h: 24, markup: '<svg viewBox="0 0 96 24" width="96" height="24"><rect width="96" height="24" fill="#111"/></svg>' },
+    ...Array.from({ length: 6 }, (_, i) => ({ file: `icon-${i}.svg`, role: 'icon', w: 24, h: 24, markup: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#111" stroke-width="1.5"><path d="M4 12h${i + 10}"/></svg>` })),
+    { file: 'photo-a.jpg', role: 'photo', comp: 'card', shown: [400, 300], section: 2 }, { file: 'photo-b.jpg', role: 'photo', comp: 'card', shown: [400, 300], section: 2 },
+  ] }
+  return t
+}
+
+test('the swatch shows the site\'s own renders when one product comes in several finishes', () => {
+  const t = withFiles()
+  assert.equal(finishSet(t).length, 3)
+  const s = swatch(t)
+  assert.match(s, /the site's own renders in 3 finishes/)
+  assert.equal((s.match(/<img src="assets\/product-render-/g) || []).length, 3)
+  assert.doesNotMatch(s, /9:41/)
+})
+
+test('the mark shows the source\'s own logo beside the invented one, the cards the real card pictures', () => {
+  const t = withFiles()
+  assert.match(mark(t), /class="c own"><svg class="lg"[\s\S]*reference only/)
+  assert.match(cardPhotos(t), /<img src="assets\/product-render-0\.png"/)
+})
+
+test('the Assets group: an icon sheet captioned with its style, renders and photos; one-colour icons take the tile colour', () => {
+  const t = withFiles()
+  const tiles = assetTiles(t).join('\n')
+  assert.match(tiles, /Icons · 6 line icons, 1\.5px stroke at 24px, rounded caps/)
+  assert.match(tiles, /id="asset-renders"/)
+  assert.match(tiles, /id="asset-photos"/)
+  assert.match(iconSvg(t.files.assets.find((a) => a.role === 'icon')), /stroke="currentColor"/)
+  assert.deepEqual(assetTiles(taste()), [])
 })
