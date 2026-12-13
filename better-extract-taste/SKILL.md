@@ -5,7 +5,7 @@ description: 'Turn a URL (or up to five refs: sites, images, videos, blended by 
 
 # better-extract-taste
 
-Run commands from the project root. `T` is `npx https://github.com/qbeka/skills/releases/download/better-extract-taste-v0.3.0/better-extract-taste-0.3.0.tgz` (Node 18+, Chrome or Playwright's Chromium); from source, `node <skill>/scripts/taste.mjs` after `pnpm i` in `scripts/`.
+Run commands from the project root. `T` is `npx https://github.com/qbeka/skills/releases/download/better-extract-taste-v0.3.1/better-extract-taste-0.3.1.tgz` (Node 18+, Chrome or Playwright's Chromium); from source, `node <skill>/scripts/taste.mjs` after `pnpm i` in `scripts/`.
 
 The script measures and writes drafts. You check them against the screenshots and add what needs eyes.
 

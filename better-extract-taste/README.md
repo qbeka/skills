@@ -9,7 +9,7 @@ Drop a URL, get that site's taste back as a skill your agent can build from: mea
 One line, nothing to set up first:
 
 ```bash
-npx https://github.com/qbeka/skills/releases/download/better-extract-taste-v0.3.0/better-extract-taste-0.3.0.tgz https://site.com
+npx https://github.com/qbeka/skills/releases/download/better-extract-taste-v0.3.1/better-extract-taste-0.3.1.tgz https://site.com
 ```
 
 It writes `taste/site-com/` with `SKILL.md`, `tokens.css`, `tokens.json` and `tailwind.config.js`. Needs Node 18+ and Chrome (or `npx playwright install chromium`). Video references need `ffmpeg`.
