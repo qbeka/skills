@@ -98,10 +98,23 @@ export function hero(t) {
   // the measured hero first: its ground pattern, an inset panel or a framed product, a deck or run of pictures in their
   // own colours, the strip under it; the drawn stand-ins only when the outline did not see the picture
   const real = heroPicture(t)
-  const built = builtHero(t, S, real)
+  // a wide picture that starts at the top of the hero with the words over it (a product screenshot as the backdrop)
+  // is laid as measured rather than framed under the words
+  const backdrop = !!(real && S?.place?.rel === 'behind the words' && real.at && real.shown && real.shown[0] >= 900 && real.at[1] - (S.y || 0) < 220)
+  const built = backdrop ? null : builtHero(t, S, real)
   const kind = built ? 'built' : real ? 'real' : scene ? 'field' : !dark(t) && (t.imagery ?? 0) >= 0.12 && t.profile?.outline?.devices ? 'object' : 'window'
   // the site's own hero picture, as wide as it was shown (a share of 1440), centred or on the measured side
   const realW = real ? Math.min(100, Math.round((real.shown[0] / 1440) * 100)) : 0
+  // a picture the outline saw behind the words (a product screenshot the headline sits over) goes where it was measured,
+  // at the tile's scale, with the words on top of it
+  const over = kind === 'real' && !split && backdrop
+  const k = 880 / 1440, top = S?.y != null ? S.y : 0
+  const overCss = over ? `.stage { position: relative; min-height: ${Math.round(Math.min(700, Math.max(420, (S.h || 900) * k)))}px; box-sizing: border-box; padding-bottom: 40px; align-content: start; }
+  .copy { align-content: start; }
+  .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(${centred ? '180deg' : '90deg'}, var(--taste-ground) 0%, color-mix(in oklab, var(--taste-ground) 72%, transparent) 42%, transparent 72%); }
+  .art { position: absolute; inset: 0; height: auto; margin: 0; overflow: hidden; z-index: 0; }
+  .rh { position: absolute; left: ${Math.round(Math.max(0, real.at[0]) * k)}px; top: ${Math.round(Math.max(0, real.at[1] - top) * k)}px; width: ${Math.round(real.shown[0] * k)}px; height: auto; max-width: none; }
+  .copy { position: relative; z-index: 1; }` : ''
   const art = built ? built.html : kind === 'real' ? `<img class="rh" src="assets/${encodeURI(real.file)}" alt="">` : kind === 'field' ? fieldArt() : kind === 'object' ? objectArt() : windowArt()
   const head = `<div class="copy">
       ${S?.label || !S ? `<div class="eye" style="${fontCss(t, K)}">${esc(copy('brand'))}</div>` : `<div class="eye brand">${esc(copy('brand'))}</div>`}
@@ -110,7 +123,7 @@ export function hero(t) {
       <div class="acts">${acts === 'form' && S?.form?.inside ? `<span class="fbox"><span class="ph">${esc(fit(copy('label'), 22))}</span>${btn.html(fit(copy('action'), 16))}</span>` : acts === 'form' ? `<span class="field">${esc(fit(copy('label'), 22))}</span>${btn.html(fit(copy('action'), 16))}` : btn.html(fit(copy('action'), 16)) + (acts > 1 ? btn.ghost(fit(actions[0] || copy('label'), 16)) : '')}</div>
     </div>`
   const nav = `<nav class="bar"><b class="logo">${esc(copy('brand'))}</b><span class="links">${links.map((l) => `<span>${esc(fit(l, 14))}</span>`).join('')}</span>${navBtn ? `<span class="nb">${esc(fit(copy('action'), 14))}</span>` : ''}</nav>`
-  const what = `${centred ? 'centred' : 'left-set'} headline${built ? built.what : split ? `, ${split === 'r' ? 'picture right' : 'picture left'}` : picture ? { real: `, the site's own ${real?.role === 'product render' ? 'product render' : 'picture'} under it (reference only)`, field: ', a dot-field horizon under it', object: ', the product open under it', window: ', a product window under it' }[kind] : ''}`
+  const what = `${centred ? 'centred' : 'left-set'} headline${built ? built.what : split ? `, ${split === 'r' ? 'picture right' : 'picture left'}` : picture ? { real: `, the site's own ${real?.role === 'product render' ? 'product render' : 'picture'} ${over ? 'behind it, placed as measured' : 'under it'} (reference only)`, field: ', a dot-field horizon under it', object: ', the product open under it', window: ', a product window under it' }[kind] : ''}`
   return tpl('hero', `Hero · ${what}`, 880, 2, `<style>${BASE}
   ${btn.css}
   :host { background: ${paint}; }
@@ -130,7 +143,7 @@ export function hero(t) {
   .fbox .ph { flex: 1; color: ${SOFT}; font: 400 14px/1.3 var(--taste-sans); white-space: nowrap; }
   .field { display: inline-flex; align-items: center; height: 40px; min-width: 200px; padding: 0 14px; box-sizing: border-box; border-radius: ${CTL_R}; border: 1px solid ${LINE}; background: var(--taste-ground); color: ${SOFT}; font: 400 14px/1 var(--taste-sans); }
   .art { position: relative; ${split ? 'height: 320px;' : 'height: 300px; margin-top: 40px;'} }
-  ${built ? built.css : kind === 'real' ? `.art { display: flex; justify-content: center; align-items: flex-start; overflow: hidden; ${split ? '' : 'margin-left: -44px; margin-right: -44px;'} } .rh { width: ${realW}%; max-width: none; height: auto; object-fit: contain; }` : { field: FIELD_CSS, object: OBJECT_CSS, window: WINDOW_CSS }[kind]}
+  ${built ? built.css : over ? overCss : kind === 'real' ? `.art { display: flex; justify-content: center; align-items: flex-start; overflow: hidden; ${split ? '' : 'margin-left: -44px; margin-right: -44px;'} } .rh { width: ${realW}%; max-width: none; height: auto; object-fit: contain; }` : { field: FIELD_CSS, object: OBJECT_CSS, window: WINDOW_CSS }[kind]}
   ${RM}
 </style>
 ${nav}

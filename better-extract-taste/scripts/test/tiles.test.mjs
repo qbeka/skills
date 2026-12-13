@@ -83,3 +83,14 @@ test('the Assets group: an icon sheet captioned with its style, renders and phot
   assert.match(iconSvg(t.files.assets.find((a) => a.role === 'icon')), /stroke="currentColor"/)
   assert.deepEqual(assetTiles(taste()), [])
 })
+
+test('a left-set headline over a product screenshot: the picture lies behind the words where it was measured', () => {
+  const t = taste()
+  t.profile = { ...(t.profile || {}), outline: { ...(t.profile?.outline || {}), sections: [{ y: 102, h: 1048, place: { rel: 'behind the words', share: 1, w: 1440, h: 1048, x: 0 }, H: { fs: 64, align: 'left' }, pics: 1, picArea: 1, split: '' }] } }
+  t.files = { assets: [{ file: 'illustration-screen.jpg', role: 'illustration', comp: 'hero', section: 1, at: [0, 102], shown: [1440, 1048], w: 2880, h: 2096 }] }
+  const h = hero(t)
+  assert.match(h, /Hero · left-set headline, the site's own picture behind it, placed as measured/)
+  assert.match(h, /<img class="rh" src="assets\/illustration-screen\.jpg"/)
+  assert.match(h, /\.rh \{ position: absolute; left: 0px; top: 0px; width: 880px;/)
+  assert.match(h, /\.copy \{ position: relative; z-index: 1; \}/)
+})
