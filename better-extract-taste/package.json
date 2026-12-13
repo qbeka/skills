@@ -1,6 +1,6 @@
 {
   "name": "better-extract-taste",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Drop a URL, get that site's taste back: measured tokens, type, motion and a SKILL.md an agent can build from.",
   "type": "module",
   "license": "MIT",
