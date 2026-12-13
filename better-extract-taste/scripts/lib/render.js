@@ -78,7 +78,7 @@ export function tasteMd(t, name, keep = {}) {
   return `# Taste · ${name}
 ${srcs} · captured ${localDate()}
 ${map ? `\nBlend map: ${map}\n` : ''}
-Feels: ${keep.feels || TODO + ' one line, plain words'}
+Feels: ${keep.feels || TODO + ' one line, plain words, under 120 characters'}
 ${prof.top}
 ## Tokens
 \`\`\`css
@@ -92,13 +92,13 @@ The sites' own files under assets/ (assets.json lists every one with its role, c
 ${t.assets.lines.join('\n')}
 
 ` : ''}## Rules
-${keep.rules || `- ${TODO} 3 to 6 rules, one line each, each with a number${multi ? '; one per ref at 30% or more saying what it brings' : ''}`}
+${keep.rules || `- ${TODO} 3 to 6 rules, one line each under 130 characters, each with a number${multi ? '; one per ref at 30% or more saying what it brings' : ''}`}
 
 ## Avoid
 ${keep.avoid || TODO}
 
 ## Copy
-Lines in this taste's voice for the board's tiles, about an invented brand, never a source's words. Lists split with ;.
+Lines in this taste's voice for the board's tiles, about an invented brand, never a source's words, short as the tiles they fill (1,600 characters in all). Lists split with ;.
 ${copy}
 `
 }

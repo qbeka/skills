@@ -54,3 +54,19 @@ test('SKILL.md stays compact: no token padding, no Copy, a source face named onc
   assert.equal(fors.length, new Set(fors).size)
   assert.ok(skill.length < 11000, `${skill.length} characters`)
 })
+
+test('a long finished taste still exports a SKILL.md an agent reads whole: six rules, six moves, one Avoid paragraph, under the cap', async () => {
+  const { SKILL_MAX } = await import('../lib/export.js')
+  const base = readFileSync(new URL('../../examples/linear/taste.md', import.meta.url), 'utf8')
+  const rules = Array.from({ length: 10 }, (_, i) => `- Rule ${i + 1} keeps ${i + 2}px of something specific and measured, said at the length a careful agent might write it out.`).join('\n')
+  const outline = Array.from({ length: 40 }, (_, i) => `${i + 1}. 900px on the ground; centred: 48px title headline (400, 6 words) → one button; 3 cards in a row, 421×526, 24px apart, 12px corners`).join('\n')
+  const md = base.replace(/## Rules\n[\s\S]*?(?=\n## )/, `## Rules\n${rules}\n`).replace(/## Avoid\n[\s\S]*?(?=\n## )/, '## Avoid\nGlows and gradients.\n\nA second paragraph the agent added that the skill does not need.\n')
+    .replace(/(\n## Type\n)/, `\n## Page outline\nTop bar: 64px\nSections, top to bottom:\n${outline}\n$1`)
+  const s = exportsOf(md, 'linear.app')['SKILL.md']
+  assert.ok(s.length <= SKILL_MAX, `${s.length} > ${SKILL_MAX}`)
+  const ru = s.match(/## Rules\n([\s\S]*?)\n## /)[1]
+  assert.equal((ru.match(/^- /gm) || []).length, 6)
+  assert.doesNotMatch(s, /second paragraph/)
+  assert.match(s, /## Tokens/)
+  assert.doesNotMatch(s, /\(400, 6 words\)/)
+})

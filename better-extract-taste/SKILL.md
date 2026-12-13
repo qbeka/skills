@@ -39,9 +39,10 @@ If the user only wants the tokens or skill, stop after step 2a and report.
 Look at `capture/<ref>/page-1.jpg` (and `page-2..4`, `w390.jpg`, `w768.jpg`, `moment-*.jpg` when they matter). Sticky bars repeat down the stitched pages; a pinned or video hero can stitch blank, so check it against `source.png`.
 
 **a. taste.md.** Fix any value the screenshots contradict and say why in a word: colours and added tokens in `:root`, faces and sizes in the Type table (rows may be added). Motion you can see but the script missed goes in Motion marked `≈`. Rewrite drafted Feels, Rules, Avoid and Look where they are generic or wrong:
-- Feels: one line in plain words. Signature moves: keep only those the screenshots show.
+- Feels: one line in plain words (≤ 120 characters). Signature moves: keep only those the screenshots show, 6 at most, one line each.
 - Rules: 3 to 6, one line each (≤ 130 characters), each with a number; only what a capable model would get wrong. Layout as shares, never coordinates. With 2+ refs, one Rule per ref at 30%+ names what it brings.
-- Copy: every `TODO` line, in the taste's voice, for one invented brand (`brand`), never a source's words; it fills the board. Lists split with `;`; `**bold**` marks lifted phrases.
+- Copy: every `TODO` line (≤ 1,600 characters in all, each as short as its tile), in the taste's voice, for one invented brand (`brand`), never a source's words; it fills the board. Lists split with `;`; `**bold**` marks lifted phrases.
+- Avoid: one line. Look: two lines at most. Write nothing else into taste.md: check fails a section over its budget, and taste.md should finish under 16k, SKILL.md under 11k.
 - Name it by feel in the `# Taste · ` heading, never by a source; check carries the name everywhere. Added tokens starting accent, tone, ink, surface, band, line or ground join the palette.
 
 **b. Signature** in `index.html`, between the "your pieces" markers (keep `id="signature"`, `data-col="4"`, up to `data-w="960"`; preview with `?solo=signature`): the moment people remember, rebuilt in code with the tokens, using a Moment when one is memorable. Never their photos, logo, name or copy; pictures are drawn. Moving parts use measured timing and `prefers-reduced-motion`; decoration that bleeds off the edge is `aria-hidden`. More pieces: `<template id data-name data-w data-col>`, `<style>` with `:host`, `<script>taste.setup('id', root => …)</script>` after the template.

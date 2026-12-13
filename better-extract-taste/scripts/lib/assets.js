@@ -442,7 +442,7 @@ export function manifestOf(caps) {
 }
 
 /** the key files for taste.md and SKILL.md: a line each, the icon style, and how to use them */
-export function assetLines(m, max = 10) {
+export function assetLines(m, max = 6) {
   if (!m?.assets?.length) return []
   const pick = (role, n) => m.assets.filter((a) => a.role === role).slice(0, n)
   const logo = m.assets.filter((a) => a.role === 'logo' && a.comp === 'logo').sort((a, b) => (b.w || 0) * (b.h || 0) - (a.w || 0) * (a.h || 0))[0]

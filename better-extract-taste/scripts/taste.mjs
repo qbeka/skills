@@ -19,7 +19,7 @@ import { tasteMd, readKeep, renderCanvas, proofStub, rootFromMd, motionLines, TO
 import { parse, oklab } from './lib/color.js'
 import { HOOKS, COLLECT, fold, sharedRuns } from './lib/audit.js'
 import { findCopies, findMarks } from './lib/copies.js'
-import { exportsOf } from './lib/export.js'
+import { exportsOf, SKILL_MAX } from './lib/export.js'
 import { nameHash } from './lib/model.js'
 import { hostFonts } from './lib/fonts.js'
 
@@ -184,9 +184,16 @@ async function check() {
   const vars = [...root.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()])
   if (vars.length < 4) problems.push('taste.md: the :root block needs at least 4 values.')
   // taste.md carries the full profile (type detail, colour roles, layout, components, voice, accessibility); SKILL.md is the cut an agent builds from
+  // what the agent writes has a budget each, so a finished taste.md stays near 16k and its SKILL.md under the cap
+  const secOf = (h) => ((md.match(new RegExp(`\\n## ${h}[^\\n]*\\n([\\s\\S]*?)(?=\\n## |$)`)) || [])[1] || '').trim()
+  const BUDGET = { Feels: 140, 'Signature moves': 900, Rules: 850, Avoid: 260, Look: 700, Copy: 1800 }
+  for (const [h, max] of Object.entries(BUDGET)) {
+    const len = h === 'Feels' ? ((md.match(/^Feels:\s*(.*)$/m) || [])[1] || '').length : secOf(h).length
+    if (len > max) problems.push(`taste.md: ${h} is ${len} characters; keep it under ${max} (${h === 'Copy' ? 'short lines, as long as the tiles they fill' : h === 'Rules' ? '6 one-line rules' : h === 'Signature moves' ? '6 one-line moves' : 'one or two lines'}).`)
+  }
   if (md.length > 16000) notes.push(`taste.md is ${md.length} characters; keep it compact.`)
   const skillLen = existsSync(join(dir, 'SKILL.md')) ? readFileSync(join(dir, 'SKILL.md'), 'utf8').length : 0
-  if (skillLen > 11000) notes.push(`SKILL.md is ${skillLen} characters; cut Rules, Signature moves or lines added by hand (tokens, type rows, motion) so an agent reads it whole.`)
+  if (skillLen > SKILL_MAX) notes.push(`SKILL.md is ${skillLen} characters; cut lines added by hand to Tokens, Type or the Page outline so an agent reads it whole.`)
   // pieces and proof
   const html = readFileSync(join(dir, 'index.html'), 'utf8')
   const sig = html.match(/<template id="signature"[^>]*data-name="([^"]*)"[^>]*>([\s\S]*?)<\/template>/)

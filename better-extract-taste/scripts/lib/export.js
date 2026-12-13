@@ -129,8 +129,7 @@ export function toSkill(md, from) {
   const slug = slugOf(t.name)
   // the description is what an agent matches on: the taste's own name and feel, not the site it came from
   const desc = `Build UI in the ${t.name} taste${t.feels ? ' (' + t.feels.replace(/["\n]/g, '').replace(/[.!\s]+$/, '') + ')' : ''}. Use for any page, component, screen or restyle that should look and move like it: hold its tokens, type scale, rules and motion.`
-  const body = skillBody(md)
-  return `---
+  const head = `---
 name: ${slug}-taste
 description: "${desc.replace(/"/g, "'")}"
 ---
@@ -142,15 +141,19 @@ Measured from ${t.from}${/\bfrom [AB]\b/.test(md) ? ' ("from A" marks the first 
 2. Set every text style from the Type table, every colour from a token, every duration and curve from Motion.
 3. Compose pages like the Page outline: its top bar, its order of sections, how each one is painted, aligned and boxed.
 4. Hold each Rule and Avoid. Where this file is silent, choose the plainer option that keeps its numbers.
-5. Never bring in a source's name, words, logo or pictures.
-${body.replace(/\n{3,}/g, '\n\n')}`
+5. Never ${/\n## Assets\n/.test(md) ? "ship a source's name, words, logo or pictures; its files under Assets are for mockups only" : "bring in a source's name, words, logo or pictures"}.
+`
+  return head + skillBody(md, SKILL_MAX - head.length).replace(/\n{3,}/g, '\n\n')
 }
 
 /**
  * taste.md re-ordered for an agent that builds: what makes it recognisable and the rules first, then tokens and type, then the
  * measured detail cut to the lines that change what gets built. The source's own words (Voice reference) never reach it.
  */
-function skillBody(md) {
+/** the most an exported SKILL.md holds, frontmatter included, so an agent reads it whole */
+export const SKILL_MAX = 11000
+
+function skillBody(md, room = SKILL_MAX) {
   const clean = md
     // pointers to capture files mean nothing in a project that only has this skill
     .replace(/[;,]? *(?:pixels only, )?see (?:capture\/[\w./-]+\/)?(?:page-\d+|moment-\d+|source)\.(?:jpe?g|png|webm)/g, '')
@@ -163,13 +166,17 @@ function skillBody(md) {
   const lines = (x, keep) => x.body.split('\n').filter((l) => !/^- /.test(l) || keep.test(l)).join('\n').replace(/\n{2,}(?=\|)/g, '\n\n').trim()
   const out = []
   const put = (h, body) => { if (body && body.trim()) out.push(`## ${h}\n${body.trim()}`) }
-  const sig = get('Signature moves'); if (sig) put(sig.head, sig.body.replace(/^Drafted from the measurements.*\n/m, ''))
-  for (const h of ['Rules', 'Avoid']) { const x = get(h); if (x) put(x.head, x.body) }
+  // what the agent wrote is capped here as well: six moves, six rules, one Avoid paragraph
+  const cap = (body, re, n) => { let k = 0; return body.split('\n').filter((l) => !re.test(l) || ++k <= n).join('\n') }
+  const sig = get('Signature moves'); if (sig) put(sig.head, cap(sig.body.replace(/^Drafted from the measurements.*\n/m, ''), /^\d+\.\s/, 6))
+  const ru = get('Rules'); if (ru) put(ru.head, cap(ru.body, /^\s*-\s/, 6))
+  const av = get('Avoid'); if (av) put(av.head, av.body.split(/\n\s*\n/)[0])
   // tokens without column padding; the type table names the source face once
   const tk = get('Tokens'); if (tk) put(tk.head, tk.body.replace(/^(\s*--[\w-]+:) +/gm, '$1 ').replace(/; +\/\*/g, '; /*'))
   const ty = get('Type')
   if (ty) { const said = new Set(); put(ty.head, ty.body.replace(/^\|[^|\n]*\| ([^|\n]+?) \(for ([^)|]+)\)/gm, (m, face, src) => { const k = face + src; if (said.has(k)) return m.replace(` (for ${src})`, ''); said.add(k); return m })) }
-  const po = get('Page outline'); if (po) put(po.head, po.body)
+  // (a headline's word count is for the board, not for building)
+  const po = get('Page outline'); if (po) put(po.head, po.body.replace(/ \((\d{3}), \d+ words?\)/g, ' ($1)'))
   // the sites' own files: the key ones and the icon style, at most eight lines
   // (three files, each as role, place and size; the faces and the icon style; assets.json has the rest)
   const as = get('Assets')
@@ -196,7 +203,13 @@ function skillBody(md) {
   const vo = get('Voice'); if (vo) put(vo.head, lines(vo, /^- (Tone|Headlines|Actions)/))
   const ac = get('Accessibility'); if (ac) put(ac.head, lines(ac, /^- (Contrast|Focus|Reduced motion)/))
   // Copy stays in taste.md: it is the board's invented brand, and a project brings its own words
-  return `${feels && !/TODO/.test(feels) ? '\n' + feels + '\n' : ''}\n${out.join('\n\n')}\n`
+  // the whole file stays inside SKILL_MAX: the detail taste.md also carries goes first, least needed first
+  const text = () => `${feels && !/TODO/.test(feels) ? '\n' + feels + '\n' : ''}\n${out.join('\n\n')}\n`
+  for (const h of ['Accessibility', 'Type detail', 'Voice', 'Shape and space', 'Layout']) {
+    if (text().length <= room) break
+    const i = out.findIndex((x) => x.startsWith(`## ${h}`)); if (i >= 0) out.splice(i, 1)
+  }
+  return text()
 }
 
 /** every file, by name */

@@ -360,7 +360,7 @@ export function profileMd(t, keepSig, by = '') {
   const P = t.profile
   if (!P) return { top: '', rest: '' }
   const sig = keepSig || signatureMoves(t).map((x, i) => `${i + 1}. ${x}`).join('\n')
-  const top = sig ? `\n## Signature moves\nDrafted from the measurements: keep the ones the screenshots show, cut the rest.\n${sig}\n` : ''
+  const top = sig ? `\n## Signature moves\nDrafted from the measurements: keep the ones the screenshots show (6 at most, one line each), cut the rest.\n${sig}\n` : ''
   const T = P.type, C = P.colour, S = P.scheme, L = P.layout, K = P.comp, V = P.voice, A = P.access
   const typeD = list([
     T.pairing.length && `Pairing: ${T.pairing.map((x) => `${x.face}${x.source ? ` (for ${x.source})` : ''} for ${x.roles.join(', ')}`).join('; ')}`,
