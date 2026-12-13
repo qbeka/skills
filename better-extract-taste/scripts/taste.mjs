@@ -13,6 +13,7 @@ import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, cpSync
 import { join, resolve, basename, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { captureUrl, captureImage, captureVideo, kindOf, slugOf, cutClips } from './lib/capture.js'
+import { manifestOf, assetLines } from './lib/assets.js'
 import { derive, blend, facetVars } from './lib/model.js'
 import { tasteMd, readKeep, renderCanvas, proofStub, rootFromMd, motionLines, TODO, FALLBACK, host } from './lib/render.js'
 import { parse, oklab } from './lib/color.js'
@@ -54,6 +55,9 @@ async function build(out, caps, weights, name) {
   if (derived.length > 1) t.facetVars = facetVars(derived)
   cutClips(t, (r) => join(out, 'capture', r.slug))
   shippable(t, out)
+  // the sites' own files: assets.json lists what capture saved under assets/ (both gitignored: someone else's work)
+  const man = manifestOf(caps)
+  if (man) { writeFileSync(join(out, 'assets.json'), JSON.stringify(man, null, 1)); t.assets = { icons: man.icons, lines: assetLines(man) } }
   writeFileSync(join(out, 'taste.json'), JSON.stringify({ name, weights, ...t }, null, 1))
   const keep = readKeep(existsSync(join(out, 'taste.md')) ? readFileSync(join(out, 'taste.md'), 'utf8') : '')
   writeFileSync(join(out, 'taste.md'), tasteMd(t, name, keep))
@@ -61,8 +65,16 @@ async function build(out, caps, weights, name) {
   await hostFonts(out)
   proofStub(out, readFileSync(join(out, 'taste.md'), 'utf8'))
   writeExports(out, t)
-  if (!existsSync(join(out, '.gitignore'))) writeFileSync(join(out, '.gitignore'), '# the sources are someone else\'s work: kept for comparison, never committed\ncapture/\ncheck/\n')
+  ignoreSources(out)
   return t
+}
+
+/** the run's .gitignore: captures, check shots and the sites' own assets are someone else's work */
+function ignoreSources(out) {
+  const f = join(out, '.gitignore')
+  const have = existsSync(f) ? readFileSync(f, 'utf8') : '# the sources are someone else\'s work: kept for comparison, never committed\n'
+  const need = ['capture/', 'check/', 'assets/', 'assets.json'].filter((l) => !have.split('\n').includes(l))
+  if (need.length || !existsSync(f)) writeFileSync(f, have.replace(/\n?$/, '\n') + need.join('\n') + (need.length ? '\n' : ''))
 }
 
 /** SKILL.md and the tokens, rewritten from taste.md whenever it changes (capture, blend, check, export) */
@@ -100,7 +112,7 @@ async function capture() {
       const slug = slugOf(r), dir = join(out, 'capture', slug)
       mkdirSync(dir, { recursive: true })
       const k = kindOf(r)
-      const c = k === 'url' ? await captureUrl(browser, r, dir, log) : k === 'image' ? await captureImage(browser, r, dir) : await captureVideo(browser, r, dir)
+      const c = k === 'url' ? await captureUrl(browser, r, dir, log, { assetsDir: join(out, 'assets') }) : k === 'image' ? await captureImage(browser, r, dir) : await captureVideo(browser, r, dir)
       c.slug = slug
       writeFileSync(join(dir, 'capture.json'), JSON.stringify({ ...c, ref: shipRef(c.ref, out), ...(c.url ? { url: shipRef(c.url, out) } : {}), ...(c.digest?.url ? { digest: { ...c.digest, url: shipRef(c.digest.url, out) } } : {}) }))
       log(`${slug} done`)
@@ -129,6 +141,7 @@ async function blendCmd() {
   if (weights.length !== caps.length) throw new Error(`--weights needs ${caps.length} numbers (one per captured ref: ${caps.map((c) => c.slug).join(', ')})`)
   const out = resolve(flags.out || (dirs.length === 1 ? dirs[0] : join('taste', caps.map((c) => c.slug).join('+'))))
   for (const c of caps) { const to = join(out, 'capture', c.slug); if (resolve(c._dir) !== resolve(to)) { mkdirSync(to, { recursive: true }); cpSync(c._dir, to, { recursive: true }) } }
+  for (const d of dirs) if (resolve(d) !== resolve(out) && existsSync(join(d, 'assets'))) cpSync(join(d, 'assets'), join(out, 'assets'), { recursive: true })
   const prev = existsSync(join(out, 'taste.json')) ? JSON.parse(readFileSync(join(out, 'taste.json'), 'utf8')).name : null
   const name = flags.name || prev || nameOf(out)
   const t = await build(out, caps, weights, name)
@@ -145,7 +158,7 @@ async function check() {
   const mdHex0 = new Set([...md.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase()))
   const before = existsSync(join(dir, 'index.html')) ? readFileSync(join(dir, 'index.html'), 'utf8') : ''
   for (const [, id, b] of before.matchAll(/<template id="([^"]+)" data-auto[^>]*>([\s\S]*?)<\/template>/g)) {
-    if (/^source-/.test(id)) continue
+    if (/^(source|asset)-/.test(id)) continue
     const stale = [...new Set([...b.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase()))].filter((h) => !mdHex0.has(h))
     if (stale.length) problems.push(`index.html: ${id} was stale (${stale.slice(0, 4).join(', ')} not in taste.md); rebuilt from taste.md now.`)
   }
@@ -179,7 +192,7 @@ async function check() {
   const proof = existsSync(join(dir, 'proof.html')) ? readFileSync(join(dir, 'proof.html'), 'utf8') : ''
   if (!proof || /data-taste-stub|<!--\s*TODO/.test(proof) || proof.length < 1500) problems.push('proof.html: build one original screen from taste.md alone.')
   for (const m of html.matchAll(/<template id="([^"]+)"[^>]*>([\s\S]*?)<\/template>/g)) {
-    if (/^source-/.test(m[1])) continue
+    if (/^(source|asset)-/.test(m[1])) continue
     if (/src="capture\//.test(m[2]) && !/^(moment-|scroll$)/.test(m[1])) problems.push(`${m[1]} uses a capture file; only Source pieces show the source.`)
     if (/(transition|animation|@keyframes|data-anim)/.test(m[2]) && !/prefers-reduced-motion/.test(m[2])) problems.push(`${m[1]} moves but has no prefers-reduced-motion rule.`)
     if (/<(button|a |input)/.test(m[2]) && !/:focus-visible/.test(m[2])) problems.push(`${m[1]} has controls but no :focus-visible style.`)
@@ -220,7 +233,7 @@ async function check() {
   // stale: every hex a generated piece shows must be in taste.md
   const mdHex = new Set([...md.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase()))
   for (const [, id, b] of gen) {
-    if (/^source-/.test(id)) continue
+    if (/^(source|asset)-/.test(id)) continue
     const stale = [...new Set([...b.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase()))].filter((h) => !mdHex.has(h))
     if (stale.length) problems.push(`${id} shows ${stale.join(', ')}, which taste.md does not have: stale piece.`)
   }
@@ -317,7 +330,7 @@ async function check() {
     })
     for (const pc of st.pieces) {
       if (pc.cut.length) problems.push(`${pc.name}: cut off at the frame edge (${pc.cut.join(', ')}).`)
-      if (pc.ink < 3 && !/^(source-|proof)/.test(pc.id)) problems.push(`${pc.name}: looks empty (${pc.ink} visible marks).`)
+      if (pc.ink < 3 && !/^(source-|asset-|proof)/.test(pc.id)) problems.push(`${pc.name}: looks empty (${pc.ink} visible marks).`)
       if (pc.blank.length) problems.push(`${pc.name}: blank tile with nothing on it (${pc.blank.join(', ')}).`)
       if (pc.clipped.length) problems.push(`${pc.name}: text cut off by its box (${pc.clipped.join(', ')}).`)
       if (pc.pal) {

@@ -1,2 +1,4 @@
 # the source is examples/site, a page written for this repo (CC0), so its capture is kept
 check/
+assets/
+assets.json

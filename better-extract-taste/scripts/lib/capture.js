@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync, readFileSync, copyFileSync, existsSync, readd
 import { join, extname, basename } from 'node:path'
 import { execFileSync, spawnSync, spawn } from 'node:child_process'
 import { OUTLINE, CANVAS_SPOT, PATTERN_PIXELS, pictureLooks } from './outline.js'
+import { ASSETS, saveAssets } from './assets.js'
 import { INIT, CONSENT, STILL, UNROLL, SCAN, TARGETS, SNAP, DIGEST, EXPORT, SMOOTHLIB, WHEEL, BLENDS, CURSOR_ON, CURSOR_OFF, TRAIL_ON, TRAIL_OFF, PT_ON, PT_GO, PT_OFF, HOVERS, HOV_ON, HOV_MARK, HOV_END, PROFILE, RESP, FOCUSED, FIELD, SCHEME, HIDE_PROMO } from './inpage.js'
 import { parse, light, dist } from './color.js'
 import { analyse } from './motion.js'
@@ -195,7 +196,7 @@ async function gate(page, ref, resp) {
   if (x.n < 20 && x.media < 2) throw new Error(`${host} loaded but drew nothing in 8 s (an app behind a login, or a page that renders only for some browsers).\nNext: try its public homepage or a marketing page, or measure a screenshot or screen recording of it instead (the same command with capture shot.png)`)
 }
 
-export async function captureUrl(browser, ref, dir, log) {
+export async function captureUrl(browser, ref, dir, log, opts = {}) {
   const url = /^(https?|file):/i.test(ref) ? ref : 'https://' + ref
   const t0 = Date.now()
   const dbg = (w) => process.env.TASTE_DEBUG && log(`${ref}: ${w} at ${Date.now() - t0}ms`)
@@ -376,6 +377,9 @@ export async function captureUrl(browser, ref, dir, log) {
   // the pictures' colours and material (warm photos, grey patterned panels, a drawn interface), from screenshots of the
   // first sections' pictures and card photos: agents otherwise paint every picture grey
   await pictureLooks(page, outline, dbg)
+  // the site's own assets (pictures at full size, cutouts, logo, icons, shapes, faces): fetched while the probes below run
+  const found = opts.assetsDir ? await page.evaluate(ASSETS).catch((e) => { dbg('assets failed: ' + e.message); return null }) : null
+  const assetsP = found ? saveAssets(browser, ctx, found, outline, opts.assetsDir, log).catch((e) => { dbg('assets save failed: ' + e.message); return null }) : Promise.resolve(null)
   if (outline?.sections?.length) await page.evaluate(() => scrollTo(0, 0)).catch(() => {})
   const at1440 = await page.evaluate(RESP).catch(() => null)
   dbg('profile done')
@@ -478,6 +482,7 @@ export async function captureUrl(browser, ref, dir, log) {
     } catch (e) { dbg('page transition failed: ' + e.message) }
     dbg('page transition done')
   }
+  const assets = await assetsP
   await ctx.close().catch(() => {})
 
   const win = { scroll1, scroll2: [scan.pass2.t0, scan.pass2.t1], hover: [...hover.map((h) => ({ i: h.i, el: h.el, t0: h.t0, t1: h.t1 })), ...hxWin], stops: scan.stops, vw: 1440 }
@@ -515,6 +520,7 @@ export async function captureUrl(browser, ref, dir, log) {
     shots: { source: 'source.png', video, pages: pages.map((_, i) => `page-${i + 1}.jpg`), film: video ? frames.reduce((a, f) => { const t = +(f.ts - frames[0].ts).toFixed(2), l = a.at(-1); if (l && Math.abs(l[2] - f.sy) <= 2) l[1] = t; else { if (l) l[1] = t; a.push([t, t, f.sy]) } return a }, []).filter((r) => r[1] - r[0] >= 0.05).slice(0, 200) : null },
     timing: { load: loadMs, total: Date.now() - t0, scanned: scan.height, page: scan.full, ...(inner ? { container: inner.el } : {}) },
     text, marks, textBoxes, ...(blank.length ? { blank } : {}), profile,
+    ...(assets ? { assets: { total: assets.total, icons: assets.icons, assets: assets.assets } } : {}),
   }
 }
 
