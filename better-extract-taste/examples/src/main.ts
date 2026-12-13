@@ -1,5 +1,5 @@
 import { parseTaste, exportsOf } from '../../scripts/lib/export.js'
-import { zip } from './zip'
+import { zipBytes, tasteFolder } from '../../scripts/lib/zip.js'
 import pkg from '../../package.json'
 import { motionPreviews, wireMotion } from './motion'
 import { signatureSection, profileSections } from './sections'
@@ -344,13 +344,16 @@ const panel = mountPanel({
 
 /* ---------- copy and download ---------- */
 function tuned() { return current ? (panel.side() === 'A' ? base : apply(base, panel.values())) : '' }
-function saveAll() {
+// the zip is the whole taste folder: the text files, and the site's own files (assets/, assets.json) when the run has them,
+// at the paths SKILL.md names them
+async function saveAll() {
   if (!current) return
-  const md = tuned()
+  const md = tuned(), dir = current.dir
   const files = { ...exportsOf(md, current.from), 'taste.md': md } as Record<string, string>
   const slug = (parseTaste(md).name || 'taste').toLowerCase().replace(/[^a-z0-9]+/g, '-')
-  const blob = zip(Object.entries(files).map(([name, body]) => ({ name: `${slug}-taste/${name}`, body })))
-  save(`${slug}-taste.zip`, blob)
+  const get = async (p: string) => { try { const r = await fetch(dir + p); return r.ok && !/text\/html/.test(r.headers.get('content-type') || '') ? new Uint8Array(await r.arrayBuffer()) : null } catch { return null } }
+  const entries = await tasteFolder(slug, files, get)
+  save(`${slug}-taste.zip`, new Blob([zipBytes(entries)], { type: 'application/zip' }))
 }
 function download(name: string, body: string) { save(name, new Blob([body], { type: 'text/plain' })) }
 function save(name: string, blob: Blob) {
