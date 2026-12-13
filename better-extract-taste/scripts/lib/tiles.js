@@ -180,6 +180,7 @@ export function builtHero(t, S, real = null) {
   // one picture card: a sampled photo colour as a soft-lit texture, or a grey panel with its marks
   // the site's own pictures from the first sections paint the deck's cards when they were saved
   const ownPics = files(t, ['photo', 'illustration', 'product render', 'texture'], (a) => (a.section || 9) <= 2 && a.comp !== 'nav' && a.comp !== 'logo' && (a.w || 0) >= 200)
+    .sort((a, b) => (a.section || 9) - (b.section || 9) || area(b) - area(a))
   const paintOf = (i) => {
     if (ownPics.length >= 3 && (D || P?.run)) return `background: url("assets/${encodeURI(ownPics[i % ownPics.length].file)}") center / cover no-repeat;`
     if (warm.length && (i % 3 !== 2 || !greys.length)) { const a = warm[i % warm.length], b = warm[(i + 1) % warm.length]; return `background: ${grain}, radial-gradient(120% 90% at 28% 18%, color-mix(in oklab, ${a} 70%, #fff), transparent 62%), linear-gradient(155deg, ${a}, color-mix(in oklab, ${b} 75%, #000)); background-blend-mode: overlay, normal, normal;` }

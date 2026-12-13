@@ -38,7 +38,8 @@ export function ASSETS() {
       if (sib.length >= 2) {
         const ar = R(a)
         const like = sib.filter((c) => Math.abs(R(c).w - ar.w) < ar.w * 0.15 + 2 && Math.abs(R(c).h - ar.h) < ar.h * 0.15 + 2)
-        if (like.length >= 4 && r.h <= 80 && !(a.textContent || '').trim()) return 'logo wall'
+        // (a screen-reader name in the cell is not words on it)
+        if (like.length >= 4 && r.h <= 80 && r.w <= 260 && (a.textContent || '').trim().length <= 24) return 'logo wall'
         if (like.length >= 2 && ar.w < vw * 0.6 && ar.w >= 120 && ar.h >= 100) return 'card'
       }
     }
@@ -128,7 +129,7 @@ export function ASSETS() {
     // a word drawn as outlines (a nav label set in SVG): about one subpath a letter of its label; not an icon
     const lab = (svg.getAttribute('aria-label') || svg.closest('a, button')?.getAttribute('aria-label') || svg.closest('a, button')?.textContent || '').replace(/[^a-z]/gi, '')
     const moves = [...svg.querySelectorAll('path')].reduce((n, p) => n + ((p.getAttribute('d') || '').match(/[Mm]/g) || []).length, 0)
-    if (lab.length >= 3 && lab.length <= 14 && moves >= lab.length && r.h <= 60) continue
+    if (lab.length >= 3 && lab.length <= 14 && moves >= lab.length && r.h <= 60 && comp(svg) !== 'logo') continue
     svgs.push({ kind: 'inline', ...r, comp: comp(svg), markup, paths, pattern: !!svg.querySelector('pattern'), text, label: (svg.getAttribute('aria-label') || svg.querySelector('title')?.textContent || svg.closest('[aria-label]')?.getAttribute('aria-label') || '').slice(0, 60) })
     if (svgs.length > 400) break
   }
@@ -136,9 +137,12 @@ export function ASSETS() {
   const used = new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, '')))
   const wt = (w) => String(w).split(' ')[0].replace('normal', '400').replace('bold', '700')
   const usedW = new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, '') + '|' + wt(f.weight) + '|' + f.style))
+  const foreign = []
   for (const sh of document.styleSheets) {
-    let rules; try { rules = sh.cssRules } catch { continue }
-    for (const ru of rules || []) {
+    let rules; try { rules = sh.cssRules } catch { if (sh.href) foreign.push(sh.href); continue }
+    // faces inside @layer, @media and @supports too
+    const flat = []; const walk = (list) => { for (const x of list || []) { if (x.cssRules && !(x instanceof CSSFontFaceRule)) walk(x.cssRules); else flat.push(x) } }; walk(rules)
+    for (const ru of flat) {
       if (!(ru instanceof CSSFontFaceRule)) continue
       const fam = ru.style.getPropertyValue('font-family').replace(/["']/g, '').trim()
       const src = ru.style.getPropertyValue('src')
@@ -152,6 +156,14 @@ export function ASSETS() {
       }
     }
   }
+  // a face loaded from script (new FontFace) has no rule: its file is found among the fonts the page fetched, by name
+  for (const f of [...document.fonts].filter((f) => f.status === 'loaded')) {
+    const fam = f.family.replace(/["']/g, '')
+    if (fonts.some((x) => x.family === fam)) continue
+    const key = fam.toLowerCase().replace(/[^a-z0-9]/g, '')
+    const hit = performance.getEntriesByType('resource').find((e) => /\.(woff2?|ttf|otf)(\?|$)/.test(e.name) && decodeURIComponent(e.name).toLowerCase().replace(/[^a-z0-9]/g, '').includes(key.slice(0, Math.max(4, key.length - 4))))
+    if (hit) fonts.push({ family: fam, weight: String(f.weight), style: f.style, url: hit.name, used: true })
+  }
   function extname0(u) { return (String(u).split('?')[0].match(/\.(\w+)$/) || [])[1] || '' }
   for (const el of document.querySelectorAll('lottie-player[src], dotlottie-player[src], [data-animation-path], [data-lottie], [data-src$=".json"], [data-src$=".lottie"]')) {
     const u = el.getAttribute('src') || el.getAttribute('data-animation-path') || el.getAttribute('data-lottie') || el.getAttribute('data-src')
@@ -160,7 +172,7 @@ export function ASSETS() {
   for (const e of performance.getEntriesByType('resource')) if (/\.(lottie|json)(\?|$)/.test(e.name) && /lottie|anim/i.test(e.name) && lottie.length < 6) lottie.push({ url: e.name, x: 0, y: 0, w: 0, h: 0, comp: '' })
   const icons = [...document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="mask-icon"]')].map((l) => ({ url: abs(l.getAttribute('href')), size: parseInt((l.getAttribute('sizes') || '0').split('x')[0]) || (l.rel.includes('apple') ? 180 : 32) })).sort((a, b) => b.size - a.size)
   const og = document.querySelector('meta[property="og:image"], meta[name="twitter:image"]')?.getAttribute('content')
-  return { page: location.href, vw, imgs: imgs.filter((x) => (seenUrl.has(x.url + x.y) ? false : seenUrl.add(x.url + x.y))), svgs, masks, sprites, fonts, lottie, favicon: icons[0]?.url || abs('/favicon.ico'), og: og ? abs(og) : '' }
+  return { page: location.href, vw, imgs: imgs.filter((x) => (seenUrl.has(x.url + x.y) ? false : seenUrl.add(x.url + x.y))), svgs, masks, sprites, fonts, lottie, favicon: icons[0]?.url || abs('/favicon.ico'), og: og ? abs(og) : '', foreign: foreign.slice(0, 8), usedW: [...usedW] }
 }
 
 /** In a page: what a picture is: its size, how much of it is see-through (and whether its edge is: a cutout), and its colours */
@@ -363,8 +375,23 @@ export async function saveAssets(browser, ctx, found, outline, dir, log = () => 
       const e = keep(Buffer.from(s.markup), `${role}-${slug(s.label) || 'svg'}`, { ext: 'svg', role, w: s.w, h: s.h, colours: svgColours(s.markup), alpha: true, ...where(s), desc: `${role}${s.kind === 'clip' ? ' (a clip-path)' : ''}${s.comp && s.comp !== 'hero' ? ' in the ' + s.comp : ''}${s.label ? `, "${s.label.slice(0, 30)}"` : ''}` })
       if (e && role === 'icon') icons.push({ ...e, markup: s.markup })
     }
+    // faces declared in sheets the page could not read (another origin): read here
+    for (const href of found.foreign || []) {
+      const css = (await fetchOne(ctx, href, referer, 3e6))?.buf?.toString('utf8') || ''
+      for (const m of css.matchAll(/@font-face\s*{([^}]*)}/g)) {
+        const b = m[1], fam = (b.match(/font-family:\s*["']?([^;"']+)/) || [])[1]?.trim()
+        if (!fam) continue
+        const urls = [...b.matchAll(/url\(["']?([^"')]+)["']?\)\s*(?:format\(["']?([\w-]+)["']?\))?/g)].map((x) => { try { return { u: new URL(x[1], href).href, f: x[2] || '' } } catch { return null } }).filter(Boolean)
+        const pick = urls.find((x) => /woff2/.test(x.f + x.u)) || urls.find((x) => /woff/.test(x.f + x.u)) || urls[0]
+        if (!pick) continue
+        const raw = ((b.match(/font-weight:\s*([^;]+)/) || [])[1] || '400').trim().replace('normal', '400').replace('bold', '700'), [lo, hi = lo] = raw.split(/\s+/).map(Number)
+        const style = ((b.match(/font-style:\s*([^;]+)/) || [])[1] || 'normal').trim()
+        const used = (found.usedW || []).some((k) => { const [f, w, st] = k.split('|'); return f === fam && +w >= lo && +w <= hi && st === style })
+        found.fonts.push({ family: fam, weight: raw, style, url: pick.u, used })
+      }
+    }
     // the faces the page sets text in, one file each (a cap of 10); Google's open faces the board loads already
-    const faces = found.fonts.filter((f) => f.used && !/fonts\.(gstatic|googleapis)\.com/.test(f.url))
+    const faces = found.fonts.filter((f) => f.used && !/fonts\.(gstatic|googleapis)\.com/.test(f.url) && !/icons?\b|symbols/i.test(f.family))
     const fkeys = new Set()
     for (const f of faces) {
       const k = `${f.family}|${f.weight}|${f.style}`
