@@ -73,3 +73,24 @@ test('a run with no crops (an image) gets no breakdown tiles', () => {
   const t = taste()
   assert.equal(breakdownTiles({ ...t, refs: [{ ...t.refs[0], kind: 'image' }] }, tmpdir(), ''), null)
 })
+
+test('a tile whose crop is missing leaves the board instead of showing a placeholder', () => {
+  const { d, t } = run(CROPS, WORDS)
+  try {
+    const all = breakdownTiles(t, d, '# Taste · harbor.example\n').join('\n')
+    // no placeholder, no per-image fallback: the canvas hides the tile and re-packs the rest
+    assert.doesNotMatch(all, /capturing machine|\.rl\.gone|onerror=/)
+    // crops load at once (a lazy image outside the view would never report that it is missing)
+    assert.doesNotMatch(all, /loading="lazy"/)
+  } finally { rmSync(d, { recursive: true, force: true }) }
+})
+
+test('the canvas drops a breakdown tile on a crop error, and every shipped board and canvas matches the source', () => {
+  const canvas = readFileSync(new URL('../canvas/canvas.js', import.meta.url), 'utf8')
+  assert.match(canvas, /m\.closest\('\.rl, \.pg'\)\) return gone\(\)/)
+  for (const dir of ['linear', 'emilkowal-ski', 'teenage-engineering', 'tidepool', 'emil-wave']) {
+    const at = (f) => new URL(`../../examples/${dir}/${f}`, import.meta.url)
+    assert.equal(readFileSync(at('canvas.js'), 'utf8'), canvas, `${dir}/canvas.js is the source's`)
+    assert.doesNotMatch(readFileSync(at('index.html'), 'utf8'), /capturing machine|\.rl\.gone|this\.parentNode\.classList/, dir)
+  }
+})

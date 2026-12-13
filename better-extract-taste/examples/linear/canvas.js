@@ -68,10 +68,10 @@ body.cv-film .cv-mix,body.cv-embed .cv-mix{display:none}
     const c = tpl.content.cloneNode(true)
     c.querySelectorAll('script').forEach((s) => s.remove())
     root.append(c)
-    // a source tile whose screenshot is not here (a copy of the board without capture/) leaves the board instead of showing a hole
+    // a source tile, or a breakdown tile with a crop that is not here (a copy of the board without capture/), leaves the board and the rest re-pack instead of showing a hole
     const gone = () => host.dispatchEvent(new CustomEvent('cv-gone', { bubbles: true }))
     const isSource = /^source-/.test(tpl.id)
-    root.querySelectorAll('img').forEach((m) => m.addEventListener('error', () => { const shots = m.closest('[data-shots]'); if (shots) return shots.classList.add('gone'); if (isSource) return gone(); const x = root.querySelector('.missing'); if (x) x.hidden = false }))
+    root.querySelectorAll('img').forEach((m) => m.addEventListener('error', () => { if (m.closest('.rl, .pg')) return gone(); const shots = m.closest('[data-shots]'); if (shots) return shots.classList.add('gone'); if (isSource) return gone(); const x = root.querySelector('.missing'); if (x) x.hidden = false }))
     root.querySelectorAll('video').forEach((v) => {
       const stage = v.closest('.stage'), miss = () => { if (isSource) return gone(); const x = v.parentElement.querySelector('.missing'); if (x) x.hidden = false }
       // a moment clip whose file is not here (a build without capture/) leaves the rebuild on its own

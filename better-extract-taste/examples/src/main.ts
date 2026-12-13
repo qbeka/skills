@@ -8,12 +8,13 @@ import { mountPanel, type Tunable } from './panel'
 type Taste = ReturnType<typeof parseTaste>
 type Loaded = { dir: string; md: string; json: any; from: string; canvas: boolean; proof: boolean }
 
-// tastes that ship with the repo: a click shows their report at once, no capture needed
+// tastes that ship with the repo: a click shows their report at once, no capture needed. The page opens on the first,
+// the one with every crop committed (a third-party example hides the tiles whose crops are not here)
 const PICKS = [
+  { dir: '/tidepool/', label: 'tidepool (our demo page)' },
   { dir: '/linear/', label: 'linear.app' },
   { dir: '/emilkowal-ski/', label: 'emilkowal.ski' },
   { dir: '/teenage-engineering/', label: 'teenage.engineering' },
-  { dir: '/tidepool/', label: 'tidepool (our demo page)' },
   { dir: '/great-wave/', label: 'the great wave (image)' },
   { dir: '/emil-wave/', label: 'emilkowal.ski 70 + great wave 30' },
 ]
@@ -94,7 +95,7 @@ function errorHtml(msg: string, url: string) {
 }
 
 /* ---------- open a taste folder and draw its report ---------- */
-async function open(dir: string, push = false) {
+async function open(dir: string, push = false, scroll = true) {
   if (push) history.pushState(null, '', '?taste=' + encodeURIComponent(dir))
   const md = await fetch(dir + 'taste.md').then((r) => (r.ok ? r.text() : ''))
   if (!md) { status.hidden = false; status.innerHTML = `<p class="err">No taste at ${esc(dir)}</p>`; return }
@@ -124,7 +125,7 @@ async function open(dir: string, push = false) {
   views()
   draw(md)
   report.hidden = false
-  if (!reduce) board.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  if (scroll && !reduce) board.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 const hostOf = (ref: string) => String(ref || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').split('/').pop()!.replace(/\.(png|jpe?g|webp)$/i, '')
 
@@ -376,4 +377,4 @@ async function copy(text: string, b: HTMLElement) {
 /* ---------- start ---------- */
 addEventListener('popstate', () => { const d = new URLSearchParams(location.search).get('taste'); if (d) open(d) })
 const start = Q.get('taste')
-if (start) open(start)
+open(start || PICKS[0].dir, false, !!start)

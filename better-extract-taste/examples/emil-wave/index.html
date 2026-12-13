@@ -139,10 +139,6 @@
   .rl-h::before { left: 0; } .rl-h::after { right: 0; }
   .rl-t { font: 500 10px/14px ui-monospace, Menlo, monospace; color: #f24822; background: #fff; padding: 0 4px; border-radius: 2px; white-space: nowrap; box-shadow: 0 0 0 1px #f2482233; }
   .rl-t.dk { background: #111; }
-  /* a crop that is not on disk (a shipped example: captures of someone else's site are never committed) */
-  .rl.gone { background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--taste-ink) 5%, transparent) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--taste-ink) 12%, transparent); max-height: 120px; }
-  .rl.gone > * { display: none; }
-  .rl.gone::after { content: "crop on the capturing machine only"; position: absolute; left: 10px; top: 8px; font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); }
   :host { background: var(--taste-ground); color: var(--taste-ink); }
   .w { padding: 22px; display: grid; gap: 14px; }
   .k { font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .8; letter-spacing: .02em; text-transform: uppercase; }
@@ -150,7 +146,7 @@
   .st { display: grid; gap: 6px; justify-items: start; }
   .note { font: 400 12px/1.45 Inter, system-ui, sans-serif; color: var(--taste-ink-soft, var(--taste-ink)); max-width: 60ch; }
 </style>
-<div class="w"><div class="rl" style="width:520px;height:54px"><img src="capture/emilkowal-ski/crops/h1.png" width="520" height="54" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('gone')"><i class="rl-box" style="left:18px;top:18px;width:483.9px;height:18px"></i><b class="rl-t" style="left:18px;top:40.6px">16px · 500</b></div><div class="note">One blue accent (#42647f) on about 7% of the page, kept for colour fields</div></div>
+<div class="w"><div class="rl" style="width:520px;height:54px"><img src="capture/emilkowal-ski/crops/h1.png" width="520" height="54" alt="" decoding="async"><i class="rl-box" style="left:18px;top:18px;width:483.9px;height:18px"></i><b class="rl-t" style="left:18px;top:40.6px">16px · 500</b></div><div class="note">One blue accent (#42647f) on about 7% of the page, kept for colour fields</div></div>
 </template>
 <template id="philosophy-2" data-auto data-name="Philosophy · One face, Sans, at weights 400/500; size from 14 to 16px makes the hierarchy" data-w="640" data-col="2">
 <style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
@@ -168,10 +164,6 @@
   .rl-h::before { left: 0; } .rl-h::after { right: 0; }
   .rl-t { font: 500 10px/14px ui-monospace, Menlo, monospace; color: #f24822; background: #fff; padding: 0 4px; border-radius: 2px; white-space: nowrap; box-shadow: 0 0 0 1px #f2482233; }
   .rl-t.dk { background: #111; }
-  /* a crop that is not on disk (a shipped example: captures of someone else's site are never committed) */
-  .rl.gone { background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--taste-ink) 5%, transparent) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--taste-ink) 12%, transparent); max-height: 120px; }
-  .rl.gone > * { display: none; }
-  .rl.gone::after { content: "crop on the capturing machine only"; position: absolute; left: 10px; top: 8px; font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); }
   :host { background: var(--taste-ground); color: var(--taste-ink); }
   .w { padding: 22px; display: grid; gap: 14px; }
   .k { font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .8; letter-spacing: .02em; text-transform: uppercase; }
@@ -179,7 +171,7 @@
   .st { display: grid; gap: 6px; justify-items: start; }
   .note { font: 400 12px/1.45 Inter, system-ui, sans-serif; color: var(--taste-ink-soft, var(--taste-ink)); max-width: 60ch; }
 </style>
-<div class="w"><div class="rl" style="width:520px;height:54px"><img src="capture/emilkowal-ski/crops/h1.png" width="520" height="54" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('gone')"><i class="rl-box" style="left:18px;top:18px;width:483.9px;height:18px"></i><b class="rl-t" style="left:18px;top:40.6px">16px · 500</b></div><div class="note">One face, Sans, at weights 400/500; size from 14 to 16px makes the hierarchy</div></div>
+<div class="w"><div class="rl" style="width:520px;height:54px"><img src="capture/emilkowal-ski/crops/h1.png" width="520" height="54" alt="" decoding="async"><i class="rl-box" style="left:18px;top:18px;width:483.9px;height:18px"></i><b class="rl-t" style="left:18px;top:40.6px">16px · 500</b></div><div class="note">One face, Sans, at weights 400/500; size from 14 to 16px makes the hierarchy</div></div>
 </template>
 <template id="philosophy-3" data-auto data-name="Philosophy · 0px corners on controls, 0px on cards and pictures, flat, 1px hairlines where boxes need an edge" data-w="640" data-col="2">
 <style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
@@ -197,10 +189,6 @@
   .rl-h::before { left: 0; } .rl-h::after { right: 0; }
   .rl-t { font: 500 10px/14px ui-monospace, Menlo, monospace; color: #f24822; background: #fff; padding: 0 4px; border-radius: 2px; white-space: nowrap; box-shadow: 0 0 0 1px #f2482233; }
   .rl-t.dk { background: #111; }
-  /* a crop that is not on disk (a shipped example: captures of someone else's site are never committed) */
-  .rl.gone { background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--taste-ink) 5%, transparent) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--taste-ink) 12%, transparent); max-height: 120px; }
-  .rl.gone > * { display: none; }
-  .rl.gone::after { content: "crop on the capturing machine only"; position: absolute; left: 10px; top: 8px; font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); }
   :host { background: var(--taste-ground); color: var(--taste-ink); }
   .w { padding: 22px; display: grid; gap: 14px; }
   .k { font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .8; letter-spacing: .02em; text-transform: uppercase; }
@@ -208,7 +196,7 @@
   .st { display: grid; gap: 6px; justify-items: start; }
   .note { font: 400 12px/1.45 Inter, system-ui, sans-serif; color: var(--taste-ink-soft, var(--taste-ink)); max-width: 60ch; }
 </style>
-<div class="w"><div class="rl" style="width:520px;height:52px"><img src="capture/emilkowal-ski/crops/paint-0.png" width="520" height="52" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('gone')"><i class="rl-box" style="left:4.8px;top:4.8px;width:510.5px;height:42px"></i><i class="rl-v" style="left:520px;top:4.8px;height:42px"></i><b class="rl-t" style="left:524px;top:18.799999999999997px">53</b></div><div class="note">0px corners on controls, 0px on cards and pictures, flat, 1px hairlines where boxes need an edge</div></div>
+<div class="w"><div class="rl" style="width:520px;height:52px"><img src="capture/emilkowal-ski/crops/paint-0.png" width="520" height="52" alt="" decoding="async"><i class="rl-box" style="left:4.8px;top:4.8px;width:510.5px;height:42px"></i><i class="rl-v" style="left:520px;top:4.8px;height:42px"></i><b class="rl-t" style="left:524px;top:18.799999999999997px">53</b></div><div class="note">0px corners on controls, 0px on cards and pictures, flat, 1px hairlines where boxes need an edge</div></div>
 </template>
 <template id="philosophy-4" data-auto data-name="Philosophy · Imagery: almost no pictures: type and colour carry the page, no gradients" data-w="640" data-col="2">
 <style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
@@ -226,10 +214,6 @@
   .rl-h::before { left: 0; } .rl-h::after { right: 0; }
   .rl-t { font: 500 10px/14px ui-monospace, Menlo, monospace; color: #f24822; background: #fff; padding: 0 4px; border-radius: 2px; white-space: nowrap; box-shadow: 0 0 0 1px #f2482233; }
   .rl-t.dk { background: #111; }
-  /* a crop that is not on disk (a shipped example: captures of someone else's site are never committed) */
-  .rl.gone { background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--taste-ink) 5%, transparent) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--taste-ink) 12%, transparent); max-height: 120px; }
-  .rl.gone > * { display: none; }
-  .rl.gone::after { content: "crop on the capturing machine only"; position: absolute; left: 10px; top: 8px; font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); }
   :host { background: var(--taste-ground); color: var(--taste-ink); }
   .w { padding: 22px; display: grid; gap: 14px; }
   .k { font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .8; letter-spacing: .02em; text-transform: uppercase; }
@@ -237,7 +221,7 @@
   .st { display: grid; gap: 6px; justify-items: start; }
   .note { font: 400 12px/1.45 Inter, system-ui, sans-serif; color: var(--taste-ink-soft, var(--taste-ink)); max-width: 60ch; }
 </style>
-<div class="w"><div class="rl" style="width:217px;height:33px"><img src="capture/emilkowal-ski/crops/paint-1.png" width="217" height="33" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('gone')"><i class="rl-box" style="left:7px;top:6px;width:204px;height:21px"></i><i class="rl-v" style="left:217px;top:6px;height:21px"></i><b class="rl-t" style="left:221px;top:9.5px">21</b></div><div class="note">Imagery: almost no pictures: type and colour carry the page, no gradients</div></div>
+<div class="w"><div class="rl" style="width:217px;height:33px"><img src="capture/emilkowal-ski/crops/paint-1.png" width="217" height="33" alt="" decoding="async"><i class="rl-box" style="left:7px;top:6px;width:204px;height:21px"></i><i class="rl-v" style="left:217px;top:6px;height:21px"></i><b class="rl-t" style="left:221px;top:9.5px">21</b></div><div class="note">Imagery: almost no pictures: type and colour carry the page, no gradients</div></div>
 </template>
 <template id="philosophy-5" data-auto data-name="Philosophy · Even sections inside a 692px column" data-w="640" data-col="2">
 <style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
@@ -255,10 +239,6 @@
   .rl-h::before { left: 0; } .rl-h::after { right: 0; }
   .rl-t { font: 500 10px/14px ui-monospace, Menlo, monospace; color: #f24822; background: #fff; padding: 0 4px; border-radius: 2px; white-space: nowrap; box-shadow: 0 0 0 1px #f2482233; }
   .rl-t.dk { background: #111; }
-  /* a crop that is not on disk (a shipped example: captures of someone else's site are never committed) */
-  .rl.gone { background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--taste-ink) 5%, transparent) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--taste-ink) 12%, transparent); max-height: 120px; }
-  .rl.gone > * { display: none; }
-  .rl.gone::after { content: "crop on the capturing machine only"; position: absolute; left: 10px; top: 8px; font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); }
   :host { background: var(--taste-ground); color: var(--taste-ink); }
   .w { padding: 22px; display: grid; gap: 14px; }
   .k { font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .8; letter-spacing: .02em; text-transform: uppercase; }
@@ -266,7 +246,7 @@
   .st { display: grid; gap: 6px; justify-items: start; }
   .note { font: 400 12px/1.45 Inter, system-ui, sans-serif; color: var(--taste-ink-soft, var(--taste-ink)); max-width: 60ch; }
 </style>
-<div class="w"><div class="rl" style="width:520px;height:52px"><img src="capture/emilkowal-ski/crops/paint-0.png" width="520" height="52" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('gone')"><i class="rl-box" style="left:4.8px;top:4.8px;width:510.5px;height:42px"></i><i class="rl-v" style="left:520px;top:4.8px;height:42px"></i><b class="rl-t" style="left:524px;top:18.799999999999997px">53</b></div><div class="note">Even sections inside a 692px column</div></div>
+<div class="w"><div class="rl" style="width:520px;height:52px"><img src="capture/emilkowal-ski/crops/paint-0.png" width="520" height="52" alt="" decoding="async"><i class="rl-box" style="left:4.8px;top:4.8px;width:510.5px;height:42px"></i><i class="rl-v" style="left:520px;top:4.8px;height:42px"></i><b class="rl-t" style="left:524px;top:18.799999999999997px">53</b></div><div class="note">Even sections inside a 692px column</div></div>
 </template>
 <template id="palette-real" data-auto data-name="Palette · 5 colours, blue on 7%, each where the site paints it" data-w="760" data-col="3">
 <style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
@@ -284,10 +264,6 @@
   .rl-h::before { left: 0; } .rl-h::after { right: 0; }
   .rl-t { font: 500 10px/14px ui-monospace, Menlo, monospace; color: #f24822; background: #fff; padding: 0 4px; border-radius: 2px; white-space: nowrap; box-shadow: 0 0 0 1px #f2482233; }
   .rl-t.dk { background: #111; }
-  /* a crop that is not on disk (a shipped example: captures of someone else's site are never committed) */
-  .rl.gone { background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--taste-ink) 5%, transparent) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--taste-ink) 12%, transparent); max-height: 120px; }
-  .rl.gone > * { display: none; }
-  .rl.gone::after { content: "crop on the capturing machine only"; position: absolute; left: 10px; top: 8px; font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); }
   :host { background: var(--taste-ground); color: var(--taste-ink); }
   .w { padding: 22px; display: grid; gap: 14px; }
   .k { font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .8; letter-spacing: .02em; text-transform: uppercase; }
@@ -354,10 +330,6 @@
   .rl-h::before { left: 0; } .rl-h::after { right: 0; }
   .rl-t { font: 500 10px/14px ui-monospace, Menlo, monospace; color: #f24822; background: #fff; padding: 0 4px; border-radius: 2px; white-space: nowrap; box-shadow: 0 0 0 1px #f2482233; }
   .rl-t.dk { background: #111; }
-  /* a crop that is not on disk (a shipped example: captures of someone else's site are never committed) */
-  .rl.gone { background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--taste-ink) 5%, transparent) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--taste-ink) 12%, transparent); max-height: 120px; }
-  .rl.gone > * { display: none; }
-  .rl.gone::after { content: "crop on the capturing machine only"; position: absolute; left: 10px; top: 8px; font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); }
   :host { background: var(--taste-ground); color: var(--taste-ink); }
   .w { padding: 22px; display: grid; gap: 14px; }
   .k { font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .8; letter-spacing: .02em; text-transform: uppercase; }
@@ -365,7 +337,7 @@
   .st { display: grid; gap: 6px; justify-items: start; }
   .note { font: 400 12px/1.45 Inter, system-ui, sans-serif; color: var(--taste-ink-soft, var(--taste-ink)); max-width: 60ch; }
 </style>
-<div class="w"><div class="st"><span class="k">headline · Sans 16px / 24 · 500</span><div class="rl" style="width:600px;height:62px"><img src="capture/emilkowal-ski/crops/h1.png" width="600" height="62" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('gone')"><i class="rl-box" style="left:20.8px;top:20.8px;width:558.4px;height:20.8px"></i></div></div></div>
+<div class="w"><div class="st"><span class="k">headline · Sans 16px / 24 · 500</span><div class="rl" style="width:600px;height:62px"><img src="capture/emilkowal-ski/crops/h1.png" width="600" height="62" alt="" decoding="async"><i class="rl-box" style="left:20.8px;top:20.8px;width:558.4px;height:20.8px"></i></div></div></div>
 </template>
 <template id="controls" data-auto data-name="Button · › link, every state" data-w="640" data-col="5">
 <style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
@@ -465,10 +437,6 @@
   .rl-h::before { left: 0; } .rl-h::after { right: 0; }
   .rl-t { font: 500 10px/14px ui-monospace, Menlo, monospace; color: #f24822; background: #fff; padding: 0 4px; border-radius: 2px; white-space: nowrap; box-shadow: 0 0 0 1px #f2482233; }
   .rl-t.dk { background: #111; }
-  /* a crop that is not on disk (a shipped example: captures of someone else's site are never committed) */
-  .rl.gone { background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--taste-ink) 5%, transparent) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--taste-ink) 12%, transparent); max-height: 120px; }
-  .rl.gone > * { display: none; }
-  .rl.gone::after { content: "crop on the capturing machine only"; position: absolute; left: 10px; top: 8px; font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); }
   :host { background: var(--taste-ground); color: var(--taste-ink); }
   .w { padding: 22px; display: grid; gap: 14px; }
   .k { font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .8; letter-spacing: .02em; text-transform: uppercase; }
@@ -498,10 +466,6 @@
   .rl-h::before { left: 0; } .rl-h::after { right: 0; }
   .rl-t { font: 500 10px/14px ui-monospace, Menlo, monospace; color: #f24822; background: #fff; padding: 0 4px; border-radius: 2px; white-space: nowrap; box-shadow: 0 0 0 1px #f2482233; }
   .rl-t.dk { background: #111; }
-  /* a crop that is not on disk (a shipped example: captures of someone else's site are never committed) */
-  .rl.gone { background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--taste-ink) 5%, transparent) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--taste-ink) 12%, transparent); max-height: 120px; }
-  .rl.gone > * { display: none; }
-  .rl.gone::after { content: "crop on the capturing machine only"; position: absolute; left: 10px; top: 8px; font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); }
   :host { background: var(--taste-ground); color: var(--taste-ink); }
   .w { padding: 22px; display: grid; gap: 14px; }
   .k { font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .8; letter-spacing: .02em; text-transform: uppercase; }
@@ -509,7 +473,7 @@
   .st { display: grid; gap: 6px; justify-items: start; }
   .note { font: 400 12px/1.45 Inter, system-ui, sans-serif; color: var(--taste-ink-soft, var(--taste-ink)); max-width: 60ch; }
 </style>
-<div class="w"><div class="rl" style="width:516px;height:51px"><img src="capture/emilkowal-ski/crops/paint-0.png" width="516" height="51" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('gone')"></div><div class="note">Coloured text: #274462 instead of black or white</div></div>
+<div class="w"><div class="rl" style="width:516px;height:51px"><img src="capture/emilkowal-ski/crops/paint-0.png" width="516" height="51" alt="" decoding="async"></div><div class="note">Coloured text: #274462 instead of black or white</div></div>
 </template>
 <template id="signature-2" data-auto data-name="Signature · Square corners everywhere: 0px on controls and cards" data-w="560" data-col="9">
 <style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
@@ -527,10 +491,6 @@
   .rl-h::before { left: 0; } .rl-h::after { right: 0; }
   .rl-t { font: 500 10px/14px ui-monospace, Menlo, monospace; color: #f24822; background: #fff; padding: 0 4px; border-radius: 2px; white-space: nowrap; box-shadow: 0 0 0 1px #f2482233; }
   .rl-t.dk { background: #111; }
-  /* a crop that is not on disk (a shipped example: captures of someone else's site are never committed) */
-  .rl.gone { background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--taste-ink) 5%, transparent) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--taste-ink) 12%, transparent); max-height: 120px; }
-  .rl.gone > * { display: none; }
-  .rl.gone::after { content: "crop on the capturing machine only"; position: absolute; left: 10px; top: 8px; font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); }
   :host { background: var(--taste-ground); color: var(--taste-ink); }
   .w { padding: 22px; display: grid; gap: 14px; }
   .k { font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .8; letter-spacing: .02em; text-transform: uppercase; }
@@ -538,7 +498,7 @@
   .st { display: grid; gap: 6px; justify-items: start; }
   .note { font: 400 12px/1.45 Inter, system-ui, sans-serif; color: var(--taste-ink-soft, var(--taste-ink)); max-width: 60ch; }
 </style>
-<div class="w"><div class="rl" style="width:217px;height:33px"><img src="capture/emilkowal-ski/crops/paint-1.png" width="217" height="33" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('gone')"></div><div class="note">Square corners everywhere: 0px on controls and cards</div></div>
+<div class="w"><div class="rl" style="width:217px;height:33px"><img src="capture/emilkowal-ski/crops/paint-1.png" width="217" height="33" alt="" decoding="async"></div><div class="note">Square corners everywhere: 0px on controls and cards</div></div>
 </template>
 <template id="signature-3" data-auto data-name="Signature · Stylistic alternates on the body face: &quot;cv01&quot;, &quot;ss03&quot;" data-w="560" data-col="9">
 <style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
@@ -556,10 +516,6 @@
   .rl-h::before { left: 0; } .rl-h::after { right: 0; }
   .rl-t { font: 500 10px/14px ui-monospace, Menlo, monospace; color: #f24822; background: #fff; padding: 0 4px; border-radius: 2px; white-space: nowrap; box-shadow: 0 0 0 1px #f2482233; }
   .rl-t.dk { background: #111; }
-  /* a crop that is not on disk (a shipped example: captures of someone else's site are never committed) */
-  .rl.gone { background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--taste-ink) 5%, transparent) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--taste-ink) 12%, transparent); max-height: 120px; }
-  .rl.gone > * { display: none; }
-  .rl.gone::after { content: "crop on the capturing machine only"; position: absolute; left: 10px; top: 8px; font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); }
   :host { background: var(--taste-ground); color: var(--taste-ink); }
   .w { padding: 22px; display: grid; gap: 14px; }
   .k { font: 500 10px/14px ui-monospace, Menlo, monospace; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .8; letter-spacing: .02em; text-transform: uppercase; }
@@ -567,7 +523,7 @@
   .st { display: grid; gap: 6px; justify-items: start; }
   .note { font: 400 12px/1.45 Inter, system-ui, sans-serif; color: var(--taste-ink-soft, var(--taste-ink)); max-width: 60ch; }
 </style>
-<div class="w"><div class="rl" style="width:516px;height:54px"><img src="capture/emilkowal-ski/crops/h1.png" width="516" height="54" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('gone')"></div><div class="note">Stylistic alternates on the body face: &quot;cv01&quot;, &quot;ss03&quot;</div></div>
+<div class="w"><div class="rl" style="width:516px;height:54px"><img src="capture/emilkowal-ski/crops/h1.png" width="516" height="54" alt="" decoding="async"></div><div class="note">Stylistic alternates on the body face: &quot;cv01&quot;, &quot;ss03&quot;</div></div>
 </template>
 <template id="brief" data-auto data-name="Taste · emilkowal.ski + great wave" data-w="560" data-col="1">
 <style>:host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
