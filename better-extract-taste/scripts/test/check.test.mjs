@@ -39,21 +39,17 @@ test('a clipped disc bleeding off the edge is decoration, not a cut card', { tim
   } finally { rmSync(d, { recursive: true, force: true }) }
 })
 
-test('a source name in the title, placeholder copy and a repeated line fail', { timeout: 90000 }, () => {
+test('the title may name the site, and a line repeated on three of the agent\'s pieces fails', { timeout: 90000 }, () => {
   const d = copy()
   try {
-    const tj = JSON.parse(readFileSync(join(d, 'taste.json'), 'utf8'))
-    tj.refs[0].title = 'Tidepool demo page'
-    writeFileSync(join(d, 'taste.json'), JSON.stringify(tj))
-    let md = readFileSync(join(d, 'taste.md'), 'utf8').replace(/^# Taste · .*$/m, '# Taste · Tidepool × someone').replace(/^- title: .*$/m, '- title: TODO').replace(/^- headline: .*$/m, '- headline: Plans that hold in rough weather, every time')
-    writeFileSync(join(d, 'taste.md'), md)
-    // three pieces of the agent's own that say the same line (generated pieces reuse ## Copy by design and are not counted)
+    writeFileSync(join(d, 'taste.md'), readFileSync(join(d, 'taste.md'), 'utf8').replace(/^# Taste · .*$/m, '# Taste · tidepool.local'))
+    // three pieces of the agent's own that say the same line (generated pieces are not counted)
     const extra = ['one', 'two', 'three'].map((id) => `<template id="${id}" data-name="Piece ${id}" data-w="400" data-col="4"><style>:host{display:block;background:var(--taste-ground)}</style><p style="padding:40px;margin:0">Plans that hold in rough weather, every time</p></template>`).join('\n')
     writeFileSync(join(d, 'index.html'), readFileSync(join(d, 'index.html'), 'utf8').replace('<!-- end of your pieces -->', extra + '\n<!-- end of your pieces -->'))
     const r = run(d)
     assert.equal(r.status, 1)
-    assert.match(r.stdout, /uses a source's name \(Tidepool/)
-    assert.match(r.stdout, /write the Copy lines/)
+    assert.doesNotMatch(r.stdout, /uses a source's name/)
+    assert.doesNotMatch(r.stdout, /Copy/)
     assert.match(r.stdout, /repeats on \d pieces/)
   } finally { rmSync(d, { recursive: true, force: true }) }
 })
@@ -127,18 +123,13 @@ test('a proof that is only a copy of the source screenshot, inlined as data, fai
   } finally { rmSync(d, { recursive: true, force: true }) }
 })
 
-test('a proof whose font link is gone fails, and so does a title with a brand word from the domain', { timeout: 90000 }, () => {
+test('a proof whose font link is gone fails', { timeout: 90000 }, () => {
   const d = copy()
   try {
     writeFileSync(join(d, 'proof.html'), proofOf(d).replace(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/, ''))
-    const tj = JSON.parse(readFileSync(join(d, 'taste.json'), 'utf8'))
-    tj.refs[0].ref = 'https://www.are.na'; tj.refs[0].title = 'Are.na'
-    writeFileSync(join(d, 'taste.json'), JSON.stringify(tj))
-    writeFileSync(join(d, 'taste.md'), readFileSync(join(d, 'taste.md'), 'utf8').replace(/^# Taste · .*$/m, '# Taste · Are.na hush'))
     const r = run(d)
     assert.equal(r.status, 1)
     assert.match(r.stdout, /never loaded/)
-    assert.match(r.stdout, /uses a source's name \(.*are\.na/i)
   } finally { rmSync(d, { recursive: true, force: true }) }
 })
 

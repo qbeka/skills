@@ -2,6 +2,8 @@
 import { mkdirSync, writeFileSync, readFileSync, copyFileSync, existsSync, readdirSync, rmSync, linkSync } from 'node:fs'
 import { join, extname, basename } from 'node:path'
 import { execFileSync, spawnSync, spawn } from 'node:child_process'
+import { captureCrops } from './crops.js'
+import { cropSummary } from './breakdown.js'
 import { OUTLINE, CANVAS_SPOT, PATTERN_PIXELS, pictureLooks } from './outline.js'
 import { ASSETS, saveAssets } from './assets.js'
 import { INIT, CONSENT, STILL, UNROLL, SCAN, TARGETS, SNAP, DIGEST, EXPORT, SMOOTHLIB, WHEEL, BLENDS, CURSOR_ON, CURSOR_OFF, TRAIL_ON, TRAIL_OFF, PT_ON, PT_GO, PT_OFF, HOVERS, HOV_ON, HOV_MARK, HOV_END, PROFILE, RESP, FOCUSED, FIELD, SCHEME, HIDE_PROMO } from './inpage.js'
@@ -484,6 +486,8 @@ export async function captureUrl(browser, ref, dir, log, opts = {}) {
   }
   const assets = await assetsP
   await ctx.close().catch(() => {})
+  // the breakdown's crops: the page again at 2x, each part cut out crisp with its measured style (crops.js)
+  const cropsP = opts.crops === false ? Promise.resolve(null) : captureCrops(browser, url, dir, outline?.sections || [], dbg).catch((e) => { log(`${ref}: crops failed (${e.message.split('\n')[0]}); the board falls back to measured tiles`); return null })
 
   const win = { scroll1, scroll2: [scan.pass2.t0, scan.pass2.t1], hover: [...hover.map((h) => ({ i: h.i, el: h.el, t0: h.t0, t1: h.t1 })), ...hxWin], stops: scan.stops, vw: 1440 }
   // the intro's own moves (its curtain, panels and mark) are told by the intro line, not taken for the page's entrances
@@ -508,6 +512,10 @@ export async function captureUrl(browser, ref, dir, log, opts = {}) {
   const blank = pagePx.map((p, i) => { const px = p.px; if (!px.length) return null; const m = [0, 1, 2].map((k) => px.reduce((s, c) => s + c[k], 0) / px.length); const sd = Math.sqrt(px.reduce((s, c) => s + [0, 1, 2].reduce((t, k) => t + (c[k] - m[k]) ** 2, 0), 0) / px.length / 3); return sd < 2 ? i + 1 : null }).filter(Boolean)
   if (blank.length) log(`${ref}: page-${blank.join(', page-')} came out blank (content that draws only when seen); palette shares skip ${blank.length > 1 ? 'them' : 'it'}`)
   dbg('pictures done')
+  // the measuring is done here; the crops (a second pass at 2x, after the measuring context closed) are timed on their own
+  const measured = Date.now() - t0
+  const crops = await cropsP
+  dbg('crops done')
   const profile = prof ? { ...prof, ...after, outline, widths: [...(after.widths || []), at1440 && { ...at1440, shot: 'source.png' }].filter(Boolean) } : null
   return {
     ref, kind: 'url', url, title: digest.title, size: [1440, 900], digest, motion, hover, errors: errors.slice(0, 5),
@@ -518,9 +526,10 @@ export async function captureUrl(browser, ref, dir, log, opts = {}) {
     videoStart: frames.length && origin ? Math.round(frames[0].ts * 1000 - origin) : null,
     // film: where the film sits on the page, [from s, to s, scrollY] runs read from each frame's own scroll offset
     shots: { source: 'source.png', video, pages: pages.map((_, i) => `page-${i + 1}.jpg`), film: video ? frames.reduce((a, f) => { const t = +(f.ts - frames[0].ts).toFixed(2), l = a.at(-1); if (l && Math.abs(l[2] - f.sy) <= 2) l[1] = t; else { if (l) l[1] = t; a.push([t, t, f.sy]) } return a }, []).filter((r) => r[1] - r[0] >= 0.05).slice(0, 200) : null },
-    timing: { load: loadMs, total: Date.now() - t0, scanned: scan.height, page: scan.full, ...(inner ? { container: inner.el } : {}) },
+    timing: { load: loadMs, total: measured, crops: Date.now() - t0 - measured, scanned: scan.height, page: scan.full, ...(inner ? { container: inner.el } : {}) },
     text, marks, textBoxes, ...(blank.length ? { blank } : {}), profile,
     ...(assets ? { assets: { total: assets.total, icons: assets.icons, assets: assets.assets } } : {}),
+    ...(crops ? { crops: cropSummary(crops), words: crops.words } : {}),
   }
 }
 

@@ -15,7 +15,9 @@ import { pathToFileURL } from 'node:url'
 import { captureUrl, captureImage, captureVideo, kindOf, slugOf, cutClips } from './lib/capture.js'
 import { manifestOf, assetLines } from './lib/assets.js'
 import { derive, blend, facetVars } from './lib/model.js'
-import { tasteMd, readKeep, renderCanvas, proofStub, rootFromMd, motionLines, TODO, FALLBACK, host } from './lib/render.js'
+import { tasteMd, readKeep, renderCanvas, proofStub, rootFromMd, motionLines, TODO, host } from './lib/render.js'
+// the breakdown's tiles show the real site (its crops, its colours, redlines): the source rules do not apply to them
+const BREAKDOWN = /^(philosophy-|palette-real|type-real|layout-|comp-|img-|voice-real|signature-\d)/
 import { parse, oklab } from './lib/color.js'
 import { HOOKS, COLLECT, fold, sharedRuns } from './lib/audit.js'
 import { findCopies, findMarks } from './lib/copies.js'
@@ -58,6 +60,9 @@ async function build(out, caps, weights, name) {
   // the sites' own files: assets.json lists what capture saved under assets/ (both gitignored: someone else's work)
   const man = manifestOf(caps)
   if (man) { writeFileSync(join(out, 'assets.json'), JSON.stringify(man, null, 1)); t.assets = { icons: man.icons, lines: assetLines(man) } }
+  // the lead site's own words and what its crops measured (logo, logo wall, icons, motif): the breakdown is about the real site
+  const lead = [...caps].map((c, i) => [c, weights?.[i] ?? 1]).filter(([c]) => c.crops || c.words).sort((a, b) => b[1] - a[1])[0]?.[0]
+  if (lead) { t.crops = lead.crops || null; t.words = lead.words || null }
   writeFileSync(join(out, 'taste.json'), JSON.stringify({ name, weights, ...t }, null, 1))
   const keep = readKeep(existsSync(join(out, 'taste.md')) ? readFileSync(join(out, 'taste.md'), 'utf8') : '')
   writeFileSync(join(out, 'taste.md'), tasteMd(t, name, keep))
@@ -93,7 +98,7 @@ function report(out, t, caps) {
   for (const c of caps) console.log(`  ${c.slug}: ${c.timing.total}ms${c.consent ? ', consent ' + c.consent : ''}${c.timing.page > c.timing.scanned ? `, scanned ${c.timing.scanned} of ${c.timing.page}px` : ''}${c.motion ? `, ${c.motion.counts.exact} exact + ${c.motion.counts.timeBased} fitted moves` : ''}${c.errors?.length ? ', page errors ' + c.errors.length : ''}`)
   console.log(`\nLook at: ${caps.map((c) => join(out, 'capture', c.slug, c.kind === 'url' ? 'page-1.jpg' : c.shots.source)).join('  ')}`)
   console.log(`Ready to use: ${out}/SKILL.md, tokens.css, tokens.json, tailwind.config.js`)
-  console.log(`Agents: check the drafted Feels/Rules/Avoid/Look against the screenshots, name it in the taste.md heading, write Copy, the Signature and proof.html, then \`check ${out}\`.`)
+  console.log(`Agents: check the drafted Feels, Philosophy, Signature moves, Rules and Avoid against the screenshots and the board, then \`check ${out}\`.`)
 }
 
 async function capture() {
@@ -160,7 +165,7 @@ async function check() {
   const mdHex0 = new Set([...md.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase()))
   const before = existsSync(join(dir, 'index.html')) ? readFileSync(join(dir, 'index.html'), 'utf8') : ''
   for (const [, id, b] of before.matchAll(/<template id="([^"]+)" data-auto[^>]*>([\s\S]*?)<\/template>/g)) {
-    if (/^(source|asset)-/.test(id)) continue
+    if (/^(source|asset)-/.test(id) || BREAKDOWN.test(id)) continue
     const stale = [...new Set([...b.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase()))].filter((h) => !mdHex0.has(h))
     if (stale.length) problems.push(`index.html: ${id} was stale (${stale.slice(0, 4).join(', ')} not in taste.md); rebuilt from taste.md now.`)
   }
@@ -186,22 +191,24 @@ async function check() {
   // taste.md carries the full profile (type detail, colour roles, layout, components, voice, accessibility); SKILL.md is the cut an agent builds from
   // what the agent writes has a budget each, so a finished taste.md stays near 16k and its SKILL.md under the cap
   const secOf = (h) => ((md.match(new RegExp(`\\n## ${h}[^\\n]*\\n([\\s\\S]*?)(?=\\n## |$)`)) || [])[1] || '').trim()
-  const BUDGET = { Feels: 140, 'Signature moves': 900, Rules: 850, Avoid: 260, Look: 700, Copy: 1800 }
+  const BUDGET = { Feels: 140, 'Signature moves': 900, Rules: 850, Avoid: 260, Look: 700, Philosophy: 1100 }
   for (const [h, max] of Object.entries(BUDGET)) {
     const len = h === 'Feels' ? ((md.match(/^Feels:\s*(.*)$/m) || [])[1] || '').length : secOf(h).length
-    if (len > max) problems.push(`taste.md: ${h} is ${len} characters; keep it under ${max} (${h === 'Copy' ? 'short lines, as long as the tiles they fill' : h === 'Rules' ? '6 one-line rules' : h === 'Signature moves' ? '6 one-line moves' : 'one or two lines'}).`)
+    if (len > max) problems.push(`taste.md: ${h} is ${len} characters; keep it under ${max} (${h === 'Philosophy' ? '5 to 8 one-line principles' : h === 'Rules' ? '6 one-line rules' : h === 'Signature moves' ? '6 one-line moves' : 'one or two lines'}).`)
   }
   if (md.length > 16000) notes.push(`taste.md is ${md.length} characters; keep it compact.`)
   const skillLen = existsSync(join(dir, 'SKILL.md')) ? readFileSync(join(dir, 'SKILL.md'), 'utf8').length : 0
   if (skillLen > SKILL_MAX) notes.push(`SKILL.md is ${skillLen} characters; cut lines added by hand to Tokens, Type or the Page outline so an agent reads it whole.`)
   // pieces and proof
   const html = readFileSync(join(dir, 'index.html'), 'utf8')
-  const sig = html.match(/<template id="signature"[^>]*data-name="([^"]*)"[^>]*>([\s\S]*?)<\/template>/)
-  if (!sig || sig[1].includes(TODO) || sig[2].includes(TODO)) problems.push('index.html: write the Signature piece (the moment people remember, rebuilt in code).')
-  const proof = existsSync(join(dir, 'proof.html')) ? readFileSync(join(dir, 'proof.html'), 'utf8') : ''
-  if (!proof || /data-taste-stub|<!--\s*TODO/.test(proof) || proof.length < 1500) problems.push('proof.html: build one original screen from taste.md alone.')
+  // a Signature piece of the agent's own is optional now (the board is the real site); one that is there still answers to the rules
+  const sig0 = html.match(/<template id="signature"[^>]*data-name="([^"]*)"[^>]*>([\s\S]*?)<\/template>/)
+  const sig = sig0 && !sig0[1].includes(TODO) && !sig0[2].includes(TODO) ? sig0 : null
+  // proof.html is optional too: an agent may build one screen from taste.md alone, and then it is audited
+  const proof0 = existsSync(join(dir, 'proof.html')) ? readFileSync(join(dir, 'proof.html'), 'utf8') : ''
+  const proof = /data-taste-stub|<!--\s*TODO/.test(proof0) || proof0.length < 1500 ? '' : proof0
   for (const m of html.matchAll(/<template id="([^"]+)"[^>]*>([\s\S]*?)<\/template>/g)) {
-    if (/^(source|asset)-/.test(m[1])) continue
+    if (/^(source|asset)-/.test(m[1]) || BREAKDOWN.test(m[1])) continue
     if (/src="capture\//.test(m[2]) && !/^(moment-|scroll$)/.test(m[1])) problems.push(`${m[1]} uses a capture file; only Source pieces show the source.`)
     if (/(transition|animation|@keyframes|data-anim)/.test(m[2]) && !/prefers-reduced-motion/.test(m[2])) problems.push(`${m[1]} moves but has no prefers-reduced-motion rule.`)
     if (/<(button|a |input)/.test(m[2]) && !/:focus-visible/.test(m[2])) problems.push(`${m[1]} has controls but no :focus-visible style.`)
@@ -221,28 +228,18 @@ async function check() {
   // (comments are notes, not paths: a :root comment saying 'sampled from source.png' loads nothing)
   const srcRef = [...new Set([...proof.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, '').matchAll(/[\w./-]*(?:capture\/[\w./-]*|\bsource\.(?:png|jpe?g|webp|webm|mp4)|\bpage-\d+\.jpe?g|\bmoment-\d+\.(?:webm|jpe?g))/gi)].map((m) => m[0]))]
   if (srcRef.length) problems.push(`proof.html points at the source's own pictures (${srcRef.slice(0, 3).join(', ')}): build it from taste.md, never from captures.`)
-  // the title names the taste, never a source: no words from a page title (people's and companies' names live there)
-  const title = (md.match(/^# Taste · (.+)$/m) || [])[1] || ''
-  const leak = [...brandWords(tj.refs).filter((w) => namesIt(fold(title), w)), ...titleHits(tj.refs, title)]
-  if (leak.length || /×/.test(title)) problems.push(`taste.md title "${title}" uses a source's name (${leak.join(', ') || '×'}). Name it by how it feels: --name "quiet grid".`)
-  // the Signature's own words never name a source either
+  // the Signature piece's own words never name a source
   const sigText = sig ? sig[2].replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ') : ''
   const sigLeak = textNames(tj.refs, sigText)
   if (sigLeak.length) problems.push(`The Signature names a source (${sigLeak.join(', ')}): use the taste's own words.`)
   // pictures in the proof are drawn (SVG, CSS, canvas): an embedded raster is a crop of something
   const blobs = [...proof.matchAll(/data:image\/(?:png|jpe?g|webp|gif|avif)[^"')\s]{1500,}/gi)].length
   if (blobs) problems.push(`proof.html embeds ${blobs} raster image${blobs > 1 ? 's' : ''} as data: draw pictures with SVG, CSS or canvas.`)
-  // copy: written once in taste.md, never the placeholders, never one line on every piece
-  const copySec = (md.match(/## Copy\n([\s\S]*?)(\n## |\s*$)/) || [])[1] || ''
-  if (!copySec || copySec.includes(TODO)) problems.push('taste.md: write the Copy lines (every TODO, one invented brand) in the taste voice.')
-  const copyRuns = sharedRuns(copySec.replace(/^Lines in this taste's voice.*$/m, ''), sourceText(tj, dir))
-  if (copyRuns.length) problems.push(`taste.md Copy repeats the source's words ("${copyRuns.slice(0, 2).join('", "')}"): write your own.`)
   const gen = [...html.matchAll(/<template id="([^"]+)" data-auto[^>]*>([\s\S]*?)<\/template>/g)]
-  if (gen.some(([, , b]) => Object.values(FALLBACK).some((f) => f.length > 6 && b.includes(f)))) problems.push('Canvas pieces still show placeholder copy: fill ## Copy in taste.md.')
   // stale: every hex a generated piece shows must be in taste.md
   const mdHex = new Set([...md.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase()))
   for (const [, id, b] of gen) {
-    if (/^(source|asset)-/.test(id)) continue
+    if (/^(source|asset)-/.test(id) || BREAKDOWN.test(id)) continue
     const stale = [...new Set([...b.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase()))].filter((h) => !mdHex.has(h))
     if (stale.length) problems.push(`${id} shows ${stale.join(', ')}, which taste.md does not have: stale piece.`)
   }
@@ -255,7 +252,7 @@ async function check() {
       const L = String.fromCharCode(65 + k)
       const owned = vars.filter(([name]) => new RegExp(`${name}:[^\\n]*from ${L}\\b`).test(root)).map(([name, v]) => [name, v])
       const used = owned.filter(([name, v]) => shown.includes(name) || (v.length > 4 && shown.includes(v)))
-      if (owned.length && !used.length) problems.push(`Ref ${L} (${r.w}%) owns ${owned.map(([n]) => n).join(', ')} but neither the proof nor the Signature uses any of them.`)
+      if (owned.length && !used.length && (proof || sig)) notes.push(`Ref ${L} (${r.w}%) owns ${owned.map(([n]) => n).join(', ')} but neither the proof nor the Signature uses any of them.`)
       if (!owned.length) problems.push(`Ref ${L} (${r.w}%) owns no token: re-blend so it brings at least one facet.`)
     }
   }
@@ -339,7 +336,7 @@ async function check() {
     })
     for (const pc of st.pieces) {
       if (pc.cut.length) problems.push(`${pc.name}: cut off at the frame edge (${pc.cut.join(', ')}).`)
-      if (pc.ink < 3 && !/^(source-|asset-|proof)/.test(pc.id)) problems.push(`${pc.name}: looks empty (${pc.ink} visible marks).`)
+      if (pc.ink < (BREAKDOWN.test(pc.id) ? 2 : 3) && !/^(source-|asset-|proof)/.test(pc.id)) problems.push(`${pc.name}: looks empty (${pc.ink} visible marks).`)
       if (pc.blank.length) problems.push(`${pc.name}: blank tile with nothing on it (${pc.blank.join(', ')}).`)
       if (pc.clipped.length) problems.push(`${pc.name}: text cut off by its box (${pc.clipped.join(', ')}).`)
       if (pc.pal) {

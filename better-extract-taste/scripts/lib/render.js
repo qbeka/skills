@@ -9,6 +9,7 @@ import { easingFn } from './fit.js'
 import { parse, light, contrast, over, hueName } from './color.js'
 import { profileMd } from './profile.js'
 import * as K from './tiles.js'
+import { breakdownTiles, philosophy, imageryLines } from './breakdown.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -16,26 +17,30 @@ export const attr = (o) => esc(JSON.stringify(o))
 const pct = (v) => Math.round(v * 100) + '%'
 export const host = (ref) => (/^file:/.test(ref) ? String(ref).split('/').slice(-2, -1)[0] : (/^https?:\/\//.test(String(ref)) ? String(ref).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : String(ref).replace(/\/$/, '').replace(/\/index\.html?$/i, '').split('/').pop()))
 export const TODO = 'TODO'
-// placeholder lines until the agent writes ## Copy; check fails while any of them is on the canvas
-// the board's tiles are set in the taste with an invented brand: every line comes from ## Copy (lists split with ;)
-export const FALLBACK = {
-  brand: 'Write the brand in Copy', headline: 'Write the headline in Copy', title: 'Write the title in Copy', sentence: 'Write one sentence in the taste voice under Copy in taste.md.', action: 'Action', label: 'Label',
-  actions: 'Write actions in Copy', eyebrow: 'Write the eyebrow in Copy', intro: 'Write the intro in Copy, with **lifted phrases** in it.', chips: 'Write chips in Copy', stats: 'Write stats: in Copy',
-  list: 'Write the list in Copy', names: 'Write names in Copy', products: 'Write products: in Copy', dialog: 'Write the dialog in Copy',
-}
-// what each line is, for the taste.md template (the agent reads it there)
-export const COPY_HINT = {
-  brand: 'an invented product or company name, never a source\'s', headline: 'the hero line', title: 'a section title', sentence: 'one body sentence', action: 'the main button', label: 'a short label',
-  actions: 'two more button labels', eyebrow: 'a kicker over a section title', intro: 'two or three sentences, the **lifted** phrases in ink', chips: 'four short topics', stats: 'four figures as value: what it is',
-  list: 'four checked rows', names: 'three finish or plan names', products: 'two products as Name: one line', dialog: 'a form: title; field label; field value; note',
-}
+// the board's lines are the site's own words (headline, buttons, section titles, stats), read from the live page by crops.js.
+// A ref with no words (an image, a video) gets the roles' names, never an invented line.
+export const FALLBACK = { brand: '', headline: 'Display', title: 'Heading', sentence: 'Body text', action: 'Action', label: 'Label', actions: 'Action; Secondary', eyebrow: 'Label', intro: 'Body text', chips: '', stats: '', list: '', names: '', products: '', dialog: '' }
 let COPY = { ...FALLBACK }
-const useCopy = (c = {}) => { COPY = { ...FALLBACK, ...c }; COPY.display = COPY.headline; COPY.heading = COPY.title; COPY.body = COPY.sentence; COPY.small = COPY.label; COPY.mono = 'const ' + COPY.label.toLowerCase().replace(/[^a-z]+/g, '') + ' = await next()' }
-/** one Copy line, or a list line split on ; */
+/** the copy lines from the site's own words */
+export function realCopy(W, t = {}) {
+  if (!W) return {}
+  const heads = (W.heads || []).map((h) => h.text).filter((x) => x && x.length >= 8 && x !== W.headline)
+  const btns = (W.buttons || []).filter((b) => b && b.length <= 28)
+  const site = (t.refs || []).find((r) => r.kind === 'url')
+  return {
+    brand: site ? host(site.ref).replace(/^www\./, '').split('.')[0].replace(/^./, (c) => c.toUpperCase()) : '',
+    headline: W.headline || heads[0] || '', title: heads.find((h) => h.length <= 60) || heads[0] || '', sentence: W.sub || W.body || heads[1] || '',
+    action: btns[0] || '', label: (W.labels || [])[0] || (W.nav || [])[0] || '', actions: btns.slice(1, 3).join('; '), eyebrow: (W.labels || [])[0] || '',
+    intro: W.body || W.sub || '', chips: (W.nav || []).slice(0, 5).join('; '), stats: (W.stats || []).slice(0, 4).map((s) => `${s.value}: ${s.label}`).join('; '),
+    list: heads.slice(1, 5).join('; '), names: '', products: '', dialog: '',
+  }
+}
+const useCopy = (c = {}) => { COPY = { ...FALLBACK }; for (const [k, v] of Object.entries(c)) if (v) COPY[k] = v; COPY.display = COPY.headline; COPY.heading = COPY.title; COPY.body = COPY.sentence; COPY.small = COPY.label; COPY.mono = (c.stats || '').split(';')[0].replace(/:.*/, '').trim() || COPY.label }
+/** one copy line, or a list line split on ; */
 export const copy = (k) => COPY[k] ?? ''
 export const copyList = (k) => String(COPY[k] ?? '').split(/\s*;\s*/).filter(Boolean)
-const plainIntro = () => (String(COPY.intro).replace(/\*\*/g, '').match(/^[^.!?]+[.!?]/) || [COPY.sentence])[0]
 useCopy()
+const plainIntro = () => (String(COPY.intro).match(/^[^.!?]+[.!?]/) || [COPY.sentence])[0]
 const BTN = new Proxy([], { get: (_, k) => (k === 'length' ? 4 : COPY.action) })
 
 /* ---------- taste.md ---------- */
@@ -43,7 +48,6 @@ const BTN = new Proxy([], { get: (_, k) => (k === 'length' ? 4 : COPY.action) })
 /** ref letters: taste.md names refs A, B, C so no source name reaches the agent that builds from it */
 export const letter = (t, i) => String.fromCharCode(65 + Math.max(0, (t.refs || []).findIndex((r) => r.i === i)))
 const localDate = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
-export const COPY_KEYS = ['brand', 'headline', 'title', 'sentence', 'action', 'label', 'actions', 'eyebrow', 'intro', 'chips', 'stats', 'list', 'names', 'products', 'dialog']
 // a button or a field in a generated piece holds a few words: long Copy (an editorial voice) is cut at a word, never at the frame
 export const fit = (s, n) => { if (s.length <= n) return s; let o = ''; for (const w of s.split(' ')) { if ((o + ' ' + w).trim().length > n) break; o = (o + ' ' + w).trim() } return o || s.slice(0, n) }
 
@@ -67,7 +71,8 @@ export function tasteMd(t, name, keep = {}) {
   const motion = motionLines(t, multi).map((l) => '- ' + l).join('\n')
   const srcs = t.refs.map((r) => `${multi ? letter(t, r.i) + ' ' : ''}${r.kind === 'url' ? 'site' : r.kind}${multi ? ' ' + r.w + '%' : ''}`).join(' · ')
   const map = multi && t.blendMap ? blendLine(t) : ''
-  const copy = COPY_KEYS.map((k) => `- ${k}: ${keep.copy?.[k] || `${TODO} ${COPY_HINT[k]}`}`).join('\n')
+  const philo = keep.philosophy || (multi ? '' : philosophy(t).map((l) => '- ' + l).join('\n'))
+  const imagery = imageryLines(t).map((l) => '- ' + l).join('\n')
   const lk = t.look || {}
   const look = [lk.layout && `- Layout: ${lk.layout}`, lk.imagery && `- Imagery: ${lk.imagery}`, lk.components && `- Components: ${lk.components}`, lk.voice && `- Voice: ${lk.voice}`].filter(Boolean).join('\n')
   // Feels, Rules and Avoid start as drafts written from the numbers; the agent checks them against the screenshots
@@ -79,7 +84,7 @@ export function tasteMd(t, name, keep = {}) {
 ${srcs} · captured ${localDate()}
 ${map ? `\nBlend map: ${map}\n` : ''}
 Feels: ${keep.feels || TODO + ' one line, plain words, under 120 characters'}
-${prof.top}
+${philo ? `\n## Philosophy\nWhy it looks the way it does, each with the number that holds it.\n${philo}\n` : ''}${prof.top}
 ## Tokens
 \`\`\`css
 :root {
@@ -87,19 +92,15 @@ ${css}
 }
 \`\`\`
 ${type ? `\n## Type\n| role | face | weight | size/line | tracking |\n|---|---|---|---|---|\n${type}\n\nLoad: \`${fontLink({ ...t, facetVars: null }).split('\n').pop()}\`\n` : keep.load ? `\nLoad: \`${keep.load}\`\n` : ''}${shape ? `\n## Shape and space\n${shape}\n` : ''}${look ? `\n## Look\n${look}\n` : ''}${prof.rest}${motion ? `\n## Motion\n${motion}\n` : ''}
-${t.assets?.lines?.length ? `## Assets
-The sites' own files under assets/ (assets.json lists every one with its role, colours and where it sat): use them in mockups and prototypes, swap them for your own before anything public ships.
-${t.assets.lines.join('\n')}
+${imagery ? `## Imagery
+How the site uses pictures, its logo, icons and motifs.
+${imagery}
 
 ` : ''}## Rules
 ${keep.rules || `- ${TODO} 3 to 6 rules, one line each under 130 characters, each with a number${multi ? '; one per ref at 30% or more saying what it brings' : ''}`}
 
 ## Avoid
 ${keep.avoid || TODO}
-
-## Copy
-Lines in this taste's voice for the board's tiles, about an invented brand, never a source's words, short as the tiles they fill (1,600 characters in all). Lists split with ;.
-${copy}
 `
 }
 
@@ -239,9 +240,8 @@ export function readKeep(md) {
   const ok = (s) => (s && !s.includes(TODO) ? s.trim() : undefined)
   const vars = [...rootFromMd(md).matchAll(/^\s*(--[\w-]+):\s*([^;]+);\s*(?:\/\*\s*(.*?)\s*\*\/)?/gm)].map((m) => [m[1], m[2].trim(), m[3]])
   const load = (md.match(/^Load: `(.+)`$/m) || [])[1]
-  const copy = {}
-  for (const k of COPY_KEYS) { const v = (md.match(new RegExp(`^- ${k}:\\s*(.+)$`, 'm')) || [])[1]; if (v && !v.includes(TODO)) copy[k] = v.trim() }
-  return { feels: ok(feels), rules: ok(rules), avoid: ok(avoid), signature: ok(sig), vars, load, copy }
+  const philosophy = ((md.match(/## Philosophy\n([\s\S]*?)(\n## |\s*$)/) || [])[1] || '').split('\n').filter((l) => /^- /.test(l)).join('\n')
+  return { feels: ok(feels), rules: ok(rules), avoid: ok(avoid), signature: ok(sig), vars, load, philosophy: ok(philosophy) }
 }
 
 export function rootFromMd(md) {
@@ -254,28 +254,38 @@ export function rootFromMd(md) {
 const KEEP_OPEN = '<!-- your pieces: kept when the canvas is rebuilt -->'
 const KEEP_CLOSE = '<!-- end of your pieces -->'
 
+// the board's groups, in reading order: the source and the brief, the philosophy, palette and type, layout, components,
+// motion, imagery, voice, then the signature moves
+const GROUPS = [[/^(source-|brief)/, 1], [/^philosophy-/, 2], [/^(palette|fonts|type)/, 3], [/^(layout-|spacing|grid|outline|surfaces)/, 4], [/^(comp-|controls)/, 5], [/^(motion|moment|scroll|loop)/, 6], [/^img-/, 7], [/^voice/, 8], [/^signature-/, 9]]
+const regroup = (p) => p.replace(/^<template id="([^"]+)"([^>]*?) data-col="\d+"/, (m, id, mid) => { const g = GROUPS.find(([re]) => re.test(id)); return g ? `<template id="${id}"${mid} data-col="${g[1]}"` : m })
+
 export function renderCanvas(dir, t0, name) {
   const md = readFileSync(join(dir, 'taste.md'), 'utf8')
   const t = fromMd(t0, md)
   t.files = filesOf(dir)
   t.capturedAt = (md.match(/(?:captured|estimated) (\d{4}-\d\d-\d\d)/) || [])[1] || ''
-  useCopy(readKeep(md).copy)
+  useCopy(realCopy(t.words, t))
   const old = existsSync(join(dir, 'index.html')) ? readFileSync(join(dir, 'index.html'), 'utf8') : ''
-  const kept = old.includes(KEEP_OPEN) ? old.slice(old.indexOf(KEEP_OPEN) + KEEP_OPEN.length, old.indexOf(KEEP_CLOSE)) : signatureStub(t)
+  // pieces an agent adds by hand survive a rebuild (an old invented Signature stub does not)
+  const kept0 = old.includes(KEEP_OPEN) ? old.slice(old.indexOf(KEEP_OPEN) + KEEP_OPEN.length, old.indexOf(KEEP_CLOSE)) : '\n'
+  const kept = /data-taste-stub|<!--\s*TODO/.test(kept0) ? '\n' : kept0
   const mdLoad = (md.match(/^Load: `(.+)`$/m) || [, ''])[1]
   const fonts = fontLink(t, kept) + (mdLoad && !fontLink(t, kept).includes(mdLoad.match(/href="([^"]+)"/)?.[1]) ? '\n' + mdLoad : '')
   // the board, in reading order: the source and its foundations, the hero and its parts, the components, the application,
   // motion, the system (space, corners, grid, outline), then what makes it recognisable
-  const stub = !existsSync(join(dir, 'proof.html')) || /<body data-taste-stub>\s*<\/body>/.test(readFileSync(join(dir, 'proof.html'), 'utf8'))
-  const pieces = [...sources(t), palette(t), fontsPiece(t), typeScale(t),
-    K.hero(t), K.text(t), K.sectionHead(t), K.cardStats(t), K.cardRow(t),
-    K.cardPhotos(t),
-    controls(t), K.pill(t), K.swatch(t), K.list(t), K.mark(t),
-    ...K.assetTiles(t),
-    K.app(t),
+  // the board is a breakdown of the real site: its philosophy, palette, type, layout, components, motion, imagery, voice and
+  // signature moves, each a real 2x crop with redlines (breakdown.js). A ref with no crops (an image, a video) keeps the
+  // measured tiles alone.
+  const real = breakdownTiles(t, dir, md) || []
+  const has = (p) => real.some((x) => x.includes(`id="${p}`))
+  const pieces = [...sources(t), ...real.filter((x) => /id="philosophy-/.test(x)),
+    has('palette-real') ? real.find((x) => x.includes('id="palette-real"')) : palette(t), fontsPiece(t), typeScale(t),
+    ...real.filter((x) => /id="(type-real|layout-|comp-)/.test(x)),
+    has('comp-buttons') ? null : controls(t),
     ...motionPieces(t),
     K.spacing(t), surfaces(t), K.grid(t), K.outline(t),
-    K.moves(t, md), K.voice(t), brief(t, md, name)].filter(Boolean)
+    ...real.filter((x) => /id="(img-|voice-real|signature-)/.test(x)),
+    has('voice-real') ? null : K.voice(t), brief(t, md, name)].filter(Boolean).map(regroup)
   const data = { name, refs: t.refs, dark: t.dark, film: null, owner: t.owner || null, diff: t.diff || null, shared: t.shared || [], facets: t.facetVars || null }
   const html = `<!doctype html>
 <html lang="en">
@@ -295,7 +305,6 @@ ${rootFromMd(md)}
 <!-- generated from taste.json and taste.md by taste.mjs: edit taste.md, not these -->
 ${pieces.join('\n')}
 ${KEEP_OPEN}${kept}${KEEP_CLOSE}
-${stub ? '' : proofPiece()}
 </body>
 </html>
 `
