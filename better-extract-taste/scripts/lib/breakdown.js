@@ -103,7 +103,7 @@ function shot(C, c, k, marks = [], extra = '') {
   const W = Math.round(c.css[0] * k), H = Math.round(c.css[1] * k)
   const px = (v) => Math.round(v * k * 10) / 10
   const parts = marks.map((m) => {
-    if (m.box) return `<i class="rl-box" style="left:${px(m.box.x)}px;top:${px(m.box.y)}px;width:${px(m.box.w)}px;height:${px(m.box.h)}px"></i>`
+    if (m.box) { const x = Math.max(0, m.box.x), y = Math.max(0, m.box.y), w = Math.min(c.css[0], m.box.x + m.box.w) - x, h = Math.min(c.css[1], m.box.y + m.box.h) - y; return w > 0 && h > 0 ? `<i class="rl-box" style="left:${px(x)}px;top:${px(y)}px;width:${px(w)}px;height:${px(h)}px"></i>` : '' }
     if (m.v) { const [x, y1, y2] = m.v; return `<i class="rl-v" style="left:${px(x)}px;top:${px(y1)}px;height:${px(y2 - y1)}px"></i><b class="rl-t" style="left:${px(x) + 4}px;top:${(px(y1) + px(y2)) / 2 - 7}px">${esc(m.label)}</b>` }
     if (m.h) { const [y, x1, x2] = m.h; return `<i class="rl-h" style="top:${px(y)}px;left:${px(x1)}px;width:${px(x2 - x1)}px"></i><b class="rl-t" style="left:${(px(x1) + px(x2)) / 2}px;top:${px(y) - 15}px;transform:translateX(-50%)">${esc(m.label)}</b>` }
     if (m.tag) return `<b class="rl-t${m.dark ? ' dk' : ''}" style="left:${px(m.tag[0])}px;top:${px(m.tag[1])}px${m.right ? ';transform:translateX(-100%)' : ''}">${esc(m.label)}</b>`
@@ -162,6 +162,7 @@ function cropFor(C, text, used) {
   // an unused crop that fits first, then one already shown elsewhere
   const first = (...ids) => {
     const all = ids.flatMap((id) => (typeof id === 'string' ? L.filter((c) => c.id === id) : L.filter(id)))
+    if (!all.length) all.push(...L.filter((c) => c.kind === 'section' || c.kind === 'type' || c.kind === 'paint'))
     return all.find((c) => !used.has(c.id)) || all[0] || null
   }
   const x = text.toLowerCase()
@@ -177,7 +178,7 @@ function cropFor(C, text, used) {
   if (/motion|hover|scroll|scramble|slide/.test(x)) return first((c) => c.kind === 'section', 'section-1')
   if (/label|caps|eyebrow/.test(x)) return first('label', (c) => c.kind === 'type')
   if (/stat|figure|number/.test(x)) return first('head-4', (c) => c.kind === 'type')
-  return first('section-1', (c) => c.kind === 'section')
+  return first('section-1', (c) => c.kind === 'section', 'h1', (c) => c.kind === 'type', (c) => c.kind === 'paint')
 }
 
 function philosophyTiles(t, C, md) {
@@ -214,7 +215,7 @@ function typeInUse(t, C) {
   if (!L.length) return null
   const items = L.map((c) => {
     const f = c.style?.font || {}, k = fitK(c, 600)
-    return `<div class="st"><span class="k">${esc(c.role || 'text')} · ${esc(f.family || '')} ${f.size}px / ${esc(String(f.lh).replace('px', ''))} · ${f.weight}${f.upper ? ' · caps' : ''}${f.ls && f.ls !== 'normal' && f.ls !== '0px' ? ' · ' + f.ls : ''}${c.two ? ' · two-tone' : ''}</span>${shot(C, c, k, [{ box: c.el }])}</div>`
+    return `<div class="st"><span class="k">${esc(c.role || 'text')} · ${esc(f.family || '')} ${f.size}px / ${Number.isFinite(parseFloat(f.lh)) ? Math.round(parseFloat(f.lh)) : esc(f.lh)} · ${f.weight}${f.upper ? ' · caps' : ''}${f.ls && f.ls !== 'normal' && f.ls !== '0px' ? ' · ' + Math.round(parseFloat(f.ls) * 100) / 100 + 'px' : ''}${c.two ? ' · two-tone' : ''}</span>${shot(C, c, k, [{ box: c.el }])}</div>`
   }).join('')
   const d = L.find((c) => c.role === 'headline')?.style?.font
   return T('type-real', `Type · in use, the site's own lines${d ? `, ${d.size}px ${d.weight} headline` : ''}`, 680, 3, items)

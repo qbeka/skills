@@ -185,6 +185,18 @@ function FIXED(on) {
 }
 
 /** where element i is in the viewport now */
+// anything drawn in a box: a word or a picture at some opacity, inside the viewport box
+function SHOWS(c) {
+  const op = (e) => { let o = 1; for (let x = e; x && x.nodeType === 1; x = x.parentElement) { const cs = getComputedStyle(x); if (cs.visibility === 'hidden' || cs.display === 'none') return 0; o *= +cs.opacity } return o }
+  const inBox = (r) => r.width > 2 && r.height > 2 && r.right > c.x && r.left < c.x + c.width && r.bottom > c.y && r.top < c.y + c.height
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  for (let n = w.nextNode(), k = 0; n && k < 4000; n = w.nextNode(), k++) {
+    if (!n.textContent.trim()) continue
+    const g = document.createRange(); g.selectNodeContents(n)
+    if (inBox(g.getBoundingClientRect()) && op(n.parentElement) > 0.15) return true
+  }
+  return [...document.querySelectorAll('img, video, canvas, svg')].some((m) => inBox(m.getBoundingClientRect()) && op(m) > 0.15 && m.getBoundingClientRect().width > 40)
+}
 // a line of type is cropped by its glyphs too: a headline can draw wider than its box (tight boxes, negative tracking)
 function WHERE([i, text]) {
   const e = window.__tasteCrop[i]; if (!e) return null
@@ -253,6 +265,8 @@ export async function captureCrops(browser, url, dir, sections, log = () => {}) 
         const want = p.kind === 'nav' || p.kind === 'logo' ? 0 : Math.max(0, p.box.y - (p.box.h + 2 * pad < 760 ? 120 : 0))
         await page.evaluate((y) => scrollTo(0, y), want)
         await sleep(p.kind === 'section' ? 450 : 260)
+        // entrances the scroll just started (reveals, staggers) run to their end before the shot, 1.6 s at most
+        await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming?.().iterations !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 1600))])).catch(() => {})
         // pictures and videos in view drawn before the shot (lazy images decode, a video shows a frame, not its blank poster)
         if (p.kind === 'motif' || p.kind === 'picture' || p.kind === 'section') {
           await page.waitForFunction(() => [...document.querySelectorAll('img, video')].filter((m) => { const r = m.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 40 }).every((m) => (m.tagName === 'IMG' ? m.complete && m.naturalWidth > 0 : m.readyState >= 2)), null, { timeout: 3000 }).catch(() => {})
@@ -266,6 +280,8 @@ export async function captureCrops(browser, url, dir, sections, log = () => {}) 
         const x1 = Math.min(1440, Math.ceil(live.x + live.w + pad)), y1 = Math.min(900, Math.ceil(live.y + Math.min(live.h, cap) + pad))
         if (x1 - x0 < 4 || y1 - y0 < 4) continue
         const clip = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }
+        // a section or a line still hidden (a pinned track, a reveal that waits for more scroll) would crop as a blank: skipped
+        if ((p.kind === 'section' || p.kind === 'type' || p.kind === 'card') && !(await page.evaluate(SHOWS, clip).catch(() => true))) { log(`crop ${p.id}: nothing visible yet, skipped`); continue }
         const big = clip.width * clip.height > 260000
         const type = big || p.kind === 'motif' || p.kind === 'picture' ? 'jpeg' : 'png'
         const c = { id: p.id, kind: p.kind, file: await shot(p, p.id, clip, type), css: [clip.width, clip.height], el: { x: Math.round(live.x - x0), y: Math.round(live.y - y0), w: Math.round(live.w), h: Math.round(Math.min(live.h, cap)) }, at: p.box, style: p.style, text: p.text }

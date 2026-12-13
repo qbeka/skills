@@ -78,7 +78,8 @@ async function build(out, caps, weights, name) {
 function ignoreSources(out) {
   const f = join(out, '.gitignore')
   const have = existsSync(f) ? readFileSync(f, 'utf8') : '# the sources are someone else\'s work: kept for comparison, never committed\n'
-  const need = ['capture/', 'check/', 'assets/', 'assets.json'].filter((l) => !have.split('\n').includes(l))
+  // a folder whose note says its capture is kept (our own page, a public-domain picture) keeps it
+  const need = ['capture/', 'check/', 'assets/', 'assets.json'].filter((l) => !have.split('\n').includes(l) && !(l === 'capture/' && /\bis kept\b/.test(have)))
   if (need.length || !existsSync(f)) writeFileSync(f, have.replace(/\n?$/, '\n') + need.join('\n') + (need.length ? '\n' : ''))
 }
 

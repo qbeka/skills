@@ -96,7 +96,7 @@ export function spacing(t) {
   .gap::before { content: ""; position: absolute; left: 50%; top: 2px; bottom: 2px; border-left: 1px solid ${ACC}; }
   .gap span { position: absolute; left: calc(50% + 8px); top: 50%; translate: 0 -50%; ${mono}; }
   .items { display: flex; gap: var(--taste-gap, ${sp.gap || 8}px); }
-  .items i { flex: 1; height: 72px; border-radius: ${CARD_R}; background: ${TILE}; box-shadow: var(--taste-shadow, none); }
+  .items i { flex: 1; height: 72px; box-sizing: border-box; border: 1px solid ${LINE}; border-radius: ${CARD_R}; background: ${TILE}; box-shadow: var(--taste-shadow, none); }
   .note { margin-top: 10px; ${mono}; }
   .ms { grid-column: 1 / -1; }
   .fr { position: relative; height: 36px; border-radius: 4px; background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in oklab, var(--taste-ink) 7%, transparent) 6px 7px); box-shadow: inset 0 0 0 1px ${LINE}; }
@@ -122,7 +122,7 @@ export function grid(t) {
   const frame = (w) => {
     const k = H / 900, fw = Math.round(w.vw * k * 0.62), n = cols(w), gut = Math.max(1, (w.gutter || 16) * k * 0.62)
     const ds = Math.max(5, (w.display || D?.size || 40) * k * 0.62)
-    return `<div class="fr"><div class="sc" style="width:${fw}px"><div class="cols" style="gap:${gut.toFixed(1)}px">${'<i></i>'.repeat(n)}</div><div class="nb">${w.menu ? '<s></s>' : `<em>${'<u></u>'.repeat(Math.min(5, w.links || 4))}</em>`}</div><div class="hd" style="font-size:${ds.toFixed(1)}px">${esc(fit(copy('headline'), 34))}</div></div><div class="cap">${w.vw} · ${n} cols${w.gutter ? ` · ${w.gutter}px gutters` : ''}${w.display ? ` · ${w.display}px headline` : ''}</div></div>`
+    return `<div class="fr"><div class="sc" style="width:${fw}px"><div class="cols" style="gap:${gut.toFixed(1)}px">${'<i></i>'.repeat(n)}</div><div class="nb">${w.menu ? '<s></s>' : `<em>${'<u></u>'.repeat(Math.min(5, w.links || 4))}</em>`}</div><div class="hd" style="font-size:${ds.toFixed(1)}px">${esc(fit(copy('headline'), 22))}</div></div><div class="cap">${w.vw} · ${n} cols${w.gutter ? ` · ${w.gutter}px gutters` : ''}${w.display ? ` · ${w.display}px headline` : ''}</div></div>`
   }
   return tpl('grid', `Grid · ${list.map((w) => `${cols(w)} columns at ${w.vw}`).join(', ')}`, 760, 6, `<style>${BASE}
   .w { padding: 26px 26px 22px; display: flex; gap: 22px; align-items: flex-end; overflow: hidden; }
