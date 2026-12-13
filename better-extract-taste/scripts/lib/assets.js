@@ -39,7 +39,9 @@ export function ASSETS() {
         const ar = R(a)
         const like = sib.filter((c) => Math.abs(R(c).w - ar.w) < ar.w * 0.15 + 2 && Math.abs(R(c).h - ar.h) < ar.h * 0.15 + 2)
         // (a screen-reader name in the cell is not words on it)
-        if (like.length >= 4 && r.h <= 80 && r.w <= 260 && (a.textContent || '').trim().length <= 24) return 'logo wall'
+        // (a screen-reader name in the cell is not words on it, but visible words are: a row of icons over labels is a feature list)
+        const words = [...a.querySelectorAll('*')].some((x) => x.childElementCount === 0 && (x.textContent || '').trim().length > 1 && !x.closest('svg') && R(x).w > 2 && getComputedStyle(x).visibility !== 'hidden' && !/sr-only|visually-hidden/.test(x.className || ''))
+        if (like.length >= 4 && r.h <= 80 && r.w <= 260 && r.w >= r.h * 0.9 && !words && (a.textContent || '').trim().length <= 24) return 'logo wall'
         if (like.length >= 2 && ar.w < vw * 0.6 && ar.w >= 120 && ar.h >= 100) return 'card'
       }
     }
@@ -370,13 +372,15 @@ export async function saveAssets(browser, ctx, found, outline, dir, log = () => 
     const seen = new Set()
     let shapes = 0
     for (const s of found.svgs) {
+      // an svg that draws nothing (a box its CSS paints, an empty frame) is not an asset
+      if (!/<(path|circle|rect|line|polyline|polygon|ellipse|text|image)\b/.test(s.markup)) continue
       const norm = s.markup.replace(/\s(width|height)="[^"]*"/g, '').replace(/style="[^"]*"/g, '')
       if (seen.has(norm)) continue
       seen.add(norm)
       const tiny = s.w <= 48 && s.h <= 48
       // a small mark in two or more vivid colours is a brand's logo (an app, a partner), not a glyph
       const vivid = new Set(svgColours(s.markup).map((h) => parse(h)).filter((c) => c && chroma(c) > 0.08).map((c) => hueName(c))).size
-      const role = s.comp === 'logo' ? 'logo' : s.comp === 'logo wall' ? 'logo' : s.pattern ? 'pattern' : wide(s) || (tiny && vivid >= 2) ? 'logo' : tiny ? 'icon' : (s.paths || 0) >= 40 || s.text ? 'illustration' : 'shape'
+      const role = s.comp === 'logo' ? 'logo' : s.comp === 'logo wall' && s.w >= 16 ? 'logo' : s.pattern ? 'pattern' : wide(s) || (tiny && vivid >= 2) ? 'logo' : tiny ? 'icon' : (s.paths || 0) >= 40 || s.text ? 'illustration' : 'shape'
       if (role === 'icon' && icons.length >= 80) continue
       if ((role === 'shape' || role === 'illustration' || role === 'pattern') && ++shapes > 30) continue
       const e = keep(Buffer.from(s.markup), `${role}-${slug(s.label) || 'svg'}`, { ext: 'svg', role, w: s.w, h: s.h, colours: svgColours(s.markup), alpha: true, ...where(s), desc: `${role}${s.kind === 'clip' ? ' (a clip-path)' : ''}${s.comp && s.comp !== 'hero' ? ' ' + placeOf(s.comp) : ''}${s.label ? `, "${s.label.slice(0, 30)}"` : ''}` })
