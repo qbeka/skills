@@ -490,7 +490,9 @@ function fontsPiece(t) {
     const ws = [...new Set(uses.map((s) => s.weight))].sort()
     const isMono = f.kind === 'mono', it = uses.some((s) => s.italic)
     // the site's own file when it was saved: its Aa beside the swap's
-    const own = (t.files?.assets || []).find((a) => a.role === 'font' && srcs.some((n) => n.toLowerCase() === a.family.toLowerCase()))
+    // (names match loosely: sohne-var is Sohne, Inter Variable is Inter, TWK Lausanne is Lausanne)
+    const key = (n) => n.toLowerCase().replace(/[-_\s]*(var(iable)?|vf)\b/g, '').replace(/[^a-z0-9]/g, '')
+    const own = (t.files?.assets || []).find((a) => a.role === 'font' && srcs.some((n) => { const x = key(n), y = key(a.family); return x === y || (y.length >= 4 && x.endsWith(y)) || (x.length >= 4 && y.endsWith(x)) }))
     return `<div class="f" style="font-family:'${esc(f.swap)}', system-ui${it ? '; font-style: italic' : ''}">
   <div class="aa" style="font-weight:${ws.at(-1)}">Aa${own ? `<em class="own" style="font-family:'src ${esc(own.family)}'" title="${esc(own.family)}, the site's own file">Aa</em>` : ''}</div>
   <div class="meta"><b>${esc(f.swap)}</b><span>${f.kept ? 'open, used as is' : `swap for ${esc(f.source)} (${f.system ? 'a system face' : 'licensed'}) · ${f.system ? 'by name' : f.unmeasured ? 'did not load, by kind' : 'nearest in x-height and width'}`}</span><div class="set">${isMono ? '0123456789 {}[]()=&gt; abcdefghijklm' : 'ABCDEFGHIJKLM abcdefghijklm 0123456789'}</div></div>

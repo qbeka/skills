@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { join, extname } from 'node:path'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { parse, hueName } from './color.js'
+import { parse, hueName, chroma } from './color.js'
 
 const named = (h) => { const c = parse(h); return c ? hueName(c) : '' }
 
@@ -82,7 +82,7 @@ export function ASSETS() {
       if (u) push(abs(u), el, 'css', { repeat: !/no-repeat/.test(cs.backgroundRepeat) && !/cover|contain/.test(cs.backgroundSize), size: cs.backgroundSize })
     }
     const mk = cs.maskImage || cs.webkitMaskImage || ''
-    if (mk.includes('url(')) { const u = mk.match(/url\("?([^")]+)"?\)/)?.[1]; const r = R(el); if (u && r.w >= 6 && r.h >= 6) masks.push({ url: abs(u), ...r, comp: comp(el), color: cs.backgroundColor, opacity: +cs.opacity }) }
+    if (mk.includes('url(')) { const u = mk.match(/url\("?([^")]+)"?\)/)?.[1]; const r = R(el); if (u && !u.startsWith('#') && r.w >= 6 && r.h >= 6) masks.push({ url: abs(u), ...r, comp: comp(el), color: cs.backgroundColor, opacity: +cs.opacity }) }
     const cp = cs.clipPath || ''
     if (/^path\(/.test(cp)) { const r = R(el); if (r.w >= 60 && r.h >= 60) svgs.push({ kind: 'clip', ...r, comp: comp(el), markup: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${r.w} ${r.h}"><path d=${JSON.stringify(cp.slice(cp.indexOf('"') + 1, cp.lastIndexOf('"')))} fill="currentColor"/></svg>` }) }
   }
@@ -209,7 +209,7 @@ export async function READ_PICTURE(dataUrl) {
 const TRACKERS = /doubleclick|google-analytics|googletagmanager|facebook\.(com|net)\/tr|connect\.facebook|pixel|analytics|hotjar|segment\.(io|com)|bat\.bing|linkedin\.com\/px|ads\.|adservice|clarity\.ms|scorecardresearch|quantserve|t\.co\/i|tiktok\.com\/i18n\/pixel/i
 const DEVICE = /\b(iphone|ipad|macbook|imac|watch|airpods|pixel|galaxy|phone|laptop|device|product|hardware|render|headphones?|speaker|camera|console)\b/i
 const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/avif': 'avif', 'image/svg+xml': 'svg', 'image/gif': 'gif', 'image/x-icon': 'ico', 'image/vnd.microsoft.icon': 'ico', 'font/woff2': 'woff2', 'font/woff': 'woff', 'font/ttf': 'ttf', 'font/otf': 'otf', 'application/json': 'json' }
-const slug = (s) => String(s || '').toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32)
+const slug = (s) => String(s || '').toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24).replace(/-$/, '')
 const baseOf = (u) => { try { return decodeURIComponent(new URL(u).pathname.split('/').pop() || '') } catch { return '' } }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -222,6 +222,8 @@ async function fetchOne(ctx, url, referer, cap) {
     if (!r.ok()) return null
     const len = +(r.headers()['content-length'] || 0)
     if (len > cap) return null
+    // a page where a picture should be (a missing file, a url(#id) that meant an element) is not an asset
+    if (/text\/html/.test(r.headers()['content-type'] || '')) return null
     const buf = await r.body()
     return buf.length > cap ? null : { buf, type: (r.headers()['content-type'] || typeOfExt(url)).split(';')[0].trim() }
   } catch { return null }
@@ -279,6 +281,9 @@ export async function saveAssets(browser, ctx, found, outline, dir, log = () => 
   const referer = found.page
   const sections = outline?.sections || []
   const sectionAt = (y) => { const i = sections.findIndex((s) => y >= s.y - 2 && y < s.y + s.h); return i < 0 ? null : i + 1 }
+  // a small mark much wider than tall is a name set as a logo (a customer, a partner), never a glyph
+  const wide = (a) => a.w > a.h * 1.4 && a.h <= 64 && a.h >= 10 && a.w >= 24 && a.w <= 240
+  const placeOf = (c) => ({ logo: 'in the top bar, linking home', 'logo wall': 'in a logo wall', nav: 'in the top bar', button: 'on a button', list: 'in a list' })[c] || 'in the ' + c
   const where = (a) => { const s = sectionAt(a.y + Math.min(a.h, 400) / 2); return { section: s, comp: a.comp || (s === 1 ? 'hero' : '') } }
   const out = [], hashes = new Set()
   let total = 0
@@ -320,8 +325,8 @@ export async function saveAssets(browser, ctx, found, outline, dir, log = () => 
       if (type === 'image/svg+xml') {
         const markup = buf.toString('utf8')
         if (!/<svg/i.test(markup)) continue
-        const role = a.comp === 'logo' || a.comp === 'logo wall' ? 'logo' : a.w <= 64 && a.h <= 64 ? 'icon' : a.repeat ? 'pattern' : 'shape'
-        keep(buf, `${role}-${slug(a.alt || baseOf(a.url)) || 'svg'}`, { ext: 'svg', role, w: a.w, h: a.h, colours: svgColours(markup), alpha: true, ...w0, src: a.url, desc: `${role}${a.comp ? ' in the ' + a.comp : ''}` })
+        const role = a.comp === 'logo' || a.comp === 'logo wall' || wide(a) ? 'logo' : a.w <= 64 && a.h <= 64 ? 'icon' : a.repeat ? 'pattern' : 'shape'
+        keep(buf, `${role}-${slug(a.alt || baseOf(a.url)) || 'svg'}`, { ext: 'svg', role, w: a.w, h: a.h, colours: svgColours(markup), alpha: true, ...w0, src: a.url, desc: `${role}${a.comp ? ' ' + placeOf(a.comp) : ''}` })
         continue
       }
       const pic = await rp.evaluate(READ_PICTURE, `data:${type};base64,${buf.toString('base64')}`).catch(() => null)
@@ -338,7 +343,7 @@ export async function saveAssets(browser, ctx, found, outline, dir, log = () => 
       const e = keep(buf, `${role.replace(' ', '-')}-${slug(a.alt || baseOf(a.url)) || 'img'}`, {
         ext, role, w: pic.w, h: pic.h, shown: a.hidden ? null : [a.w, a.h], at: a.hidden ? null : [a.x, a.y], colours, alpha: pic.alpha >= 0.02, ...w0, src: a.url,
         ...(onPlain && !cut ? { ground: pic.plain.c } : {}),
-        desc: `${role}${cut ? ', a cutout on clear ground' : onPlain ? `, on a plain ${named(pic.plain.c)} ground` : pic.studio && role === 'product render' ? ', on a studio ground' : ''}${names.length ? ', ' + names.slice(0, 3).join(', ') : ''}${a.comp && a.comp !== 'hero' ? ' in the ' + a.comp : w0.section ? ` in section ${w0.section}` : ''}${a.hidden ? ', hidden until picked' : ''}`,
+        desc: `${role}${cut ? ', a cutout on clear ground' : onPlain ? `, on a plain ${named(pic.plain.c)} ground` : pic.studio && role === 'product render' ? ', on a studio ground' : ''}${names.length ? ', ' + names.slice(0, 3).join(', ') : ''}${a.comp && a.comp !== 'hero' ? ' ' + placeOf(a.comp) : w0.section ? ` in section ${w0.section}` : ''}${a.hidden ? ', hidden until picked' : ''}`,
       })
       if (e && role !== 'logo' && role !== 'icon') rasters++
     }
@@ -348,8 +353,8 @@ export async function saveAssets(browser, ctx, found, outline, dir, log = () => 
       if (!g) continue
       const { m, buf, type } = g
       const svg = type === 'image/svg+xml' || /<svg/i.test(buf.slice(0, 300).toString('utf8'))
-      const role = m.comp === 'logo' || m.comp === 'logo wall' || (m.w > m.h * 1.6 && m.h <= 64 && m.w >= 40) ? 'logo' : m.w <= 48 && m.h <= 48 ? 'icon' : 'shape'
-      keep(buf, `${role}-${slug(baseOf(m.url)) || 'mask'}`, { ext: svg ? 'svg' : EXT[type] || 'png', role, w: m.w, h: m.h, colours: [toHex(m.color)].filter(Boolean), alpha: true, ...where(m), src: m.url, mask: true, desc: `${role} drawn as a mask in ${named(toHex(m.color)) || 'one colour'}${m.opacity < 0.95 ? ` at ${Math.round(m.opacity * 100)}%` : ''}${m.comp ? ' in the ' + m.comp : ''}` })
+      const role = m.comp === 'logo' || m.comp === 'logo wall' || wide(m) ? 'logo' : m.w <= 48 && m.h <= 48 ? 'icon' : 'shape'
+      keep(buf, `${role}-${slug(baseOf(m.url)) || 'mask'}`, { ext: svg ? 'svg' : EXT[type] || 'png', role, w: m.w, h: m.h, colours: [toHex(m.color)].filter(Boolean), alpha: true, ...where(m), src: m.url, mask: true, desc: `${role} drawn as a mask in ${named(toHex(m.color)) || 'one colour'}${m.opacity < 0.95 ? ` at ${Math.round(m.opacity * 100)}%` : ''}${m.comp ? ' ' + placeOf(m.comp) : ''}` })
     }
     // inline SVG: the logo, icons, shapes, patterns and illustrations, deduped by their markup
     const icons = []
@@ -369,10 +374,12 @@ export async function saveAssets(browser, ctx, found, outline, dir, log = () => 
       if (seen.has(norm)) continue
       seen.add(norm)
       const tiny = s.w <= 48 && s.h <= 48
-      const role = s.comp === 'logo' ? 'logo' : s.comp === 'logo wall' ? 'logo' : s.pattern ? 'pattern' : tiny ? 'icon' : (s.paths || 0) >= 40 || s.text ? 'illustration' : 'shape'
+      // a small mark in two or more vivid colours is a brand's logo (an app, a partner), not a glyph
+      const vivid = new Set(svgColours(s.markup).map((h) => parse(h)).filter((c) => c && chroma(c) > 0.08).map((c) => hueName(c))).size
+      const role = s.comp === 'logo' ? 'logo' : s.comp === 'logo wall' ? 'logo' : s.pattern ? 'pattern' : wide(s) || (tiny && vivid >= 2) ? 'logo' : tiny ? 'icon' : (s.paths || 0) >= 40 || s.text ? 'illustration' : 'shape'
       if (role === 'icon' && icons.length >= 80) continue
       if ((role === 'shape' || role === 'illustration' || role === 'pattern') && ++shapes > 30) continue
-      const e = keep(Buffer.from(s.markup), `${role}-${slug(s.label) || 'svg'}`, { ext: 'svg', role, w: s.w, h: s.h, colours: svgColours(s.markup), alpha: true, ...where(s), desc: `${role}${s.kind === 'clip' ? ' (a clip-path)' : ''}${s.comp && s.comp !== 'hero' ? ' in the ' + s.comp : ''}${s.label ? `, "${s.label.slice(0, 30)}"` : ''}` })
+      const e = keep(Buffer.from(s.markup), `${role}-${slug(s.label) || 'svg'}`, { ext: 'svg', role, w: s.w, h: s.h, colours: svgColours(s.markup), alpha: true, ...where(s), desc: `${role}${s.kind === 'clip' ? ' (a clip-path)' : ''}${s.comp && s.comp !== 'hero' ? ' ' + placeOf(s.comp) : ''}${s.label ? `, "${s.label.slice(0, 30)}"` : ''}` })
       if (e && role === 'icon') icons.push({ ...e, markup: s.markup })
     }
     // faces declared in sheets the page could not read (another origin): read here

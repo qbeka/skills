@@ -474,7 +474,7 @@ export function mark(t) {
   .tag { background: ${TILE}; display: flex; justify-content: center; gap: 12px; }
   .tag i { width: 34px; height: 34px; border-radius: ${t.shape?.card >= 16 ? '10px' : CARD_R}; background: ${ACC}; color: var(--taste-ground); display: grid; place-items: center; font: 700 15px/1 var(--taste-display, var(--taste-sans)); font-style: normal; letter-spacing: -0.02em; }
   .own { grid-column: 1 / -1; min-height: 96px; display: flex; gap: 14px; justify-content: center; color: var(--taste-ink); border-top: 1px solid ${LINE}; }
-  .own svg, .own img { height: 30px; width: auto; max-width: 220px; }
+  .own svg, .own img { height: ${logo && logo.w && logo.h && logo.w / logo.h < 2 ? 44 : 30}px; width: auto; max-width: 220px; }
   .own span { font: 400 11px/1.2 var(--taste-sans); color: ${SOFT}; }
   .tag b { font: 500 ${Math.min(16, Math.floor(160 / (name.length * 0.58)))}px/1.2 var(--taste-sans); color: var(--taste-ink); white-space: nowrap; }
 </style>
@@ -683,19 +683,28 @@ const files = (t, role, pred = () => true) => (t.files?.assets || []).filter((a)
 const fileUrl = (a) => `assets/${encodeURI(a.file)}`
 const area = (a) => (a.shown ? a.shown[0] * a.shown[1] : (a.w || 0) * (a.h || 0))
 /** an SVG of one colour takes the tile's colour; a multi-colour one keeps its own */
+const colsOf = (m) => new Set([...m.matchAll(/(?:fill|stroke)="(#[0-9a-f]{3,8}|rgba?\([^)]+\))"/gi)].map((x) => x[1].replace(/\s/g, '')).filter((c) => !/rgba\(0,0,0,0\)/.test(c)))
 export function iconSvg(a, cls = 'ri') {
   if (!a?.markup) return ''
-  const cols = new Set([...a.markup.matchAll(/(?:fill|stroke)="(#[0-9a-f]{3,8}|rgba?\([^)]+\))"/gi)].map((m) => m[1].replace(/\s/g, '')).filter((c) => !/rgba\(0,0,0,0\)/.test(c)))
-  let m = a.markup.replace(/<svg\b/, `<svg class="${cls}" aria-hidden="true" focusable="false"`).replace(/\s(width|height)="[^"]*"/g, '').replace(/\sstyle="[^"]*"/, '')
+  const cols = colsOf(a.markup)
+  // ids made unique per file: two files' clip0 in one tile would clip each other away
+  const ns = 'a' + (a.file || '').replace(/\W/g, '').slice(-8) + '-'
+  let m = a.markup.replace(/\bid="([^"]+)"/g, (x, id) => `id="${ns}${id}"`).replace(/url\(\s*['"]?#([^)'"]+)['"]?\s*\)/g, (x, id) => `url(#${ns}${id})`).replace(/(xlink:)?href="#([^"]+)"/g, (x, k, id) => `${k || ''}href="#${ns}${id}"`)
+  // a clip that is one plain rect is the export's frame: dropped (a url(#) clip inside a shadow root can hide the whole mark)
+  for (const c of m.matchAll(/<clipPath id="([^"]+)"[^>]*>\s*<rect\b[^>]*\/>\s*<\/clipPath>/g)) m = m.replace(new RegExp(`\\sclip-path="url\\(#${c[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\)"`, 'g'), '')
+  m = m.replace(/<svg\b/, `<svg class="${cls}" aria-hidden="true" focusable="false"`).replace(/\s(width|height)="[^"]*"/g, '').replace(/\sstyle="[^"]*"/, '')
   if (cols.size <= 1) m = m.replace(/(fill|stroke)="(#[0-9a-f]{3,8}|rgba?\([^)]+\))"/gi, (x, k, c) => (/rgba\(0, 0, 0, 0\)/.test(c) ? x : `${k}="currentColor"`))
+  // a many-colour file keeps its colours, as rgb() (a hex on the board is read as a token)
+  else m = m.replace(/(fill|stroke|stop-color)="(#[0-9a-f]{3,8})"/gi, (x, k, c) => `${k}="${rgbOf(c)}"`)
   return m
 }
 /** the site's icon that best fits a job: an arrow for links and buttons, a check for lists */
 export function realIcon(t, job) {
-  const icons = files(t, 'icon', (a) => a.markup)
+  // one-colour icons only (they take the tile's ink; a brand's many-colour mark is not a glyph), named for the job by whole word
+  const icons = files(t, 'icon', (a) => a.markup && colsOf(a.markup).size <= 1)
   if (!icons.length) return null
-  const want = job === 'arrow' ? /arrow|chevron|next|right|forward|go|more|caret|learn/i : job === 'check' ? /check|tick|done|success|included/i : /./
-  return icons.find((a) => want.test(a.file + ' ' + (a.desc || ''))) || (job === 'check' ? null : null)
+  const want = job === 'arrow' ? /(^|[^a-z])(arrow|chevron|next|right|forward|caret)([^a-z]|$)/i : job === 'check' ? /(^|[^a-z])(check|checkmark|tick|done|success)([^a-z]|$)/i : /./
+  return icons.find((a) => want.test(a.file.replace(/-[0-9a-f]{8}\.svg$/, '') + ' ' + (a.desc || ''))) || null
 }
 /** the hero's own picture: the biggest product render, photo or illustration in the first two sections */
 export function heroPicture(t) {
@@ -783,13 +792,20 @@ export function assetTiles(t) {
   if (renders.length) out.push(gallery('asset-renders', `Product renders · ${renders.length} ${renders.some((a) => /cutout/.test(a.desc)) ? 'cutouts and shots' : 'shots'}, the site's own, reference only`, renders, 'contain'))
   const photos = files(t, ['photo', 'texture', 'illustration']).sort((a, b) => area(b) - area(a)).slice(0, 9)
   if (photos.length) out.push(gallery('asset-photos', `Photos · ${photos.length} of the site's own pictures, ${[...new Set(photos.flatMap((a) => (a.desc || '').split(', ').slice(1, 3)).filter((w) => /^[a-z ]+$/.test(w)))].slice(0, 3).join(', ') || 'as shown'}, reference only`, photos, 'cover'))
-  const shapes = files(t, ['shape', 'pattern', 'logo'], (a) => a.markup || /\.(png|webp|avif)$/.test(a.file)).slice(0, 12)
-  if (shapes.length) out.push(tpl('asset-shapes', `Shapes · ${shapes.length} of the site's own marks, shapes and patterns, reference only`, 560, 1, `<style>${BASE}
-  .g { padding: 22px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; color: var(--taste-ink); }
-  .g div { aspect-ratio: 4 / 3; display: grid; place-items: center; padding: 14px; border-radius: ${CTL_R}; background: ${TILE}; }
-  .g svg, .g img { max-width: 100%; max-height: 100%; width: auto; height: 100%; }
+  const box = (id, name, list, cols) => tpl(id, name, 560, 1, `<style>${BASE}
+  .g { padding: 22px; display: grid; grid-template-columns: repeat(${cols}, 1fr); gap: 8px; color: var(--taste-ink); }
+  .g div { aspect-ratio: 4 / 3; min-width: 0; overflow: hidden; display: grid; place-items: center; padding: 14px; border-radius: ${CTL_R}; background: ${TILE}; }
+  .g svg { width: 100%; height: 100%; }
+  .g img { max-width: 100%; max-height: 100%; object-fit: contain; }
 </style>
-<div class="g">${shapes.map((a) => `<div>${a.markup ? iconSvg(a, 'sh') : `<img src="${fileUrl(a)}" alt="" loading="lazy">`}</div>`).join('')}</div>`))
+<div class="g">${list.map((a) => `<div>${a.markup ? iconSvg(a, 'sh') : `<img src="${fileUrl(a)}" alt="" loading="lazy">`}</div>`).join('')}</div>`)
+  const shapes = files(t, ['shape', 'pattern'], (a) => a.markup || /\.(png|webp|avif)$/.test(a.file)).slice(0, 12)
+  if (shapes.length) out.push(box('asset-shapes', `Shapes · ${shapes.length} of the site's own shapes and patterns, reference only`, shapes, 4))
+  // the other names' marks the page shows (customers, partners, apps); the site's own logo is in Mark
+  // (one per name: a mark shown twice, dark and light, is one mark)
+  const named = new Set()
+  const wall = files(t, 'logo', (a) => a.comp !== 'logo' && a.comp !== 'nav' && (a.markup || /\.(png|webp|avif|svg)$/.test(a.file))).filter((a) => { const n = a.file.replace(/^logo-|-[0-9a-f]{8}\.\w+$/g, ''); return n === 'svg' || n === 'mask' || (named.has(n) ? false : named.add(n)) }).slice(0, 12)
+  if (wall.length >= 3) out.push(box('asset-logos', `Logos · ${wall.length} of the customer and partner marks the page shows, reference only`, wall, 4))
   return out
 }
 function gallery(id, name, list, fitMode) {
