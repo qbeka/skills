@@ -6,12 +6,12 @@ import { philosophySection, signatureSection, profileSections } from './sections
 import { mountPanel, type Tunable } from './panel'
 
 type Taste = ReturnType<typeof parseTaste>
-type Loaded = { dir: string; md: string; json: any; from: string; canvas: boolean; proof: boolean }
+type Loaded = { dir: string; md: string; json: any; from: string; canvas: boolean; proof: boolean; title?: string; shown?: string }
 
 // tastes that ship with the repo: a click shows their report at once, no capture needed. The page opens on the first,
 // the one with every crop committed (a third-party example hides the tiles whose crops are not here)
 const PICKS = [
-  { dir: '/tidepool/', label: 'tidepool (our demo page)' },
+  { dir: '/tidepool/', label: 'tidepool (our demo page)', title: 'Tidepool', from: 'our demo page' },
   { dir: '/linear/', label: 'linear.app' },
   { dir: '/emilkowal-ski/', label: 'emilkowal.ski' },
   { dir: '/teenage-engineering/', label: 'teenage.engineering' },
@@ -107,7 +107,8 @@ async function open(dir: string, push = false, scroll = true) {
   const from = refs.map((r) => hostOf(r.ref) + (refs.length > 1 ? ` ${r.w}%` : '')).join(' + ')
   const [canvas, proof] = await Promise.all([head('index.html'), head('proof.html')])
   status.hidden = true
-  current = { dir, md, json, from, canvas, proof }
+  const pick = PICKS.find((p) => p.dir === dir) as { title?: string; from?: string } | undefined
+  current = { dir, md, json, from, canvas, proof, title: pick?.title, shown: pick?.from }
   base = md
   file = 'SKILL.md'
   const tn = tunables(md)
@@ -183,8 +184,8 @@ function draw(md: string) {
   report.innerHTML = `
   <header class="r-head">
     <div>
-      <h1>${esc(t.name)}</h1>
-      <p class="r-from">${esc(current.from)}${current.canvas ? ` · <a href="${current.dir}index.html">canvas</a>` : ''}${current.proof ? ` · <a href="${current.dir}proof.html">proof</a>` : ''}</p>
+      <h1>${esc(current.title || t.name)}</h1>
+      <p class="r-from">${esc(current.shown || current.from)}${current.canvas ? ` · <a href="${current.dir}index.html">canvas</a>` : ''}${current.proof ? ` · <a href="${current.dir}proof.html">proof</a>` : ''}</p>
       ${t.feels ? `<p class="r-feels">${esc(t.feels)}</p>` : ''}
     </div>
     ${shot ? `<img class="r-shot" src="${shot}" alt="" onerror="this.remove()">` : ''}
@@ -229,8 +230,9 @@ function draw(md: string) {
     <pre class="code"><code>${esc(files['SKILL.md'])}</code></pre>
   </section>`
   report.dataset.theme = dark ? 'dark' : 'light'
-  board.querySelector('.b-name')!.textContent = t.name
-  board.querySelector('.b-from')!.textContent = current.from
+  // a board is titled by the site it breaks down
+  board.querySelector('.b-name')!.textContent = current.title || t.name
+  board.querySelector('.b-from')!.textContent = current.shown || current.from
   pushBoard(t)
   report.querySelectorAll<HTMLElement>('[data-tune]').forEach((el) => el.addEventListener('click', (e) => { e.stopPropagation(); panel.focus(el.dataset.tune!) }))
   preview(t)

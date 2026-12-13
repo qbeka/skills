@@ -2,7 +2,7 @@
 
 Drop a URL, get a breakdown of that site's design back: the philosophy behind it and the measured system, as a skill your agent can design from in its spirit. It measures colour roles and their share of the page, type scale and faces (licensed ones swapped for the nearest open face), layout at 390, 768 and 1440px, a page outline (the top bar and each section: what paints it, how the words sit, its actions, cards and pictures), components and their states, corners, shadows, imagery, voice, accessibility and drafted signature moves. Motion is measured, not guessed: easing curves and springs, smooth-scroll lerp, intro curtains (split ones too), text scrambles, hover effects, cursor followers and image trails, blend modes, marquees and page transitions, each exact when the page's own animations give it and fitted from frames otherwise. It writes a `SKILL.md`, tokens as CSS variables (motion as `--taste-*` durations and curves), a Tailwind config and W3C JSON with springs, plus a board that breaks the real site down in annotated 2x crops: philosophy, palette, type, layout, components in every state, motion, imagery, voice and signature moves.
 
-![The harbour light board: philosophy, palette, type, layout, components and motion, each a 2x crop of the Tidepool demo page with redlines](assets/canvas.png)
+![The Tidepool board: philosophy, palette, type, layout, components and motion, each a 2x crop of the Tidepool demo page with redlines](assets/canvas.png)
 
 ## Install
 
