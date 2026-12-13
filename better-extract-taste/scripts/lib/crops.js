@@ -77,6 +77,8 @@ export function CROP_PLAN(sections) {
   const btns = [...document.querySelectorAll('a, button, [role=button], input[type=submit]')].filter((e) => {
     if (!shown(e)) return false
     const r = R(e), cs = getComputedStyle(e), t = txt(e) || e.value || ''
+    // (a region or language picker is the site's plumbing, not its buttons)
+    if (/\((english|français|deutsch|español)\)|^(english|français|deutsch|español)$|country|region|language|cookie/i.test(t) || e.closest('[class*=locale i], [class*=geo i], [id*=locale i], [class*=cookie i], [id*=consent i]')) return false
     return r.h >= 26 && r.h <= 72 && r.w >= 44 && r.w <= 360 && t.length >= 2 && t.length <= 32 && (solid(cs.backgroundColor) || (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none'))
   })
   const looks = new Map()
@@ -183,7 +185,14 @@ function FIXED(on) {
 }
 
 /** where element i is in the viewport now */
-function WHERE(i) { const e = window.__tasteCrop[i]; if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height } }
+// a line of type is cropped by its glyphs too: a headline can draw wider than its box (tight boxes, negative tracking)
+function WHERE([i, text]) {
+  const e = window.__tasteCrop[i]; if (!e) return null
+  const r = e.getBoundingClientRect()
+  let x0 = r.left, y0 = r.top, x1 = r.right, y1 = r.bottom
+  if (text) { const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(); if (q.width) { x0 = Math.min(x0, q.left); y0 = Math.min(y0, q.top); x1 = Math.max(x1, q.right); y1 = Math.max(y1, q.bottom) } }
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
+}
 
 /**
  * load url in a 2x context, plan the crops and take them; writes <dir>/crops/*.png|jpg and returns { crops, words }
@@ -250,7 +259,7 @@ export async function captureCrops(browser, url, dir, sections, log = () => {}) 
           await page.evaluate(() => Promise.all([...document.querySelectorAll('video')].filter((v) => { const r = v.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight }).map((v) => { v.muted = true; return v.play?.().catch(() => {}) }))).catch(() => {})
           await sleep(p.kind === 'section' ? 200 : 700)
         }
-        const live = p.i != null ? await page.evaluate(WHERE, p.i) : { x: p.box.x, y: p.box.y - (await page.evaluate(() => scrollY)), w: p.box.w, h: p.box.h }
+        const live = p.i != null ? await page.evaluate(WHERE, [p.i, p.kind === 'type']) : { x: p.box.x, y: p.box.y - (await page.evaluate(() => scrollY)), w: p.box.w, h: p.box.h }
         if (!live || live.w < 2 || live.h < 2) continue
         const cap = p.kind === 'footer' ? 700 : p.kind === 'section' ? 900 : 860
         const x0 = Math.max(0, Math.floor(live.x - pad)), y0 = Math.max(0, Math.floor(live.y - pad))

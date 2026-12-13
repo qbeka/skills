@@ -113,7 +113,7 @@ function shot(C, c, k, marks = [], extra = '') {
 }
 const RL_CSS = `
   .rl { position: relative; flex: none; }
-  .rl img { display: block; width: 100%; height: 100%; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+  .rl img { display: block; width: 100%; height: 100%; border-radius: 2px; box-shadow: 0 0 0 1px color-mix(in oklab, var(--taste-ink) 12%, transparent); }
   .rl i, .rl b { position: absolute; pointer-events: none; }
   .rl-box { border: 1px dashed ${ANNOT}; box-sizing: border-box; opacity: .7; }
   .rl-v { width: 0; border-left: 1px solid ${ANNOT}; }
@@ -125,16 +125,17 @@ const RL_CSS = `
   .rl-t { font: 500 10px/14px ${MONO}; color: ${ANNOT}; background: #fff; padding: 0 4px; border-radius: 2px; white-space: nowrap; box-shadow: 0 0 0 1px ${ANNOT}33; }
   .rl-t.dk { background: #111; }
   /* a crop that is not on disk (a shipped example: captures of someone else's site are never committed) */
-  .rl.gone { background: repeating-linear-gradient(135deg, #f6f6f6 0 6px, #fff 6px 12px); box-shadow: inset 0 0 0 1px #e6e6e6; max-height: 120px; }
+  .rl.gone { background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--taste-ink) 5%, transparent) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--taste-ink) 12%, transparent); max-height: 120px; }
   .rl.gone > * { display: none; }
-  .rl.gone::after { content: "crop on the capturing machine only"; position: absolute; left: 10px; top: 8px; font: 500 10px/14px ${MONO}; color: #999; }`
+  .rl.gone::after { content: "crop on the capturing machine only"; position: absolute; left: 10px; top: 8px; font: 500 10px/14px ${MONO}; color: var(--taste-ink-soft, var(--taste-ink)); }`
 
+const radiusLabel = (r, h) => (r >= h / 2 - 0.5 ? 'pill' : `r ${r}`)
 /** the redlines a component crop gets: its height, corner radius, inside padding, and its type */
 function compMarks(c, opts = {}) {
   const e = c.el, s = c.style || {}
   const m = [{ box: e }]
   m.push({ v: [e.x + e.w + 6, e.y, e.y + e.h], label: `${Math.round(c.at.h)}` })
-  if (s.radius) m.push({ tag: [e.x, e.y - 16], label: `r ${s.radius}` })
+  if (s.radius) m.push({ tag: [e.x, e.y - 16], label: radiusLabel(s.radius, c.at.h) })
   const pl = s.pad?.[3]
   if (pl >= 6 && !opts.noPad) m.push({ h: [e.y + e.h + 8, e.x, e.x + pl], label: `${pl}` })
   if (opts.font && s.font) m.push({ tag: [e.x + e.w, e.y + e.h + 8], right: true, label: `${s.font.size} · ${s.font.weight}` })
@@ -144,12 +145,12 @@ function compMarks(c, opts = {}) {
 /* ---------- tiles ---------- */
 
 const T = (id, name, w, col, body) => tpl(id, name, w, col, `<style>${BASE}${RL_CSS}
-  :host { background: #fff; color: #111; }
+  :host { background: var(--taste-ground); color: var(--taste-ink); }
   .w { padding: 22px; display: grid; gap: 14px; }
-  .k { font: 500 10px/14px ${MONO}; color: #8a8a8a; letter-spacing: .02em; text-transform: uppercase; }
+  .k { font: 500 10px/14px ${MONO}; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .8; letter-spacing: .02em; text-transform: uppercase; }
   .row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
   .st { display: grid; gap: 6px; justify-items: start; }
-  .note { font: 400 12px/1.45 Inter, system-ui, sans-serif; color: #555; max-width: 60ch; }
+  .note { font: 400 12px/1.45 Inter, system-ui, sans-serif; color: var(--taste-ink-soft, var(--taste-ink)); max-width: 60ch; }
 </style>
 <div class="w">${body}</div>`)
 
@@ -201,10 +202,10 @@ function paletteTile(t, C) {
   }).join('')
   const acc = role(t, 'accent')
   return T('palette-real', `Palette · ${t.palette.length} colours${acc ? `, ${hueOf(acc.hex)} on ${pct(acc.share)}%` : ', no accent'}, each where the site paints it`, 760, 3, `<style>
-  .pr { display: grid; grid-template-columns: 44px 210px 1fr; gap: 14px; align-items: center; padding: 8px 0; border-top: 1px solid #eee; }
+  .pr { display: grid; grid-template-columns: 44px 210px 1fr; gap: 14px; align-items: center; padding: 8px 0; border-top: 1px solid color-mix(in oklab, var(--taste-ink) 10%, transparent); }
   .sw { width: 44px; height: 44px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
   .pm b { display: block; font: 500 12px/16px ${MONO}; }
-  .pm span { font: 400 11px/15px Inter, system-ui, sans-serif; color: #777; }
+  .pm span { font: 400 11px/15px Inter, system-ui, sans-serif; color: var(--taste-ink-soft, var(--taste-ink)); }
 </style>${rows}`)
 }
 
@@ -268,7 +269,7 @@ function buttonsTile(t, C) {
     const k = Math.min(1.4, 220 / c.css[0])
     const st = c.states || {}
     const cell = (file, label, marks) => `<div class="st"><span class="k">${label}</span>${shot(C, { ...c, file }, k, marks)}</div>`
-    return `<div class="row">${cell(c.file, 'rest', compMarks(c, { font: true }))}${st.hover ? cell(st.hover, 'hover', []) : ''}${st.press ? cell(st.press, 'press', []) : ''}${st.focus ? cell(st.focus, 'focus', []) : ''}</div><div class="k">"${esc(c.text)}" · ${esc(c.look)} ${esc(hexOf(c.style?.bg || ''))} · ${c.at.h}px · r ${c.style?.radius} · ${c.style?.pad?.[1]}px sides${c.style?.shadow ? ' · shadow' : ''}</div>`
+    return `<div class="row">${cell(c.file, 'rest', compMarks(c, { font: true }))}${st.hover ? cell(st.hover, 'hover', []) : ''}${st.press ? cell(st.press, 'press', []) : ''}${st.focus ? cell(st.focus, 'focus', []) : ''}</div><div class="k">"${esc(c.text)}" · ${esc(c.look)} ${esc(hexOf(c.style?.bg || ''))} · ${c.at.h}px · ${radiusLabel(c.style?.radius || 0, c.at.h)} · ${c.style?.pad?.[1]}px sides${c.style?.shadow ? ' · shadow' : ''}</div>`
   }).join('')
   const first = B[0]
   return T('comp-buttons', `Button · ${B.length} looks, "${first.text}" first, rest, hover, press and focus captured live`, 1100, 5, rows)
@@ -330,9 +331,9 @@ function voiceTile(t, C) {
   const two = (W.heads || []).filter((h) => h.two).length + (h1two ? 1 : 0)
   const pattern = [`${avg} words a headline`, `${period} of ${heads.length} end with a full stop`, caseOf >= heads.length / 2 ? 'sentence case' : 'title case', two && `${two} two-part`].filter(Boolean).join(', ')
   return T('voice-real', `Voice · ${pattern}`, 680, 7, `<style>
-  .vl { display: grid; grid-template-columns: 80px 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid #eee; }
-  .vl q { quotes: none; font: 500 15px/1.35 Inter, system-ui, sans-serif; color: #111; }
-  .vl q em { font-style: normal; color: #888; }
+  .vl { display: grid; grid-template-columns: 80px 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid color-mix(in oklab, var(--taste-ink) 10%, transparent); }
+  .vl q { quotes: none; font: 500 15px/1.35 var(--taste-sans), system-ui, sans-serif; color: var(--taste-ink); }
+  .vl q em { font-style: normal; color: var(--taste-ink-soft, var(--taste-ink)); opacity: .75; }
 </style>${lines.map(([k, v, two]) => `<div class="vl"><span class="k">${esc(k)}</span><q>${two && v.includes(two.second) ? `${esc(v.replace(two.second, '').trim())} <em>${esc(two.second)}</em>` : esc(v)}</q></div>`).join('')}`)
 }
 

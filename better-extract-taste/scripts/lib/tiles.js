@@ -122,7 +122,7 @@ export function grid(t) {
   const frame = (w) => {
     const k = H / 900, fw = Math.round(w.vw * k * 0.62), n = cols(w), gut = Math.max(1, (w.gutter || 16) * k * 0.62)
     const ds = Math.max(5, (w.display || D?.size || 40) * k * 0.62)
-    return `<div class="fr"><div class="sc" style="width:${fw}px"><div class="cols" style="gap:${gut.toFixed(1)}px">${'<i></i>'.repeat(n)}</div><div class="nb">${w.menu ? '<s></s>' : `<em>${'<u></u>'.repeat(Math.min(5, w.links || 4))}</em>`}</div><div class="hd" style="font-size:${ds.toFixed(1)}px">${esc(copy('headline'))}</div></div><div class="cap">${w.vw} · ${n} cols${w.gutter ? ` · ${w.gutter}px gutters` : ''}${w.display ? ` · ${w.display}px headline` : ''}</div></div>`
+    return `<div class="fr"><div class="sc" style="width:${fw}px"><div class="cols" style="gap:${gut.toFixed(1)}px">${'<i></i>'.repeat(n)}</div><div class="nb">${w.menu ? '<s></s>' : `<em>${'<u></u>'.repeat(Math.min(5, w.links || 4))}</em>`}</div><div class="hd" style="font-size:${ds.toFixed(1)}px">${esc(fit(copy('headline'), 34))}</div></div><div class="cap">${w.vw} · ${n} cols${w.gutter ? ` · ${w.gutter}px gutters` : ''}${w.display ? ` · ${w.display}px headline` : ''}</div></div>`
   }
   return tpl('grid', `Grid · ${list.map((w) => `${cols(w)} columns at ${w.vw}`).join(', ')}`, 760, 6, `<style>${BASE}
   .w { padding: 26px 26px 22px; display: flex; gap: 22px; align-items: flex-end; overflow: hidden; }
@@ -133,7 +133,7 @@ export function grid(t) {
   .nb { position: absolute; left: 6%; right: 6%; top: 6px; display: flex; justify-content: flex-end; }
   .nb s { width: 10px; height: 6px; border-top: 1.5px solid var(--taste-ink); border-bottom: 1.5px solid var(--taste-ink); }
   .nb em { display: flex; gap: 4px; } .nb u { width: 9px; height: 3px; border-radius: 2px; background: color-mix(in oklab, var(--taste-ink) 35%, transparent); }
-  .hd { position: absolute; left: 6%; right: 6%; top: 26%; color: var(--taste-ink); ${D ? `font-family: '${t.fonts[D.fam]?.swap || 'inherit'}', var(--taste-sans); font-weight: ${D.weight}; letter-spacing: ${D.ls}em;` : ''} line-height: 1.05; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; }
+  .hd { position: absolute; left: 6%; right: 6%; top: 26%; color: var(--taste-ink); ${D ? `font-family: '${t.fonts[D.fam]?.swap || 'inherit'}', var(--taste-sans); font-weight: ${D.weight}; letter-spacing: ${D.ls}em;` : ''} line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; }
   .cap { font: 400 11px/1.3 var(--taste-sans); color: ${SOFT}; }
   .bp { margin: 0 26px 22px; font: 400 11px/1.3 var(--taste-mono, ui-monospace, monospace); color: ${SOFT}; }
 </style>
