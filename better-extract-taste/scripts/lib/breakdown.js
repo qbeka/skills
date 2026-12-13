@@ -109,7 +109,7 @@ function shot(C, c, k, marks = [], extra = '') {
     if (m.tag) return `<b class="rl-t${m.dark ? ' dk' : ''}" style="left:${px(m.tag[0])}px;top:${px(m.tag[1])}px${m.right ? ';transform:translateX(-100%)' : ''}">${esc(m.label)}</b>`
     return ''
   }).join('')
-  return `<div class="rl" style="width:${W}px;height:${H}px"${extra}><img src="${C.base}${esc(c.file)}" width="${W}" height="${H}" alt="" loading="lazy" decoding="async">${parts}</div>`
+  return `<div class="rl" style="width:${W}px;height:${H}px"${extra}><img src="${C.base}${esc(c.file)}" width="${W}" height="${H}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('gone')">${parts}</div>`
 }
 const RL_CSS = `
   .rl { position: relative; flex: none; }
@@ -123,7 +123,11 @@ const RL_CSS = `
   .rl-h::before, .rl-h::after { content: ""; position: absolute; top: -4px; height: 7px; border-left: 1px solid ${ANNOT}; }
   .rl-h::before { left: 0; } .rl-h::after { right: 0; }
   .rl-t { font: 500 10px/14px ${MONO}; color: ${ANNOT}; background: #fff; padding: 0 4px; border-radius: 2px; white-space: nowrap; box-shadow: 0 0 0 1px ${ANNOT}33; }
-  .rl-t.dk { background: #111; }`
+  .rl-t.dk { background: #111; }
+  /* a crop that is not on disk (a shipped example: captures of someone else's site are never committed) */
+  .rl.gone { background: repeating-linear-gradient(135deg, #f6f6f6 0 6px, #fff 6px 12px); box-shadow: inset 0 0 0 1px #e6e6e6; max-height: 120px; }
+  .rl.gone > * { display: none; }
+  .rl.gone::after { content: "crop on the capturing machine only"; position: absolute; left: 10px; top: 8px; font: 500 10px/14px ${MONO}; color: #999; }`
 
 /** the redlines a component crop gets: its height, corner radius, inside padding, and its type */
 function compMarks(c, opts = {}) {
@@ -235,7 +239,7 @@ function layoutTile(t, C, dir) {
   .pg i, .pg b { position: absolute; pointer-events: none; }
   .col { top: 0; bottom: 0; border-left: 1px solid ${ANNOT}aa; border-right: 1px solid ${ANNOT}aa; background: ${ANNOT}0d; }
   .sec { left: -8px; right: -8px; border-top: 1px dashed ${ANNOT}; }
-</style><div class="pg">${pages.map((p) => `<img src="capture/${r.slug}/${p}" alt="" loading="lazy">`).join('')}${lines}</div>`)
+</style><div class="pg">${pages.map((p) => `<img src="capture/${r.slug}/${p}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`).join('')}${lines}</div>`)
 }
 
 function sectionTile(t, C) {

@@ -25,6 +25,22 @@ const swatch = (c: string) => { const [h, a] = c.split(' at '); return `<i class
 const withSw = (s: string) => esc(s).replace(/#[0-9a-f]{6}\b(?: at \d+%)?/gi, (m) => `<span class="pf-c">${swatch(m)}${m}</span>`)
 const row = (k: string, v: string | undefined, extra = '') => (v ? `<div class="pf-row"><dt>${esc(k)}</dt><dd>${withSw(v)}${extra}</dd></div>` : '')
 
+/** the design philosophy: why the site looks the way it does, each with its number */
+export function philosophySection(md: string) {
+  const lines = sec(md, 'Philosophy').split('\n').filter((l) => /^- /.test(l) && !/TODO/.test(l)).map((l) => l.slice(2))
+  if (!lines.length) return ''
+  return `<section class="r-sec pf"><h2>philosophy</h2>
+    <ol class="pf-moves">${lines.map((m, i) => `<li><span>${String(i + 1).padStart(2, '0')}</span><p>${withSw(m)}</p></li>`).join('')}</ol></section>`
+}
+
+/** how the site uses its pictures, logo, icons and motifs */
+function imagery(md: string) {
+  const lines = sec(md, 'Imagery').split('\n').filter((l) => /^- /.test(l)).map((l) => l.slice(2))
+  if (!lines.length) return ''
+  const b = Object.fromEntries(lines.map((l) => { const i = l.indexOf(': '); return i > 0 ? [l.slice(0, i), l.slice(i + 2)] : [l, ''] }))
+  return `<section class="r-sec pf"><h2>imagery</h2><dl class="pf-dl">${Object.entries(b).map(([k, v]) => row(k.toLowerCase(), v as string)).join('')}</dl></section>`
+}
+
 export function signatureSection(md: string) {
   const body = sec(md, 'Signature moves')
   const moves = body.split('\n').filter((l) => /^\d+\.\s/.test(l)).map((l) => l.replace(/^\d+\.\s*/, ''))
@@ -36,7 +52,7 @@ export function signatureSection(md: string) {
 
 /** shots: the folder of the capture's pictures (w390.jpg, w768.jpg, source.png), or '' when there is none */
 export function profileSections(md: string, shots = '') {
-  return [typeDetail(md), colourRoles(md), layout(md, shots), components(md), voice(md), access(md)].join('')
+  return [typeDetail(md), colourRoles(md), layout(md, shots), components(md), imagery(md), voice(md), access(md)].join('')
 }
 
 function typeDetail(md: string) {

@@ -2,7 +2,7 @@ import { parseTaste, exportsOf } from '../../scripts/lib/export.js'
 import { zipBytes, tasteFolder } from '../../scripts/lib/zip.js'
 import pkg from '../../package.json'
 import { motionPreviews, wireMotion } from './motion'
-import { signatureSection, profileSections } from './sections'
+import { philosophySection, signatureSection, profileSections } from './sections'
 import { mountPanel, type Tunable } from './panel'
 
 type Taste = ReturnType<typeof parseTaste>
@@ -189,6 +189,8 @@ function draw(md: string) {
     ${shot ? `<img class="r-shot" src="${shot}" alt="" onerror="this.remove()">` : ''}
   </header>
 
+  ${philosophySection(md)}
+
   ${signatureSection(md)}
 
   <section class="r-sec"><h2>colour</h2>
@@ -294,11 +296,15 @@ function preview(t: Taste) {
   const face = (r: any) => (r ? `"${r.face}", system-ui, sans-serif` : 'system-ui')
   const hover = v('hover').match(/^(\d+)ms\s+(.+)$/) || ['', '200', 'ease']
   const enter = v('enter') || '600ms', ease = v('ease') || 'ease'
-  const copy = (k: string, d: string) => { const m = (t.sections.copy || '').match(new RegExp('^- ' + k + ': (.+)$', 'm')); return m && !/TODO/.test(m[1]) ? m[1] : d }
+  // the site's own words (taste.json words, read from the live page): the preview shows the real site, never invented lines
+  const W = (current?.json as any)?.words || {}
+  const heads = ((W.heads || []) as { text: string }[]).map((h) => h.text).filter((x) => x && x.length > 12)
+  const real: Record<string, string> = { headline: W.headline || heads[0] || '', sentence: W.sub || W.body || heads[1] || '', action: (W.buttons || [])[0] || '', label: (W.buttons || [])[1] || (W.nav || [])[0] || '' }
+  const copy = (k: string, d: string) => real[k] || d
   const scale = 0.36
   panel.preview.innerHTML = `<div class="pv" style="--g:${v('ground') || '#fff'};--s:${v('surface') || v('ground') || '#f4f4f4'};--i:${v('ink') || '#111'};--m:${v('ink-soft') || v('ink') || '#666'};--a:${v('accent') || v('ink') || '#111'};--l:${v('line') || 'transparent'};--r:${v('radius') || '6px'};--rc:${v('radius-card') || v('radius') || '8px'};--sh:${v('shadow') || 'none'};--gap:${(parseFloat(v('gap')) || 12) * scale * 1.6}px;--hv:${hover[1]}ms;--he:${hover[2]};--en:${enter};--ee:${ease}">
     <b class="pv-h" style="font-family:${esc(face(D))};font-weight:${D?.weight || 600};font-size:${Math.max(15, (D?.size || 48) * scale)}px;line-height:1.05;letter-spacing:${D?.tracking || 0}em">${esc(copy('headline', 'Headline'))}</b>
-    <p class="pv-p" style="font-family:${esc(face(B))};font-weight:${B?.weight || 400};font-size:${Math.max(9, (B?.size || 16) * 0.62)}px">${esc(copy('sentence', 'A sentence of body text in the measured face and size.'))}</p>
+    <p class="pv-p" style="font-family:${esc(face(B))};font-weight:${B?.weight || 400};font-size:${Math.max(9, (B?.size || 16) * 0.62)}px">${esc(copy('sentence', 'Body text'))}</p>
     <div class="pv-row"><span class="pv-b">${esc(copy('action', 'Action'))}</span><span class="pv-b ghost">${esc(copy('label', 'Label'))}</span></div>
     <div class="pv-card"><i></i><span><b>Card</b><em>surface, corner, shadow</em></span></div>
     <div class="pv-move" title="hover and enter timing"><i></i></div>
@@ -344,15 +350,13 @@ const panel = mountPanel({
 
 /* ---------- copy and download ---------- */
 function tuned() { return current ? (panel.side() === 'A' ? base : apply(base, panel.values())) : '' }
-// the zip is the whole taste folder: the text files, and the site's own files (assets/, assets.json) when the run has them,
-// at the paths SKILL.md names them
-async function saveAll() {
+// the zip is the taste folder: SKILL.md, the tokens and taste.md (the site's own files never go in it)
+function saveAll() {
   if (!current) return
-  const md = tuned(), dir = current.dir
+  const md = tuned()
   const files = { ...exportsOf(md, current.from), 'taste.md': md } as Record<string, string>
   const slug = (parseTaste(md).name || 'taste').toLowerCase().replace(/[^a-z0-9]+/g, '-')
-  const get = async (p: string) => { try { const r = await fetch(dir + p); return r.ok && !/text\/html/.test(r.headers.get('content-type') || '') ? new Uint8Array(await r.arrayBuffer()) : null } catch { return null } }
-  const entries = await tasteFolder(slug, files, get)
+  const entries = tasteFolder(slug, files)
   save(`${slug}-taste.zip`, new Blob([zipBytes(entries)], { type: 'application/zip' }))
 }
 function download(name: string, body: string) { save(name, new Blob([body], { type: 'text/plain' })) }

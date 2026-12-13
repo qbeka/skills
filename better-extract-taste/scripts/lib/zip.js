@@ -1,5 +1,5 @@
-// A stored (uncompressed) zip and the taste folder it hands over: the text files and the site's own files under assets/,
-// at the same paths SKILL.md and taste.md name them, so the references resolve inside the download.
+// A stored (uncompressed) zip and the taste folder it hands over: SKILL.md, the tokens and taste.md. The site's own files
+// stay with the run (they feed the board's crops) and never go in the download.
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0 } return t })()
 const crc32 = (b) => { let c = 0xffffffff; for (const x of b) c = CRC[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0 }
 
@@ -27,23 +27,8 @@ export function zipBytes(files) {
   return out
 }
 
-/**
- * the taste folder as zip entries under <slug>-taste/: the text files, then assets.json and every file it lists under assets/
- * get(path) fetches one file of the run (a path relative to it) as bytes, or null when it is not there
- */
-export async function tasteFolder(slug, texts, get) {
+/** the taste folder as zip entries under <slug>-taste/: the text files alone */
+export function tasteFolder(slug, texts) {
   const root = `${slug}-taste/`
-  const out = Object.entries(texts).map(([name, body]) => ({ name: root + name, body }))
-  const man = await get('assets.json')
-  if (!man) return out
-  let list = []
-  try { list = JSON.parse(new TextDecoder().decode(man)).assets || [] } catch { return out }
-  out.push({ name: root + 'assets.json', body: man })
-  // a few at a time: the run's own server, but no need to ask for 150 files at once
-  const files = [...new Set(list.map((a) => a.file).filter((f) => f && !/[\\/]|\.\./.test(f)))]
-  for (let i = 0; i < files.length; i += 6) {
-    const got = await Promise.all(files.slice(i, i + 6).map(async (f) => [f, await get('assets/' + f)]))
-    for (const [f, body] of got) if (body) out.push({ name: `${root}assets/${f}`, body })
-  }
-  return out
+  return Object.entries(texts).map(([name, body]) => ({ name: root + name, body }))
 }
