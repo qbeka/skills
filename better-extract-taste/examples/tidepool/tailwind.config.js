@@ -43,6 +43,30 @@ export default {
             "fontWeight": "400"
           }
         ],
+        "card-title-2": [
+          "30px",
+          {
+            "lineHeight": "33px",
+            "letterSpacing": "-0.01em",
+            "fontWeight": "400"
+          }
+        ],
+        "card-title": [
+          "16px",
+          {
+            "lineHeight": "21px",
+            "letterSpacing": "0em",
+            "fontWeight": "600"
+          }
+        ],
+        "lead": [
+          "19px",
+          {
+            "lineHeight": "29px",
+            "letterSpacing": "0em",
+            "fontWeight": "400"
+          }
+        ],
         "body": [
           "14px",
           {

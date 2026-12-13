@@ -108,3 +108,11 @@ Written as the plan before building, kept as the record of what changed and why.
 - check: text that paints nothing (transparent, opacity near 0) no longer masks the pixels under it; pictures decoded by `ImageDecoder`, drawn as a `VideoFrame`, or uploaded to WebGL from an image or video count as rasters; canvas `fillText`/`strokeText` strings are read as words. `putImageData` and canvas-made WebGL textures are left alone, because honest grain and procedural pictures use them.
 - Not taken: mirrored and 4×+ matching, joined-letter and l/I name folds, traced wordmarks, one-word-swapped headlines, a Signature colour audit. Each takes deliberate effort that no honest run makes, and each fold risks flagging honest words.
 - Gallery: the blend row shows both sources side by side. The Quiet notebook Signature is now one essay page in the taste (single 692px column, 16/24, two inks, the 550ms spring fade) instead of a personal page with a renamed person.
+
+## Round 8: the board is a breakdown of the real site
+
+- The owner rejected the invented brand: the board, the examples page and SKILL.md now show the real site. No made-up names, no Copy section, no Mark or Application tile with fake lines; generated tiles set the site's own words.
+- capture takes a second pass in a 2x context (crops.js): the bar, the logo, the headline and type, up to three button looks with hover, press and keyboard focus, a field and its focus, a card, chips, a list, the footer, one logo-wall row, UI icons beside labels, the motif (a device picture when the page shows one), each section and paint samples, with their measured style and the page's own words.
+- breakdown.js lays them out as `Kind · insight` tiles with thin redlines (height, radius, padding, size and weight) in one annotation colour, grouped Philosophy, Palette, Type, Layout, Components, Motion, Imagery, Voice, Signature moves.
+- taste.md gains Philosophy (drafted from the numbers, every line with one) and Imagery (how pictures, the logo, logo walls, icons and motifs are used; never a file list). SKILL.md leads with the Philosophy and asks an agent to design in the site's spirit.
+- The Signature piece and proof.html are optional; check audits a proof when there is one. The download is SKILL.md, the tokens and taste.md; assets/ stays internal.

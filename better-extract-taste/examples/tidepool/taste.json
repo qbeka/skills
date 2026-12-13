@@ -30,52 +30,62 @@
     "film": [
      [
       0,
-      2.82,
+      2.7,
       0
      ],
      [
-      2.82,
-      3.1,
+      2.7,
+      3.35,
+      360
+     ],
+     [
+      3.35,
+      3.63,
       750
      ],
      [
-      3.1,
-      3.43,
+      3.63,
+      3.97,
       2250
      ],
      [
-      3.43,
-      3.73,
+      3.97,
+      4.27,
       0
      ],
      [
-      3.73,
-      3.8,
+      4.27,
+      4.33,
       160
      ],
      [
-      3.8,
-      3.87,
+      4.33,
+      4.4,
       320
      ],
      [
-      3.87,
-      3.93,
+      4.4,
+      4.47,
       480
      ],
      [
-      3.93,
-      4,
+      4.47,
+      4.53,
       640
      ],
      [
-      4,
-      4.07,
+      4.53,
+      4.6,
       800
      ],
      [
-      4.97,
-      5.03,
+      4.6,
+      4.65,
+      960
+     ],
+     [
+      5.5,
+      5.57,
       3120
      ]
     ]
@@ -84,11 +94,11 @@
    "s": {
     "structure": 1,
     "ink": 0.829,
-    "accent": 0.913,
+    "accent": 0.93,
     "display": 1,
     "body": 0.7,
     "measure": 0.6,
-    "motion": 0.839,
+    "motion": 0.796,
     "scroll": 1,
     "shape": 0.75,
     "density": 1
@@ -139,7 +149,7 @@
    ],
    "role": "ground",
    "where": "page",
-   "share": 0.3187,
+   "share": 0.3186,
    "from": [
     0
    ]
@@ -171,7 +181,7 @@
    ],
    "role": "band",
    "where": "inverted sections",
-   "share": 0.5632,
+   "share": 0.5633,
    "from": [
     0
    ]
@@ -225,13 +235,13 @@
    ]
   },
   {
-   "hex": "#d84a2d",
-   "css": "#d84a2d",
+   "hex": "#d9482b",
+   "css": "#d9482b",
    "a": 1,
    "rgb": [
-    216,
-    74,
-    45
+    217,
+    72,
+    43
    ],
    "role": "accent",
    "where": "fills",
@@ -283,6 +293,42 @@
    "n": 34
   },
   {
+   "role": "card-title-2",
+   "fam": "Fraunces",
+   "stack": "Fraunces, Georgia, serif",
+   "size": 30,
+   "weight": 400,
+   "lh": 1.1,
+   "ls": -0.01,
+   "upper": false,
+   "italic": false,
+   "n": 51
+  },
+  {
+   "role": "card-title",
+   "fam": "Inter",
+   "stack": "Inter, sans-serif",
+   "size": 16,
+   "weight": 600,
+   "lh": 1.3,
+   "ls": 0,
+   "upper": false,
+   "italic": false,
+   "n": 27
+  },
+  {
+   "role": "lead",
+   "fam": "Inter",
+   "stack": "Inter, system-ui, sans-serif",
+   "size": 19,
+   "weight": 400,
+   "lh": 1.55,
+   "ls": 0,
+   "upper": false,
+   "italic": false,
+   "n": 96
+  },
+  {
    "role": "body",
    "fam": "Inter",
    "stack": "Inter, system-ui, sans-serif",
@@ -324,7 +370,8 @@
    "kept": true,
    "weights": [
     400,
-    500
+    500,
+    600
    ]
   }
  },
@@ -333,6 +380,7 @@
   "card": 18,
   "pill": false,
   "shadow": "rgb(226, 226, 226) 0px 0px 0px 1px",
+  "shadowN": 4,
   "blur": null
  },
  "space": {
@@ -362,7 +410,7 @@
   },
   "press": 0.97,
   "load": {
-   "members": 4,
+   "members": 3,
    "stagger": 65,
    "duration": 260,
    "easing": {
@@ -382,34 +430,12 @@
      1
     ]
    },
-   "start": 160,
-   "score": 41.60298066244773,
+   "start": 219,
+   "score": 27.231879296148474,
    "els": [
     {
-     "el": 1,
-     "t": 0,
-     "tag": "div",
-     "text": true,
-     "x": 160,
-     "y": 671,
-     "w": 268,
-     "h": 190,
-     "fs": 16,
-     "img": false,
-     "cx": [
-      [
-       180,
-       34
-      ],
-      [
-       180,
-       228
-      ]
-     ]
-    },
-    {
      "el": 2,
-     "t": 49,
+     "t": 0,
      "tag": "div",
      "text": true,
      "x": 444,
@@ -431,7 +457,7 @@
     },
     {
      "el": 3,
-     "t": 115,
+     "t": 70,
      "tag": "div",
      "text": true,
      "x": 728,
@@ -453,7 +479,7 @@
     },
     {
      "el": 4,
-     "t": 182,
+     "t": 133,
      "tag": "div",
      "text": true,
      "x": 1012,
@@ -568,7 +594,7 @@
       1
      ]
     },
-    "start": 383,
+    "start": 391,
     "score": 38.91906509668493,
     "els": [
      {
@@ -599,12 +625,12 @@
      }
     ],
     "what": "scales in from 0.06, overshooting",
-    "clipAt": 0.22,
+    "clipAt": 0.2,
     "phase": "load",
     "clip": "moment-1.webm"
    },
    {
-    "members": 4,
+    "members": 3,
     "stagger": 65,
     "duration": 260,
     "easing": {
@@ -624,34 +650,12 @@
       1
      ]
     },
-    "start": 160,
-    "score": 41.60298066244773,
+    "start": 219,
+    "score": 27.231879296148474,
     "els": [
      {
-      "el": 1,
-      "t": 0,
-      "tag": "div",
-      "text": true,
-      "x": 160,
-      "y": 671,
-      "w": 268,
-      "h": 190,
-      "fs": 16,
-      "img": false,
-      "cx": [
-       [
-        180,
-        34
-       ],
-       [
-        180,
-        228
-       ]
-      ]
-     },
-     {
       "el": 2,
-      "t": 49,
+      "t": 0,
       "tag": "div",
       "text": true,
       "x": 444,
@@ -673,7 +677,7 @@
      },
      {
       "el": 3,
-      "t": 115,
+      "t": 70,
       "tag": "div",
       "text": true,
       "x": 728,
@@ -695,7 +699,7 @@
      },
      {
       "el": 4,
-      "t": 182,
+      "t": 133,
       "tag": "div",
       "text": true,
       "x": 1012,
@@ -716,23 +720,34 @@
       ]
      }
     ],
-    "what": "4 items slides 90px left, overshooting, 65ms apart",
-    "clipAt": 0,
+    "what": "3 items slide 90px left, overshooting, 65ms apart",
+    "clipAt": 0.03,
     "phase": "load",
     "clip": "moment-2.webm"
    }
   ],
   "loops": [],
   "ambient": {
-   "moved": 0.022,
-   "mean": 0.0047,
-   "fps": 46
+   "moved": 0.015,
+   "mean": 0.0028,
+   "fps": 42
   },
   "from": "site",
+  "intro": null,
+  "text": [],
+  "hoverFx": [],
+  "cursor": null,
+  "trail": null,
+  "pageT": null,
+  "blend": [],
+  "router": null,
+  "header": null,
+  "marquee": [],
+  "smooth": null,
   "media": [],
   "scrub": [
    {
-    "el": 11,
+    "el": 13,
     "ch": "tx",
     "from": 0,
     "to": -1179.4,
@@ -965,7 +980,7 @@
     "backgroundColor": "rgb(51, 51, 51)"
    },
    "press": {
-    "transform": "matrix(0.970042, 0, 0, 0.970042, 0, 0)"
+    "scale": "0.97"
    },
    "transition": {
     "prop": "background-color, transform",
@@ -980,5 +995,731 @@
   "imagery": "almost no pictures: type and colour carry the page, gradients",
   "components": "text links, filled buttons at 10px, 42px tall, cards with 18px corners and a soft shadow, hairline 1px dividers",
   "voice": "short sentences (median 8 words), sentence-case headings, speaks as we (40%), no exclamation marks"
+ },
+ "profile": {
+  "type": {
+   "pairing": [
+    {
+     "face": "Fraunces",
+     "source": null,
+     "kind": "serif",
+     "roles": [
+      "display",
+      "heading",
+      "card-title-2"
+     ]
+    },
+    {
+     "face": "Inter",
+     "source": null,
+     "kind": "sans",
+     "roles": [
+      "body",
+      "label",
+      "lead",
+      "card-title"
+     ]
+    }
+   ],
+   "weights": [
+    {
+     "fam": "Inter",
+     "face": "Inter",
+     "variable": false,
+     "list": [
+      {
+       "w": 400,
+       "share": 80
+      },
+      {
+       "w": 500,
+       "share": 11
+      },
+      {
+       "w": 600,
+       "share": 9
+      }
+     ]
+    },
+    {
+     "fam": "Fraunces",
+     "face": "Fraunces",
+     "variable": false,
+     "list": [
+      {
+       "w": 400,
+       "share": 93
+      },
+      {
+       "w": 600,
+       "share": 7
+      }
+     ]
+    }
+   ],
+   "feats": [],
+   "opszOff": [],
+   "opszSet": [],
+   "axes": [],
+   "cpl": null,
+   "ratio": {
+    "steps": [
+     14,
+     19,
+     30,
+     44
+    ],
+    "named": null
+   },
+   "jump": 5.43,
+   "rhythm": []
+  },
+  "colour": {
+   "roles": [
+    {
+     "role": "text",
+     "css": "#161616",
+     "hex": "#161616",
+     "on": "#ffffff",
+     "ratio": 18.1,
+     "where": "headings, body"
+    },
+    {
+     "role": "muted",
+     "css": "#666666",
+     "hex": "#666666",
+     "on": "#f5f5f5",
+     "ratio": 5.27,
+     "where": "secondary text"
+    },
+    {
+     "role": "action",
+     "css": "#161616",
+     "hex": "#161616",
+     "on": "#ffffff",
+     "ratio": 18.1,
+     "where": "primary button fill, #ffffff text on it (18.1:1)"
+    }
+   ],
+   "pairs": [
+    {
+     "fg": "#666666",
+     "bg": "#f5f5f5",
+     "ratio": 5.27,
+     "share": 30,
+     "level": "AA"
+    },
+    {
+     "fg": "#666666",
+     "bg": "#ffffff",
+     "ratio": 5.74,
+     "share": 28,
+     "level": "AA"
+    },
+    {
+     "fg": "#161616",
+     "bg": "#ffffff",
+     "ratio": 18.1,
+     "share": 13,
+     "level": "AAA"
+    },
+    {
+     "fg": "#161616",
+     "bg": "#f5f5f5",
+     "ratio": 16.6,
+     "share": 7,
+     "level": "AAA"
+    },
+    {
+     "fg": "#ffffff",
+     "bg": "#161616",
+     "ratio": 18.1,
+     "share": 4,
+     "level": "AAA"
+    },
+    {
+     "fg": "#ffffff",
+     "bg": "#2e4262",
+     "ratio": 10.14,
+     "share": 3,
+     "level": "AAA"
+    }
+   ],
+   "fails": [
+    {
+     "fg": "#f6d1ca",
+     "bg": "#d9482b",
+     "ratio": 3.03,
+     "size": 14,
+     "share": 3
+    },
+    {
+     "fg": "#d9482b",
+     "bg": "#ffffff",
+     "ratio": 4.28,
+     "size": 12,
+     "share": 2
+    }
+   ],
+   "failShare": 5,
+   "unknown": 0,
+   "gradients": [
+    {
+     "kind": "linear",
+     "angle": "160deg",
+     "blend": false,
+     "stops": [
+      {
+       "c": "#22324a",
+       "at": ""
+      },
+      {
+       "c": "#3c5578",
+       "at": ""
+      }
+     ],
+     "css": "linear-gradient(160deg, #22324a, #3c5578)",
+     "where": [
+      "cards"
+     ]
+    }
+   ],
+   "gradText": false,
+   "gradHead": false,
+   "gradHeadline": false,
+   "gradSize": 0,
+   "masks": 0,
+   "selection": null
+  },
+  "scheme": {
+   "from": "light",
+   "alt": null,
+   "rules": {
+    "dark": 0,
+    "light": 0,
+    "toggles": [],
+    "declared": "normal"
+   },
+   "unreadable": 0
+  },
+  "layout": {
+   "col": {
+    "k": 4,
+    "g": 16,
+    "n": 1
+   },
+   "contain": {
+    "w": 1200,
+    "pad": 40,
+    "n": 2
+   },
+   "edges": {
+    "l": 120,
+    "r": 1320,
+    "w": 1200
+   },
+   "width": 1200,
+   "bps": [],
+   "dir": "",
+   "total": 0,
+   "widths": [
+    {
+     "vw": 390,
+     "display": 76,
+     "body": 14,
+     "h1": 76,
+     "h2": 44,
+     "cols": 1,
+     "maxCols": 1,
+     "links": 0,
+     "menu": false,
+     "overflow": true,
+     "tap": {
+      "n": 8,
+      "u24": 5,
+      "u44": 8
+     },
+     "gutter": 40,
+     "pad": 24,
+     "height": 4258,
+     "shot": "w390.jpg"
+    },
+    {
+     "vw": 768,
+     "display": 76,
+     "body": 14,
+     "h1": 76,
+     "h2": 44,
+     "cols": 4,
+     "maxCols": 4,
+     "links": 0,
+     "menu": false,
+     "overflow": false,
+     "tap": {
+      "n": 8,
+      "u24": 5,
+      "u44": 8
+     },
+     "gutter": 40,
+     "pad": null,
+     "height": 4623,
+     "shot": "w768.jpg"
+    },
+    {
+     "vw": 1440,
+     "display": 76,
+     "body": 14,
+     "h1": 76,
+     "h2": 44,
+     "cols": 3,
+     "maxCols": 4,
+     "links": 0,
+     "menu": false,
+     "overflow": false,
+     "tap": {
+      "n": 8,
+      "u24": 5,
+      "u44": 8
+     },
+     "gutter": null,
+     "pad": null,
+     "height": 4128,
+     "shot": "source.png"
+    }
+   ],
+   "sec": {
+    "n": 3,
+    "h": 981,
+    "pad": null,
+    "bands": 1
+   },
+   "density": {
+    "text": 7,
+    "media": 0,
+    "empty": 93
+   },
+   "container": 0,
+   "errors": []
+  },
+  "comp": {
+   "inv": {
+    "buttons": 3,
+    "button styles": 2,
+    "links": 5,
+    "inputs": 0,
+    "cards": 11,
+    "tags": 0,
+    "tabs": 0,
+    "lists": 0
+   },
+   "btns": [
+    {
+     "bg": "#161616",
+     "color": "#ffffff",
+     "border": "none",
+     "radius": "10px",
+     "h": 42,
+     "fs": 14,
+     "w": 500,
+     "n": 2
+    },
+    {
+     "bg": "transparent",
+     "color": "#161616",
+     "border": "none",
+     "radius": "10px",
+     "h": 42,
+     "fs": 14,
+     "w": 500,
+     "n": 1
+    }
+   ],
+   "states": [
+    {
+     "kind": "link, nav",
+     "rest": "#161616",
+     "hover": "no change",
+     "press": "same as hover"
+    },
+    {
+     "kind": "filled, nav",
+     "rest": "#161616 fill, #ffffff text",
+     "hover": "fill → #333333",
+     "press": "scale 0.97"
+    }
+   ],
+   "ring": {
+    "seen": 5,
+    "visible": 5,
+    "style": "1px auto #005fcc, offset 1px",
+    "skip": false
+   },
+   "field": null,
+   "link": null,
+   "nav": null,
+   "tabs": null,
+   "lists": {
+    "n": 0,
+    "bullets": 0,
+    "ruled": 0
+   },
+   "disabled": null,
+   "radius": [
+    {
+     "v": 10,
+     "n": 3
+    },
+    {
+     "v": 14,
+     "n": 4
+    },
+    {
+     "v": 18,
+     "n": 7
+    }
+   ],
+   "borders": [
+    {
+     "w": "1px",
+     "c": "#e2e2e2",
+     "n": 2
+    }
+   ],
+   "shadows": [
+    {
+     "css": "rgb(226, 226, 226) 0px 0px 0px 1px",
+     "note": "1px ring",
+     "blur": 0,
+     "n": 4
+    },
+    {
+     "css": "rgb(226, 226, 226) 0px 0px 0px 1px, rgba(28, 26, 22, 0.35) 0px 18px 40px -24px",
+     "note": "1px ring + 40px soft 35%",
+     "blur": 40,
+     "n": 1
+    }
+   ],
+   "icons": null,
+   "images": {
+    "n": 0
+   }
+  },
+  "voice": {
+   "headlines": {
+    "n": 3,
+    "words": 4,
+    "lo": 2,
+    "hi": 5,
+    "casing": "sentence",
+    "period": 0,
+    "question": 0,
+    "split": 0
+   },
+   "cta": {
+    "n": 2,
+    "verb": 2,
+    "words": 3,
+    "casing": "sentence",
+    "arrow": 0,
+    "punct": 0
+   },
+   "tone": {
+    "sentences": 5,
+    "words": 8,
+    "you": 0,
+    "we": 40,
+    "contractions": 0,
+    "imperative": 20,
+    "bang": 0,
+    "question": 0,
+    "wordLen": 4.76,
+    "numbers": 0
+   },
+   "ref": [
+    "Small boats, long voyages",
+    "See the work",
+    "Read the journal"
+   ]
+  },
+  "access": {
+   "alt": {
+    "n": 0,
+    "text": 0,
+    "empty": 0,
+    "missing": 0
+   },
+   "landmarks": [
+    "nav",
+    "footer"
+   ],
+   "missing": [
+    "header",
+    "main"
+   ],
+   "h1": 1,
+   "skips": 0,
+   "first": 1,
+   "lang": "en",
+   "reduced": {
+    "css": 2,
+    "js": false
+   },
+   "tap": {
+    "n": 8,
+    "u24": 5,
+    "u44": 8
+   },
+   "overflow390": true
+  },
+  "outline": {
+   "vw": 1440,
+   "nav": null,
+   "content": {
+    "l": 120,
+    "r": 1320,
+    "w": 1200
+   },
+   "devices": false,
+   "sections": [
+    {
+     "items2": null,
+     "place": null,
+     "cv": null,
+     "pattern": null,
+     "y": 0,
+     "h": 981,
+     "paint": {
+      "kind": "colour",
+      "c": "rgb(255, 255, 255)"
+     },
+     "inset": 0,
+     "panelR": 0,
+     "H": {
+      "fs": 76,
+      "w": 400,
+      "upper": false,
+      "align": "left",
+      "color": "rgb(22, 22, 22)",
+      "tone2": "",
+      "words": 4
+     },
+     "label": {
+      "fs": 12,
+      "upper": true,
+      "mono": false,
+      "ls": "0.96px",
+      "color": "rgb(217, 72, 43)",
+      "chip": false
+     },
+     "sub": {
+      "fs": 19,
+      "color": "rgb(102, 102, 102)",
+      "w": 570
+     },
+     "acts": [
+      {
+       "k": "filled",
+       "bg": "rgb(22, 22, 22)",
+       "h": 42,
+       "r": 10,
+       "y": 14.5
+      },
+      {
+       "k": "filled",
+       "bg": "rgb(22, 22, 22)",
+       "h": 42,
+       "r": 10,
+       "y": 452.34375
+      }
+     ],
+     "form": null,
+     "pics": 0,
+     "picArea": 0,
+     "bleed": false,
+     "logos": null,
+     "items": {
+      "deck": false,
+      "shots": [],
+      "area": 203680,
+      "logo": false,
+      "inner": {
+       "title": 16,
+       "tone2": false,
+       "arrow": false,
+       "button": false,
+       "ui": false,
+       "media": "",
+       "stat": 0,
+       "logo": false
+      },
+      "rules": "",
+      "grey": false,
+      "dim": 0,
+      "n": 4,
+      "row": 4,
+      "w": 268,
+      "h": 190,
+      "r": 14,
+      "bg": "rgb(245, 245, 245)",
+      "border": "",
+      "shadow": true,
+      "pic": false,
+      "over": false,
+      "big": 16,
+      "gap": 16
+     },
+     "cells": null,
+     "split": ""
+    },
+    {
+     "items2": null,
+     "place": null,
+     "cv": null,
+     "pattern": null,
+     "y": 981,
+     "h": 2880,
+     "paint": {
+      "kind": "colour",
+      "c": "rgb(34, 50, 74)"
+     },
+     "inset": 0,
+     "panelR": 0,
+     "H": {
+      "fs": 44,
+      "w": 400,
+      "upper": false,
+      "align": "left",
+      "color": "rgb(255, 255, 255)",
+      "tone2": "",
+      "words": 2
+     },
+     "label": null,
+     "sub": null,
+     "acts": [],
+     "form": null,
+     "pics": 0,
+     "picArea": 0,
+     "bleed": false,
+     "logos": null,
+     "items": {
+      "deck": false,
+      "shots": [],
+      "area": 684000,
+      "logo": false,
+      "inner": {
+       "title": 30,
+       "tone2": false,
+       "arrow": false,
+       "button": false,
+       "ui": false,
+       "media": "",
+       "stat": 0,
+       "logo": false
+      },
+      "rules": "",
+      "grey": false,
+      "dim": 0,
+      "n": 6,
+      "row": 6,
+      "w": 380,
+      "h": 300,
+      "r": 18,
+      "bg": "rgb(46, 66, 98)",
+      "border": "",
+      "shadow": true,
+      "pic": false,
+      "over": false,
+      "big": 30,
+      "gap": 20
+     },
+     "cells": null,
+     "split": ""
+    },
+    {
+     "items2": null,
+     "place": null,
+     "cv": null,
+     "pattern": null,
+     "y": 3861,
+     "h": 167,
+     "paint": {
+      "kind": "colour",
+      "c": "rgb(255, 255, 255)"
+     },
+     "inset": 0,
+     "panelR": 0,
+     "H": null,
+     "label": null,
+     "sub": null,
+     "acts": [],
+     "form": null,
+     "pics": 0,
+     "picArea": 0,
+     "bleed": false,
+     "logos": null,
+     "items": null,
+     "cells": null,
+     "split": ""
+    }
+   ]
+  }
+ },
+ "profileFrom": 0,
+ "crops": {
+  "nav": {
+   "h": 72,
+   "labels": [
+    "Tidepool",
+    "Work",
+    "Studio",
+    "Journal",
+    "Contact",
+    "Start a project"
+   ]
+  },
+  "logo": {
+   "w": 84,
+   "h": 20,
+   "x": 160,
+   "y": 26,
+   "label": ""
+  },
+  "logowall": null,
+  "icons": null,
+  "motif": null
+ },
+ "words": {
+  "title": "Tidepool demo page",
+  "headline": "Small boats, long voyages",
+  "sub": "We plan and build calm software for teams who work near the water, one sturdy release at a time.",
+  "body": "",
+  "nav": [
+   "Tidepool",
+   "Work",
+   "Studio",
+   "Journal",
+   "Contact",
+   "Start a project"
+  ],
+  "buttons": [
+   "Start a project",
+   "See the work"
+  ],
+  "heads": [
+   {
+    "text": "What we keep on deck",
+    "size": 44,
+    "two": null
+   },
+   {
+    "text": "Recent voyages",
+    "size": 44,
+    "two": null
+   }
+  ],
+  "stats": [],
+  "labels": [
+   "HARBOUR STUDIO"
+  ]
  }
 }

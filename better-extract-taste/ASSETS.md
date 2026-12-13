@@ -9,9 +9,9 @@
 | `assets/canvas.png` | README image | screenshots of this repo's own pages | self-generated |
 | `scripts/test/fixtures/motion.html` | test fixture | written for this repo | self-generated |
 | `examples/site/index.html` (Tidepool, a made-up studio page) | demo source for the film and `scripts/test/site.test.mjs` | written for this repo; all copy, colours and drawings are ours | CC0 |
-| `examples/tidepool/capture/site/` (screenshot, `source.webm`, capture data) | the film's source clip | captured by this skill from `examples/site` | CC0, self-generated |
+| `examples/tidepool/capture/site/` (screenshot, `source.webm`, 2x crops, capture data) | the film's source clip and the Tidepool breakdown | captured by this skill from `examples/site` | CC0, self-generated |
 | Fraunces | loaded from Google Fonts by `examples/site` and the Tidepool taste | Google Fonts | SIL Open Font License 1.1 |
 
-Captures of live sites (`examples/*/capture/`) are someone else's work. They are gitignored and stay on the machine that made them; only the Great Wave capture (public domain) and the Tidepool capture (our own CC0 page) are kept. The gallery shows a striped placeholder where a source screenshot is not shipped.
+Captures of live sites (`examples/*/capture/`) are someone else's work. They are gitignored and stay on the machine that made them; only the Great Wave capture (public domain) and the Tidepool capture (our own CC0 page) are kept. The gallery shows a striped placeholder where a source screenshot or a breakdown crop is not shipped.
 
 The idea of a taste canvas comes from ibelick's extract-taste skill (MIT). No code from it is used here.

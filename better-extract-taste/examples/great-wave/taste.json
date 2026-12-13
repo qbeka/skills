@@ -5,8 +5,9 @@
  ],
  "refs": [
   {
-   "ref": "great-wave.jpg",
+   "ref": "../great-wave.jpg",
    "kind": "image",
+   "nameHash": [],
    "w": 100,
    "i": 0,
    "size": [
@@ -23,7 +24,7 @@
    "s": {
     "structure": 0.5,
     "ink": 1,
-    "accent": 0.44,
+    "accent": 0.254,
     "display": 0,
     "body": 0,
     "measure": 0,
@@ -35,11 +36,10 @@
    "L": {
     "ground": 0.956,
     "ink": 0.378
-   },
-   "nameHash": []
+   }
   }
  ],
- "lead": "great-wave.jpg",
+ "lead": "../great-wave.jpg",
  "dark": false,
  "blendMap": {
   "structure": "great-wave.jpg",
@@ -65,6 +65,8 @@
   "shape": null,
   "density": null
  },
+ "diff": null,
+ "shared": [],
  "palette": [
   {
    "hex": "#f8f0da",
@@ -185,5 +187,8 @@
  "space": null,
  "motion": null,
  "controls": [],
- "imagery": 0
+ "imagery": 0,
+ "look": null,
+ "profile": null,
+ "profileFrom": null
 }

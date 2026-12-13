@@ -1,5 +1,5 @@
 {
- "name": "quiet notebook",
+ "name": "emilkowal.ski",
  "weights": [
   1
  ],
@@ -7,6 +7,9 @@
   {
    "ref": "https://emilkowal.ski",
    "kind": "url",
+   "nameHash": [
+    "9cba06a2f7309243"
+   ],
    "w": 100,
    "i": 0,
    "size": [
@@ -26,38 +29,48 @@
     "film": [
      [
       0,
-      3.08,
+      3.05,
       0
      ],
      [
-      3.08,
-      3.48,
-      750
+      3.05,
+      3.4,
+      360
      ],
      [
-      3.48,
-      3.54,
-      80
+      3.4,
+      4.08,
+      0
      ],
      [
-      3.54,
-      3.61,
-      240
+      4.08,
+      4.15,
+      160
      ],
      [
-      3.61,
-      3.68,
-      400
+      4.15,
+      4.21,
+      320
      ],
      [
-      3.68,
-      3.74,
-      560
+      4.21,
+      4.28,
+      480
      ],
      [
-      3.74,
-      3.81,
-      720
+      4.28,
+      4.35,
+      640
+     ],
+     [
+      4.35,
+      4.41,
+      800
+     ],
+     [
+      4.41,
+      4.48,
+      960
      ]
     ]
    },
@@ -69,18 +82,15 @@
     "display": 0,
     "body": 0.7,
     "measure": 1,
-    "motion": 0.238,
+    "motion": 0,
     "scroll": 0,
-    "shape": 1,
-    "density": 1
+    "shape": 0.6,
+    "density": 0
    },
    "L": {
     "ground": 0.994,
     "ink": 0.243
-   },
-   "nameHash": [
-    "9cba06a2f7309243"
-   ]
+   }
   }
  ],
  "lead": "https://emilkowal.ski",
@@ -92,10 +102,10 @@
   "display": null,
   "body": "emilkowal.ski",
   "measure": "emilkowal.ski",
-  "motion": "emilkowal.ski",
+  "motion": null,
   "scroll": null,
   "shape": "emilkowal.ski",
-  "density": "emilkowal.ski"
+  "density": null
  },
  "owner": {
   "structure": 0,
@@ -104,11 +114,13 @@
   "display": null,
   "body": 0,
   "measure": 0,
-  "motion": 0,
+  "motion": null,
   "scroll": null,
   "shape": 0,
-  "density": 0
+  "density": null
  },
+ "diff": null,
+ "shared": [],
  "palette": [
   {
    "hex": "#fdfdfc",
@@ -121,7 +133,7 @@
    ],
    "role": "ground",
    "where": "page",
-   "share": 0.9329,
+   "share": 0.9326,
    "from": [
     0
    ]
@@ -137,7 +149,7 @@
    ],
    "role": "line",
    "where": "1px borders",
-   "share": 0.0283,
+   "share": 0.0286,
    "from": [
     0
    ]
@@ -195,11 +207,11 @@
    "stack": "Sans, \"Sans Fallback\"",
    "size": 14,
    "weight": 500,
-   "lh": 1.65,
+   "lh": 1.5,
    "ls": 0,
    "upper": false,
    "italic": false,
-   "n": 33,
+   "n": 32,
    "features": "\"cv01\", \"ss03\""
   }
  ],
@@ -217,83 +229,28 @@
   }
  },
  "shape": {
-  "control": 8,
-  "card": 8,
+  "control": 0,
+  "card": 0,
   "pill": false,
   "shadow": null,
+  "shadowN": 0,
   "blur": null
  },
  "space": {
   "width": 692,
   "section": null,
-  "gap": 8
+  "gap": null
  },
- "motion": {
-  "enter": {
-   "duration": 550,
-   "easing": "linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1)",
-   "kind": "linear()",
-   "stagger": 0,
-   "rise": 0,
-   "slide": 0,
-   "blur": 0,
-   "scale": 1,
-   "fade": true,
-   "samples": null,
-   "exact": true
-  },
-  "alt": null,
-  "hover": null,
-  "press": null,
-  "load": {
-   "members": 1,
-   "stagger": 0,
-   "duration": 550,
-   "easing": {
-    "css": "linear(0, 0.059, 0.181, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1)",
-    "kind": "linear()",
-    "exact": true
-   },
-   "exact": true,
-   "dom": "o",
-   "props": {
-    "o": [
-     0,
-     1
-    ]
-   },
-   "start": 658,
-   "score": 2.9380265485526165,
-   "els": [
-    {
-     "el": 0,
-     "t": 0,
-     "tag": "div",
-     "text": true,
-     "h": 53,
-     "fs": 14
-    }
-   ]
-  },
-  "reveal": null,
-  "hoverMoves": [],
-  "moments": [],
-  "loops": [],
-  "ambient": null,
-  "from": "emilkowal.ski",
-  "scrub": [],
-  "pins": [],
-  "scrollFrom": null
- },
+ "motion": null,
  "controls": [
   {
    "kind": "link",
    "nav": false,
-   "w": 329,
-   "h": 17,
-   "icon": false,
+   "w": 1440,
+   "h": 39,
+   "icon": true,
    "style": {
-    "font": "400 14px/23.1px Sans",
+    "font": "400 14px/21px Sans",
     "fam": "Sans",
     "size": "14px",
     "weight": "400",
@@ -304,14 +261,451 @@
     "bgImage": "none",
     "border": "0px solid rgb(249, 249, 248)",
     "radius": "0px",
-    "pad": "0px 0px 0px 0px",
+    "pad": "0px 16px 0px 16px",
     "shadow": "none",
-    "deco": "underline"
+    "deco": "none"
    },
    "hover": {},
    "press": {},
    "transition": null
   }
  ],
- "imagery": 0.007
+ "imagery": 0.008,
+ "look": {
+  "layout": "about 74 words a screen (moderate)",
+  "imagery": "almost no pictures: type and colour carry the page, no gradients",
+  "components": "text links, hairline 1px dividers",
+  "voice": "medium sentences (median 12 words), talks to you (21% of sentences), exclamations in 7%"
+ },
+ "profile": {
+  "type": {
+   "pairing": [
+    {
+     "face": "Inter",
+     "source": null,
+     "kind": "sans",
+     "roles": [
+      "body",
+      "small"
+     ]
+    }
+   ],
+   "weights": [
+    {
+     "fam": "Sans",
+     "face": "Inter",
+     "variable": false,
+     "list": [
+      {
+       "w": 400,
+       "share": 91
+      },
+      {
+       "w": 500,
+       "share": 9
+      }
+     ]
+    }
+   ],
+   "feats": [
+    {
+     "role": "body",
+     "f": "\"cv01\", \"ss03\" + ligatures none"
+    },
+    {
+     "role": "small",
+     "f": "\"cv01\", \"ss03\" + ligatures none"
+    }
+   ],
+   "opszOff": [],
+   "opszSet": [],
+   "axes": [],
+   "cpl": null,
+   "ratio": null,
+   "jump": null,
+   "rhythm": []
+  },
+  "colour": {
+   "roles": [
+    {
+     "role": "text",
+     "css": "#21201c",
+     "hex": "#21201c",
+     "on": "#fdfdfc",
+     "ratio": 16.02,
+     "where": "headings, body"
+    },
+    {
+     "role": "muted",
+     "css": "#63635e",
+     "hex": "#63635e",
+     "on": "#fdfdfc",
+     "ratio": 5.93,
+     "where": "secondary text"
+    },
+    {
+     "role": "link",
+     "css": "#63635e",
+     "hex": "#63635e",
+     "on": "#fdfdfc",
+     "ratio": 5.93,
+     "where": "in running text, underlined"
+    }
+   ],
+   "pairs": [
+    {
+     "fg": "#63635e",
+     "bg": "#fdfdfc",
+     "ratio": 5.93,
+     "share": 70,
+     "level": "AA"
+    },
+    {
+     "fg": "#21201c",
+     "bg": "#fdfdfc",
+     "ratio": 16.02,
+     "share": 24,
+     "level": "AAA"
+    },
+    {
+     "fg": "#21201c",
+     "bg": "#f9f9f8",
+     "ratio": 15.48,
+     "share": 6,
+     "level": "AAA"
+    }
+   ],
+   "fails": [],
+   "failShare": 0,
+   "unknown": 0,
+   "gradients": [],
+   "gradText": false,
+   "gradHead": false,
+   "gradHeadline": false,
+   "gradSize": 0,
+   "masks": 0,
+   "selection": {
+    "bg": "#e2e1de",
+    "color": ""
+   }
+  },
+  "scheme": {
+   "from": "light",
+   "to": "dark",
+   "via": ".dark",
+   "alt": [
+    {
+     "role": "ground",
+     "css": "#111110"
+    },
+    {
+     "role": "surface",
+     "css": "#191918"
+    },
+    {
+     "role": "ink",
+     "css": "#eeeeec"
+    },
+    {
+     "role": "ink-soft",
+     "css": "#b5b3ad"
+    }
+   ],
+   "rules": {
+    "dark": 1,
+    "light": 1,
+    "toggles": [
+     ".dark",
+     ".light"
+    ],
+    "declared": "light"
+   },
+   "unreadable": 0
+  },
+  "layout": {
+   "col": null,
+   "contain": null,
+   "edges": null,
+   "width": 692,
+   "bps": [
+    {
+     "w": 640,
+     "min": 2,
+     "max": 2
+    },
+    {
+     "w": 768,
+     "min": 2,
+     "max": 0
+    },
+    {
+     "w": 1024,
+     "min": 2,
+     "max": 0
+    },
+    {
+     "w": 1280,
+     "min": 2,
+     "max": 0
+    }
+   ],
+   "dir": "mobile-first (min-width)",
+   "total": 11,
+   "widths": [
+    {
+     "vw": 390,
+     "display": 16,
+     "body": 16,
+     "h1": null,
+     "h2": null,
+     "cols": 1,
+     "maxCols": 1,
+     "links": 1,
+     "menu": false,
+     "overflow": false,
+     "tap": {
+      "n": 13,
+      "u24": 0,
+      "u44": 2
+     },
+     "gutter": 24,
+     "pad": 96,
+     "height": 1718,
+     "shot": "w390.jpg"
+    },
+    {
+     "vw": 768,
+     "display": 16,
+     "body": 16,
+     "h1": null,
+     "h2": null,
+     "cols": 1,
+     "maxCols": 1,
+     "links": 1,
+     "menu": false,
+     "overflow": false,
+     "tap": {
+      "n": 13,
+      "u24": 0,
+      "u44": 2
+     },
+     "gutter": 62,
+     "pad": 112,
+     "height": 1949,
+     "shot": "w768.jpg"
+    },
+    {
+     "vw": 1440,
+     "display": 16,
+     "body": 16,
+     "h1": null,
+     "h2": null,
+     "cols": 1,
+     "maxCols": 1,
+     "links": 1,
+     "menu": false,
+     "overflow": false,
+     "tap": {
+      "n": 13,
+      "u24": 0,
+      "u44": 2
+     },
+     "gutter": null,
+     "pad": null,
+     "height": 1949,
+     "shot": "source.png"
+    }
+   ],
+   "sec": null,
+   "density": {
+    "text": 8,
+    "media": 0,
+    "empty": 92
+   },
+   "container": 0,
+   "errors": []
+  },
+  "comp": {
+   "inv": {
+    "buttons": 0,
+    "button styles": 0,
+    "links": 16,
+    "inputs": 0,
+    "cards": 0,
+    "tags": 0,
+    "tabs": 0,
+    "lists": 0
+   },
+   "btns": [],
+   "states": [
+    {
+     "kind": "link",
+     "rest": "#21201c",
+     "hover": "no change",
+     "press": "same as hover"
+    }
+   ],
+   "ring": {
+    "seen": 5,
+    "visible": 5,
+    "style": "1px auto #63635e, offset 1px",
+    "skip": false
+   },
+   "field": null,
+   "link": {
+    "color": "#63635e",
+    "underline": true,
+    "thick": "1.28px",
+    "off": "auto",
+    "w": 400
+   },
+   "nav": {
+    "pos": "static",
+    "h": 40,
+    "bg": "transparent",
+    "blur": "",
+    "line": "",
+    "shadow": false,
+    "links": 1
+   },
+   "tabs": null,
+   "lists": {
+    "n": 0,
+    "bullets": 0,
+    "ruled": 0
+   },
+   "disabled": null,
+   "radius": [],
+   "borders": [
+    {
+     "w": "1px",
+     "c": "#e9e9e7",
+     "n": 1
+    }
+   ],
+   "shadows": [],
+   "icons": null,
+   "images": {
+    "n": 0
+   }
+  },
+  "voice": {
+   "headlines": null,
+   "cta": null,
+   "tone": {
+    "sentences": 14,
+    "words": 12,
+    "you": 21,
+    "we": 0,
+    "contractions": 14,
+    "imperative": 0,
+    "bang": 7,
+    "question": 0,
+    "wordLen": 4.56,
+    "numbers": 14
+   },
+   "ref": []
+  },
+  "access": {
+   "alt": {
+    "n": 0,
+    "text": 0,
+    "empty": 0,
+    "missing": 0
+   },
+   "landmarks": [
+    "header",
+    "main"
+   ],
+   "missing": [
+    "nav",
+    "footer"
+   ],
+   "h1": 0,
+   "skips": 0,
+   "first": null,
+   "lang": "en",
+   "reduced": {
+    "css": 2,
+    "js": false
+   },
+   "tap": {
+    "n": 13,
+    "u24": 0,
+    "u44": 2
+   },
+   "overflow390": false
+  },
+  "outline": {
+   "vw": 1440,
+   "nav": {
+    "h": 40,
+    "pos": "fixed",
+    "bg": "rgb(249, 249, 248)",
+    "blur": "",
+    "line": "1px rgb(233, 233, 231)",
+    "logoX": null,
+    "logo": "",
+    "items": [
+     {
+      "k": "link",
+      "side": "centre",
+      "x": 0,
+      "w": 1440,
+      "menu": true,
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(33, 32, 28)",
+      "border": "",
+      "h": 39,
+      "r": 0,
+      "text": 1
+     }
+    ],
+    "inset": 0,
+    "radius": 0
+   },
+   "content": null,
+   "devices": false,
+   "sections": []
+  }
+ },
+ "profileFrom": 0,
+ "assets": {
+  "icons": {
+   "n": 1,
+   "kind": "line",
+   "stroke": 2.25,
+   "cap": "round",
+   "join": "round",
+   "text": "1 line icons, 2.25px stroke at 24px, rounded caps"
+  },
+  "lines": [
+   "- Faces: Sans (1 file, `assets/font-*`)",
+   "- Icons: 1 line icons, 2.25px stroke at 24px, rounded caps (`assets/icon-*.svg`)"
+  ]
+ },
+ "crops": {
+  "nav": null,
+  "logo": {
+   "w": 103,
+   "h": 24,
+   "x": 398,
+   "y": 112,
+   "label": ""
+  },
+  "logowall": null,
+  "icons": null,
+  "motif": null
+ },
+ "words": {
+  "title": "Emil Kowalski",
+  "headline": "Today",
+  "sub": "",
+  "body": "",
+  "nav": [],
+  "buttons": [],
+  "heads": [],
+  "stats": [],
+  "labels": []
+ }
 }

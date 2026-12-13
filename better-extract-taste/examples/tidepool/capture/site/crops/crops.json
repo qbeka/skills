@@ -1,0 +1,972 @@
+{
+ "crops": [
+  {
+   "id": "nav",
+   "kind": "nav",
+   "file": "nav.png",
+   "css": [
+    1120,
+    72
+   ],
+   "el": {
+    "x": 0,
+    "y": 0,
+    "w": 1120,
+    "h": 72
+   },
+   "at": {
+    "x": 160,
+    "y": 0,
+    "w": 1120,
+    "h": 72
+   },
+   "style": {
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(22, 22, 22)",
+    "radius": 0,
+    "pad": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "border": "",
+    "shadow": "",
+    "font": {
+     "size": 16,
+     "weight": 400,
+     "lh": "24.8px",
+     "ls": "normal",
+     "family": "Inter",
+     "upper": false,
+     "italic": false
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(255, 255, 255)"
+   },
+   "text": "Tidepool Work Studio Journal Contact Start a project",
+   "labels": [
+    "Tidepool",
+    "Work",
+    "Studio",
+    "Journal",
+    "Contact",
+    "Start a project"
+   ]
+  },
+  {
+   "id": "logo",
+   "kind": "logo",
+   "file": "logo.png",
+   "css": [
+    132,
+    69
+   ],
+   "el": {
+    "x": 24,
+    "y": 25,
+    "w": 84,
+    "h": 20
+   },
+   "at": {
+    "x": 160,
+    "y": 26,
+    "w": 84,
+    "h": 20
+   },
+   "style": {
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(22, 22, 22)",
+    "radius": 0,
+    "pad": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "border": "",
+    "shadow": "",
+    "font": {
+     "size": 20,
+     "weight": 600,
+     "lh": "20px",
+     "ls": "-0.2px",
+     "family": "Fraunces",
+     "upper": false,
+     "italic": false
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(255, 255, 255)"
+   },
+   "text": "Tidepool",
+   "label": ""
+  },
+  {
+   "id": "h1",
+   "kind": "type",
+   "file": "h1.png",
+   "css": [
+    654,
+    236
+   ],
+   "el": {
+    "x": 34,
+    "y": 35,
+    "w": 585,
+    "h": 167
+   },
+   "at": {
+    "x": 160,
+    "y": 193,
+    "w": 585,
+    "h": 149
+   },
+   "style": {
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(22, 22, 22)",
+    "radius": 0,
+    "pad": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "border": "",
+    "shadow": "",
+    "font": {
+     "size": 76,
+     "weight": 400,
+     "lh": "74.48px",
+     "ls": "-2.28px",
+     "family": "Fraunces",
+     "upper": false,
+     "italic": false
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(255, 255, 255)"
+   },
+   "text": "Small boats, long voyages",
+   "role": "headline",
+   "two": null
+  },
+  {
+   "id": "sub",
+   "kind": "type",
+   "file": "sub.png",
+   "css": [
+    618,
+    108
+   ],
+   "el": {
+    "x": 24,
+    "y": 24,
+    "w": 570,
+    "h": 59
+   },
+   "at": {
+    "x": 160,
+    "y": 363,
+    "w": 570,
+    "h": 59
+   },
+   "style": {
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(102, 102, 102)",
+    "radius": 0,
+    "pad": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "border": "",
+    "shadow": "",
+    "font": {
+     "size": 19,
+     "weight": 400,
+     "lh": "29.45px",
+     "ls": "normal",
+     "family": "Inter",
+     "upper": false,
+     "italic": false
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(255, 255, 255)"
+   },
+   "text": "We plan and build calm software for teams who work near the water, one sturdy release at a time.",
+   "role": "lead"
+  },
+  {
+   "id": "label",
+   "kind": "type",
+   "file": "label.png",
+   "css": [
+    634,
+    64
+   ],
+   "el": {
+    "x": 24,
+    "y": 25,
+    "w": 585,
+    "h": 15
+   },
+   "at": {
+    "x": 160,
+    "y": 163,
+    "w": 585,
+    "h": 12
+   },
+   "style": {
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(217, 72, 43)",
+    "radius": 0,
+    "pad": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "border": "",
+    "shadow": "",
+    "font": {
+     "size": 12,
+     "weight": 500,
+     "lh": "12px",
+     "ls": "0.96px",
+     "family": "Inter",
+     "upper": true,
+     "italic": false
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(255, 255, 255)"
+   },
+   "text": "HARBOUR STUDIO",
+   "role": "label"
+  },
+  {
+   "id": "footer",
+   "kind": "footer",
+   "file": "footer.png",
+   "css": [
+    1120,
+    167
+   ],
+   "el": {
+    "x": 0,
+    "y": 0,
+    "w": 1120,
+    "h": 167
+   },
+   "at": {
+    "x": 160,
+    "y": 3861,
+    "w": 1120,
+    "h": 167
+   },
+   "style": {
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(102, 102, 102)",
+    "radius": 0,
+    "pad": [
+     72,
+     0,
+     72,
+     0
+    ],
+    "border": "1px rgb(226, 226, 226)",
+    "shadow": "",
+    "font": {
+     "size": 14,
+     "weight": 400,
+     "lh": "21.7px",
+     "ls": "normal",
+     "family": "Inter",
+     "upper": false,
+     "italic": false
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(255, 255, 255)"
+   },
+   "text": "Tidepool, a made-up studio Demo page for better-extract-taste"
+  },
+  {
+   "id": "section-1",
+   "kind": "section",
+   "file": "section-1.jpg",
+   "css": [
+    1440,
+    900
+   ],
+   "el": {
+    "x": 0,
+    "y": 0,
+    "w": 1440,
+    "h": 900
+   },
+   "at": {
+    "x": 0,
+    "y": 0,
+    "w": 1440,
+    "h": 900
+   },
+   "n": 1,
+   "full": 981
+  },
+  {
+   "id": "section-3",
+   "kind": "section",
+   "file": "section-3.png",
+   "css": [
+    1440,
+    167
+   ],
+   "el": {
+    "x": 0,
+    "y": 0,
+    "w": 1440,
+    "h": 167
+   },
+   "at": {
+    "x": 0,
+    "y": 3861,
+    "w": 1440,
+    "h": 167
+   },
+   "n": 3,
+   "full": 167
+  },
+  {
+   "id": "paint-0",
+   "kind": "paint",
+   "file": "paint-0.png",
+   "css": [
+    491,
+    349
+   ],
+   "el": {
+    "x": 6,
+    "y": 6,
+    "w": 479,
+    "h": 337
+   },
+   "at": {
+    "x": 801,
+    "y": 160,
+    "w": 479,
+    "h": 337
+   },
+   "style": {
+    "bg": "rgb(245, 245, 245)",
+    "color": "rgb(22, 22, 22)",
+    "radius": 18,
+    "pad": [
+     22,
+     22,
+     22,
+     22
+    ],
+    "border": "",
+    "shadow": "rgb(226, 226, 226) 0px 0px 0px 1px, rgba(28, 26, 22, 0.35) 0px 18px 40px -24px",
+    "font": {
+     "size": 16,
+     "weight": 400,
+     "lh": "24.8px",
+     "ls": "normal",
+     "family": "Inter",
+     "upper": false,
+     "italic": false
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(255, 255, 255)"
+   },
+   "text": "Tide tables, redrawn Field notes for the spring release",
+   "as": "bg",
+   "c": "rgb(245, 245, 245)"
+  },
+  {
+   "id": "paint-1",
+   "kind": "paint",
+   "file": "paint-1.png",
+   "css": [
+    393,
+    313
+   ],
+   "el": {
+    "x": 6,
+    "y": 6,
+    "w": 380,
+    "h": 300
+   },
+   "at": {
+    "x": 560,
+    "y": 1322,
+    "w": 380,
+    "h": 300
+   },
+   "style": {
+    "bg": "rgb(217, 72, 43)",
+    "color": "rgb(255, 255, 255)",
+    "radius": 18,
+    "pad": [
+     24,
+     24,
+     24,
+     24
+    ],
+    "border": "",
+    "shadow": "rgba(244, 240, 232, 0.12) 0px 0px 0px 1px inset",
+    "font": {
+     "size": 16,
+     "weight": 400,
+     "lh": "24.8px",
+     "ls": "normal",
+     "family": "Inter",
+     "upper": false,
+     "italic": false
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(34, 50, 74)"
+   },
+   "text": "Harbour master desk Operations, 2026",
+   "as": "bg",
+   "c": "rgb(217, 72, 43)"
+  },
+  {
+   "id": "paint-2",
+   "kind": "paint",
+   "file": "paint-2.png",
+   "css": [
+    393,
+    313
+   ],
+   "el": {
+    "x": 6,
+    "y": 6,
+    "w": 380,
+    "h": 300
+   },
+   "at": {
+    "x": 160,
+    "y": 1322,
+    "w": 380,
+    "h": 300
+   },
+   "style": {
+    "bg": "rgb(46, 66, 98)",
+    "color": "rgb(255, 255, 255)",
+    "radius": 18,
+    "pad": [
+     24,
+     24,
+     24,
+     24
+    ],
+    "border": "",
+    "shadow": "rgba(244, 240, 232, 0.12) 0px 0px 0px 1px inset",
+    "font": {
+     "size": 16,
+     "weight": 400,
+     "lh": "24.8px",
+     "ls": "normal",
+     "family": "Inter",
+     "upper": false,
+     "italic": false
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(34, 50, 74)"
+   },
+   "text": "North shore ferry app Booking, 2026",
+   "as": "bg",
+   "c": "rgb(46, 66, 98)"
+  },
+  {
+   "id": "paint-3",
+   "kind": "paint",
+   "file": "paint-3.png",
+   "css": [
+    393,
+    313
+   ],
+   "el": {
+    "x": 6,
+    "y": 6,
+    "w": 380,
+    "h": 300
+   },
+   "at": {
+    "x": 960,
+    "y": 1322,
+    "w": 380,
+    "h": 300
+   },
+   "style": {
+    "bg": "rgb(255, 255, 255)",
+    "color": "rgb(22, 22, 22)",
+    "radius": 18,
+    "pad": [
+     24,
+     24,
+     24,
+     24
+    ],
+    "border": "",
+    "shadow": "rgba(244, 240, 232, 0.12) 0px 0px 0px 1px inset",
+    "font": {
+     "size": 16,
+     "weight": 400,
+     "lh": "24.8px",
+     "ls": "normal",
+     "family": "Inter",
+     "upper": false,
+     "italic": false
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(34, 50, 74)"
+   },
+   "text": "Tide alerts Mobile, 2025",
+   "as": "bg",
+   "c": "rgb(255, 255, 255)"
+  },
+  {
+   "id": "paint-4",
+   "kind": "paint",
+   "file": "paint-4.png",
+   "css": [
+    143,
+    55
+   ],
+   "el": {
+    "x": 7,
+    "y": 7,
+    "w": 131,
+    "h": 42
+   },
+   "at": {
+    "x": 1150,
+    "y": 15,
+    "w": 131,
+    "h": 42
+   },
+   "style": {
+    "bg": "rgb(22, 22, 22)",
+    "color": "rgb(255, 255, 255)",
+    "radius": 10,
+    "pad": [
+     0,
+     18,
+     0,
+     18
+    ],
+    "border": "",
+    "shadow": "",
+    "font": {
+     "size": 14,
+     "weight": 500,
+     "lh": "14px",
+     "ls": "normal",
+     "family": "Inter",
+     "upper": false,
+     "italic": false
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(255, 255, 255)"
+   },
+   "text": "Start a project",
+   "as": "bg",
+   "c": "rgb(22, 22, 22)"
+  },
+  {
+   "id": "paint-5",
+   "kind": "paint",
+   "file": "paint-5.png",
+   "css": [
+    598,
+    162
+   ],
+   "el": {
+    "x": 6,
+    "y": 7,
+    "w": 585,
+    "h": 149
+   },
+   "at": {
+    "x": 160,
+    "y": 193,
+    "w": 585,
+    "h": 149
+   },
+   "style": {
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(22, 22, 22)",
+    "radius": 0,
+    "pad": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "border": "",
+    "shadow": "",
+    "font": {
+     "size": 76,
+     "weight": 400,
+     "lh": "74.48px",
+     "ls": "-2.28px",
+     "family": "Fraunces",
+     "upper": false,
+     "italic": false
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(255, 255, 255)"
+   },
+   "text": "Small boats, long voyages",
+   "as": "text",
+   "c": "rgb(22, 22, 22)"
+  },
+  {
+   "id": "paint-6",
+   "kind": "paint",
+   "file": "paint-6.png",
+   "css": [
+    582,
+    72
+   ],
+   "el": {
+    "x": 6,
+    "y": 6,
+    "w": 570,
+    "h": 59
+   },
+   "at": {
+    "x": 160,
+    "y": 363,
+    "w": 570,
+    "h": 59
+   },
+   "style": {
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(102, 102, 102)",
+    "radius": 0,
+    "pad": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "border": "",
+    "shadow": "",
+    "font": {
+     "size": 19,
+     "weight": 400,
+     "lh": "29.45px",
+     "ls": "normal",
+     "family": "Inter",
+     "upper": false,
+     "italic": false
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(255, 255, 255)"
+   },
+   "text": "We plan and build calm software for teams who work near the water, one sturdy release at a time.",
+   "as": "text",
+   "c": "rgb(102, 102, 102)"
+  },
+  {
+   "id": "paint-7",
+   "kind": "paint",
+   "file": "paint-7.png",
+   "css": [
+    46,
+    47
+   ],
+   "el": {
+    "x": 6,
+    "y": 6,
+    "w": 34,
+    "h": 34
+   },
+   "at": {
+    "x": 464,
+    "y": 691,
+    "w": 34,
+    "h": 34
+   },
+   "style": {
+    "bg": "rgb(34, 50, 74)",
+    "color": "rgb(22, 22, 22)",
+    "radius": 9,
+    "pad": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "border": "",
+    "shadow": "",
+    "font": {
+     "size": 16,
+     "weight": 400,
+     "lh": "24.8px",
+     "ls": "normal",
+     "family": "Inter",
+     "upper": false,
+     "italic": true
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(245, 245, 245)"
+   },
+   "text": "",
+   "as": "bg",
+   "c": "rgb(34, 50, 74)"
+  },
+  {
+   "id": "paint-8",
+   "kind": "paint",
+   "file": "paint-8.png",
+   "css": [
+    46,
+    47
+   ],
+   "el": {
+    "x": 6,
+    "y": 6,
+    "w": 34,
+    "h": 34
+   },
+   "at": {
+    "x": 1032,
+    "y": 691,
+    "w": 34,
+    "h": 34
+   },
+   "style": {
+    "bg": "rgb(154, 167, 184)",
+    "color": "rgb(22, 22, 22)",
+    "radius": 9,
+    "pad": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "border": "",
+    "shadow": "",
+    "font": {
+     "size": 16,
+     "weight": 400,
+     "lh": "24.8px",
+     "ls": "normal",
+     "family": "Inter",
+     "upper": false,
+     "italic": true
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(245, 245, 245)"
+   },
+   "text": "",
+   "as": "bg",
+   "c": "rgb(154, 167, 184)"
+  },
+  {
+   "id": "paint-9",
+   "kind": "paint",
+   "file": "paint-9.png",
+   "css": [
+    263,
+    46
+   ],
+   "el": {
+    "x": -76,
+    "y": 6,
+    "w": 332,
+    "h": 33
+   },
+   "at": {
+    "x": 184,
+    "y": 1537,
+    "w": 332,
+    "h": 33
+   },
+   "style": {
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(255, 255, 255)",
+    "radius": 0,
+    "pad": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "border": "",
+    "shadow": "",
+    "font": {
+     "size": 30,
+     "weight": 400,
+     "lh": "33px",
+     "ls": "-0.3px",
+     "family": "Fraunces",
+     "upper": false,
+     "italic": false
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(46, 66, 98)"
+   },
+   "text": "North shore ferry app",
+   "as": "text",
+   "c": "rgb(255, 255, 255)"
+  },
+  {
+   "id": "paint-10",
+   "kind": "paint",
+   "file": "paint-10.png",
+   "css": [
+    598,
+    25
+   ],
+   "el": {
+    "x": 6,
+    "y": 7,
+    "w": 585,
+    "h": 12
+   },
+   "at": {
+    "x": 160,
+    "y": 163,
+    "w": 585,
+    "h": 12
+   },
+   "style": {
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(217, 72, 43)",
+    "radius": 0,
+    "pad": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "border": "",
+    "shadow": "",
+    "font": {
+     "size": 12,
+     "weight": 500,
+     "lh": "12px",
+     "ls": "0.96px",
+     "family": "Inter",
+     "upper": true,
+     "italic": false
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(255, 255, 255)"
+   },
+   "text": "HARBOUR STUDIO",
+   "as": "text",
+   "c": "rgb(217, 72, 43)"
+  },
+  {
+   "id": "button-0",
+   "kind": "button",
+   "file": "button-0.png",
+   "css": [
+    179,
+    81
+   ],
+   "el": {
+    "x": 25,
+    "y": 15,
+    "w": 131,
+    "h": 42
+   },
+   "at": {
+    "x": 1150,
+    "y": 15,
+    "w": 131,
+    "h": 42
+   },
+   "style": {
+    "bg": "rgb(22, 22, 22)",
+    "color": "rgb(255, 255, 255)",
+    "radius": 10,
+    "pad": [
+     0,
+     18,
+     0,
+     18
+    ],
+    "border": "",
+    "shadow": "",
+    "font": {
+     "size": 14,
+     "weight": 500,
+     "lh": "14px",
+     "ls": "normal",
+     "family": "Inter",
+     "upper": false,
+     "italic": false
+    },
+    "opacity": 1,
+    "filter": "",
+    "ground": "rgb(255, 255, 255)"
+   },
+   "text": "Start a project",
+   "look": "filled",
+   "inNav": true,
+   "states": {
+    "hover": "button-0-hover.png",
+    "press": "button-0-press.png",
+    "focus": "button-0-focus.png"
+   }
+  }
+ ],
+ "words": {
+  "title": "Tidepool demo page",
+  "headline": "Small boats, long voyages",
+  "sub": "We plan and build calm software for teams who work near the water, one sturdy release at a time.",
+  "body": "",
+  "nav": [
+   "Tidepool",
+   "Work",
+   "Studio",
+   "Journal",
+   "Contact",
+   "Start a project"
+  ],
+  "buttons": [
+   "Start a project",
+   "See the work"
+  ],
+  "heads": [
+   {
+    "text": "What we keep on deck",
+    "size": 44,
+    "two": null
+   },
+   {
+    "text": "Recent voyages",
+    "size": 44,
+    "two": null
+   }
+  ],
+  "stats": [],
+  "labels": [
+   "HARBOUR STUDIO"
+  ]
+ }
+}

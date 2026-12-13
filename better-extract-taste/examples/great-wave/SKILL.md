@@ -1,16 +1,17 @@
 ---
 name: great-wave-taste
-description: "Build UI in the great wave taste (a woodblock print; flat cream paper, two Prussian blues doing all the drawing, and one curve that owns the page). Use for any page, component, screen or restyle that should look and move like it: hold its tokens, type scale, rules and motion."
+description: "Design in the spirit of great wave (a woodblock print; flat cream paper, two Prussian blues doing all the drawing, and one curve that owns the page). Use for any page, component, screen or restyle that should look and move like it: hold its tokens, type scale, rules and motion."
 ---
 
 # great wave
 
-Measured from great-wave.jpg. Before writing UI:
-1. Paste tokens.css (or the :root block below and its Load link) into the global stylesheet, or use tailwind.config.js.
-2. Set every text style from the Type table, every colour from a token, every duration and curve from Motion.
-3. Compose pages like the Page outline: its top bar, its order of sections, how each one is painted, aligned and boxed.
-4. Hold each Rule and Avoid. Where this file is silent, choose the plainer option that keeps its numbers.
-5. Never bring in a source's name, words, logo or pictures.
+The design philosophy of great-wave.jpg, and the system it is built with, measured from the live site. Design your own product in its spirit:
+1. Read the Philosophy: it says why the site looks the way it does. Keep those reasons, in your product's own words and content.
+2. Paste tokens.css (or the :root block below and its Load link) into the global stylesheet, or use tailwind.config.js.
+3. Set every text style from the Type table, every colour from a token, every duration and curve from Motion.
+4. Compose pages like the Page outline and use pictures, icons and motifs as Imagery says.
+5. Hold each Rule and Avoid. Where this file is silent, choose the plainer option that keeps its numbers.
+6. Never take the site's name, logo, words or pictures: write your own and draw or shoot your own.
 
 Feels: a woodblock print; flat cream paper, two Prussian blues doing all the drawing, and one curve that owns the page
 

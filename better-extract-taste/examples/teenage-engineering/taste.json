@@ -1,5 +1,5 @@
 {
- "name": "grey tiles black band",
+ "name": "teenage.engineering",
  "weights": [
   1
  ],
@@ -7,14 +7,15 @@
   {
    "ref": "https://teenage.engineering",
    "kind": "url",
+   "nameHash": [],
    "w": 100,
    "i": 0,
    "size": [
     1440,
     900
    ],
-   "ground": "#d3d4d7",
-   "dark": false,
+   "ground": "#000000",
+   "dark": true,
    "slug": "teenage-engineering",
    "shots": {
     "source": "source.png",
@@ -27,132 +28,142 @@
     "film": [
      [
       0,
-      5.17,
+      3.22,
       0
      ],
      [
-      5.17,
-      7.25,
+      3.22,
+      3.6,
+      360
+     ],
+     [
+      3.6,
+      5.82,
+      0
+     ],
+     [
+      5.82,
+      7.88,
       1500
      ],
      [
-      7.25,
-      7.87,
+      7.88,
+      8.5,
       3000
      ],
      [
-      7.87,
-      8.13,
+      8.5,
+      8.77,
       0
      ],
      [
-      8.13,
-      8.2,
+      8.77,
+      8.83,
       80
      ],
      [
-      8.2,
-      8.27,
+      8.83,
+      8.9,
       240
      ],
      [
-      8.27,
-      8.33,
+      8.9,
+      8.97,
       400
      ],
      [
-      8.33,
-      8.4,
+      8.97,
+      9.03,
       560
      ],
      [
-      8.4,
-      8.47,
+      9.03,
+      9.1,
       720
      ],
      [
-      8.47,
-      8.53,
+      9.1,
+      9.17,
       880
      ],
      [
-      8.53,
-      8.6,
+      9.17,
+      9.23,
       1040
      ],
      [
-      8.6,
-      8.67,
+      9.23,
+      9.3,
       1200
      ],
      [
-      8.67,
-      8.73,
+      9.3,
+      9.37,
       1360
      ],
      [
-      8.73,
-      8.8,
+      9.37,
+      9.43,
       1520
      ],
      [
-      8.8,
-      8.87,
+      9.43,
+      9.5,
       1680
      ],
      [
-      8.87,
-      8.93,
+      9.5,
+      9.57,
       1840
      ],
      [
-      8.93,
-      9,
+      9.57,
+      9.63,
       2000
      ],
      [
-      9,
-      9.07,
+      9.63,
+      9.7,
       2160
      ],
      [
-      9.07,
-      9.13,
+      9.7,
+      9.77,
       2320
      ],
      [
-      9.13,
-      9.2,
+      9.77,
+      9.83,
       2480
      ],
      [
-      9.2,
-      9.27,
+      9.83,
+      9.9,
       2640
      ],
      [
-      9.27,
-      9.33,
+      9.9,
+      9.97,
       2800
      ],
      [
-      9.33,
-      9.4,
+      9.97,
+      10.03,
       2960
      ],
      [
-      9.4,
-      9.47,
+      10.03,
+      10.1,
       3120
      ],
      [
-      9.47,
-      9.53,
+      10.1,
+      10.17,
       3280
      ],
      [
-      9.53,
-      9.83,
+      10.17,
+      10.47,
       3440
      ]
     ]
@@ -160,33 +171,32 @@
    "videoStart": null,
    "s": {
     "structure": 1,
-    "ink": 0.912,
+    "ink": 0.689,
     "accent": 0,
     "display": 0,
     "body": 0.7,
-    "measure": 0,
-    "motion": 0,
+    "measure": 0.6,
+    "motion": 0.027,
     "scroll": 0,
-    "shape": 1,
+    "shape": 0.6,
     "density": 1
    },
    "L": {
-    "ground": 0.87,
-    "ink": 0.273
-   },
-   "nameHash": []
+    "ground": 0,
+    "ink": 0.922
+   }
   }
  ],
  "lead": "https://teenage.engineering",
- "dark": false,
+ "dark": true,
  "blendMap": {
   "structure": "teenage.engineering",
   "ink": "teenage.engineering",
   "accent": null,
   "display": null,
   "body": "teenage.engineering",
-  "measure": null,
-  "motion": null,
+  "measure": "teenage.engineering",
+  "motion": "teenage.engineering",
   "scroll": null,
   "shape": "teenage.engineering",
   "density": "teenage.engineering"
@@ -197,29 +207,15 @@
   "accent": null,
   "display": null,
   "body": 0,
-  "measure": null,
-  "motion": null,
+  "measure": 0,
+  "motion": 0,
   "scroll": null,
   "shape": 0,
   "density": 0
  },
+ "diff": null,
+ "shared": [],
  "palette": [
-  {
-   "hex": "#d3d4d7",
-   "css": "#d3d4d7",
-   "a": 1,
-   "rgb": [
-    211,
-    212,
-    215
-   ],
-   "role": "ground",
-   "where": "page",
-   "share": 0.5878,
-   "from": [
-    0
-   ]
-  },
   {
    "hex": "#000000",
    "css": "#000000",
@@ -229,25 +225,41 @@
     0,
     0
    ],
-   "role": "band",
-   "where": "inverted sections",
-   "share": 0.3481,
+   "role": "ground",
+   "where": "page",
+   "share": 0.3722,
    "from": [
     0
    ]
   },
   {
-   "hex": "#272727",
-   "css": "#272727",
+   "hex": "#d3d4d7",
+   "css": "#d3d4d7",
    "a": 1,
    "rgb": [
-    39,
-    39,
-    39
+    211,
+    212,
+    215
+   ],
+   "role": "band",
+   "where": "inverted sections",
+   "share": 0.5959,
+   "from": [
+    0
+   ]
+  },
+  {
+   "hex": "#e5e5e5",
+   "css": "#e5e5e5",
+   "a": 1,
+   "rgb": [
+    229,
+    229,
+    229
    ],
    "role": "ink",
    "where": "headings, body",
-   "share": 0.0641,
+   "share": 0.0319,
    "from": [
     0
    ]
@@ -258,30 +270,29 @@
    "role": "body",
    "fam": "te-20",
    "stack": "te-20, Unicode, sans-serif",
-   "size": 16,
-   "weight": 100,
-   "lh": 1.5,
+   "size": 19.1,
+   "weight": 300,
+   "lh": 1.15,
    "ls": 0,
    "upper": false,
    "italic": false,
-   "n": 193
+   "n": 146
   }
  ],
  "fonts": {
   "te-20": {
-   "source": "Univers TE20",
-   "swap": "Inter Tight",
+   "source": "te-20",
+   "swap": "Red Hat Display",
    "kind": "sans",
    "kept": false,
-   "distance": 0.146,
+   "distance": 0.063,
    "weights": [
-    100,
     300
    ],
    "metrics": {
-    "x": 0.506,
+    "x": 0.505,
     "cap": 0.723,
-    "w": 0.4761,
+    "w": 0.4967,
     "mono": false,
     "serif": false,
     "loaded": true
@@ -293,14 +304,60 @@
   "card": 9,
   "pill": false,
   "shadow": null,
+  "shadowN": 0,
   "blur": null
  },
  "space": {
-  "width": null,
+  "width": 1308,
   "section": null,
   "gap": 22
  },
- "motion": null,
+ "motion": {
+  "enter": null,
+  "alt": null,
+  "hover": null,
+  "press": null,
+  "load": null,
+  "reveal": null,
+  "hoverMoves": [
+   {
+    "el": 6,
+    "self": false,
+    "duration": 700,
+    "easing": {
+     "css": "cubic-bezier(0.3, 0, 0.2, 1)",
+     "kind": "css",
+     "exact": true
+    },
+    "props": {
+     "r": [
+      0,
+      180
+     ]
+    },
+    "dom": "r"
+   }
+  ],
+  "moments": [],
+  "loops": [],
+  "ambient": null,
+  "from": "teenage.engineering",
+  "intro": null,
+  "text": [],
+  "hoverFx": [],
+  "cursor": null,
+  "trail": null,
+  "pageT": null,
+  "blend": [],
+  "router": null,
+  "header": null,
+  "marquee": [],
+  "smooth": null,
+  "media": [],
+  "scrub": [],
+  "pins": [],
+  "scrollFrom": null
+ },
  "controls": [
   {
    "kind": "link",
@@ -329,5 +386,597 @@
    "transition": null
   }
  ],
- "imagery": 0.128
+ "imagery": 0.184,
+ "look": {
+  "layout": "4-column grid, 1px gutters, about 11 words a screen (sparse)",
+  "imagery": "many pictures (42) with 9px corners, no gradients, greyscale, full-bleed media",
+  "components": "text links, cards with 9px corners, no shadow",
+  "voice": ""
+ },
+ "profile": {
+  "type": {
+   "pairing": [
+    {
+     "face": "Red Hat Display",
+     "source": "te-20",
+     "kind": "sans",
+     "roles": [
+      "heading",
+      "body"
+     ]
+    }
+   ],
+   "weights": [
+    {
+     "fam": "te-20",
+     "face": "Red Hat Display",
+     "variable": false,
+     "list": [
+      {
+       "w": 100,
+       "share": 23
+      },
+      {
+       "w": 300,
+       "share": 77
+      }
+     ]
+    }
+   ],
+   "feats": [],
+   "opszOff": [],
+   "opszSet": [],
+   "axes": [],
+   "cpl": {
+    "ch": 120,
+    "px": 1308,
+    "lo": 120,
+    "hi": 120,
+    "n": 146
+   },
+   "ratio": null,
+   "jump": 1.38,
+   "rhythm": []
+  },
+  "colour": {
+   "roles": [
+    {
+     "role": "text",
+     "css": "#e5e5e5",
+     "hex": "#e5e5e5",
+     "on": "#000000",
+     "ratio": 16.67,
+     "where": "headings, body"
+    },
+    {
+     "role": "success",
+     "css": "#006837",
+     "hex": "#006837",
+     "on": "#000000",
+     "ratio": 3.04,
+     "where": "named in CSS",
+     "src": "--success"
+    },
+    {
+     "role": "danger",
+     "css": "#c0262c",
+     "hex": "#c0262c",
+     "on": "#000000",
+     "ratio": 3.55,
+     "where": "named in CSS",
+     "src": "--error"
+    }
+   ],
+   "pairs": [
+    {
+     "fg": "#e5e5e5",
+     "bg": "#000000",
+     "ratio": 16.67,
+     "share": 92,
+     "level": "AAA"
+    },
+    {
+     "fg": "#a0a0a0",
+     "bg": "#000000",
+     "ratio": 8.06,
+     "share": 8,
+     "level": "AAA"
+    }
+   ],
+   "fails": [],
+   "failShare": 0,
+   "unknown": 75,
+   "gradients": [],
+   "gradText": false,
+   "gradHead": false,
+   "gradHeadline": false,
+   "gradSize": 0,
+   "masks": 0,
+   "selection": null
+  },
+  "scheme": {
+   "from": "light",
+   "alt": null,
+   "rules": {
+    "dark": 0,
+    "light": 0,
+    "toggles": [
+     ".light"
+    ],
+    "declared": "normal"
+   },
+   "unreadable": 1
+  },
+  "layout": {
+   "col": {
+    "k": 4,
+    "g": 1,
+    "n": 1
+   },
+   "contain": null,
+   "edges": {
+    "l": 66,
+    "r": 1374,
+    "w": 1308
+   },
+   "width": 1308,
+   "bps": [
+    {
+     "w": 480,
+     "min": 2,
+     "max": 2
+    },
+    {
+     "w": 600,
+     "min": 0,
+     "max": 2
+    },
+    {
+     "w": 767,
+     "min": 53,
+     "max": 17
+    },
+    {
+     "w": 1200,
+     "min": 2,
+     "max": 0
+    }
+   ],
+   "dir": "mobile-first (min-width)",
+   "total": 78,
+   "widths": [
+    {
+     "vw": 390,
+     "display": 10.7,
+     "body": 14.3,
+     "h1": null,
+     "h2": null,
+     "cols": 2,
+     "maxCols": 3,
+     "links": 0,
+     "menu": false,
+     "overflow": false,
+     "tap": {
+      "n": 48,
+      "u24": 0,
+      "u44": 11
+     },
+     "gutter": 18,
+     "pad": 36,
+     "height": 4569,
+     "shot": "w390.jpg"
+    },
+    {
+     "vw": 768,
+     "display": 19.5,
+     "body": 14.1,
+     "h1": null,
+     "h2": null,
+     "cols": 4,
+     "maxCols": 4,
+     "links": 22,
+     "menu": false,
+     "overflow": false,
+     "tap": {
+      "n": 69,
+      "u24": 27,
+      "u44": 31
+     },
+     "gutter": 37,
+     "pad": null,
+     "height": 2435,
+     "shot": "w768.jpg"
+    },
+    {
+     "vw": 1440,
+     "display": 19.5,
+     "body": 19.1,
+     "h1": null,
+     "h2": null,
+     "cols": 4,
+     "maxCols": 4,
+     "links": 22,
+     "menu": false,
+     "overflow": false,
+     "tap": {
+      "n": 70,
+      "u24": 19,
+      "u44": 27
+     },
+     "gutter": null,
+     "pad": null,
+     "height": 4385,
+     "shot": "source.png"
+    }
+   ],
+   "sec": null,
+   "density": {
+    "text": 0,
+    "media": 97,
+    "empty": 3
+   },
+   "container": 0,
+   "errors": []
+  },
+  "comp": {
+   "inv": {
+    "buttons": 0,
+    "button styles": 0,
+    "links": 42,
+    "inputs": 0,
+    "cards": 25,
+    "tags": 0,
+    "tabs": 0,
+    "lists": 0
+   },
+   "btns": [],
+   "states": [
+    {
+     "kind": "link, nav",
+     "rest": "#f1f2f2",
+     "hover": "no change",
+     "press": "same as hover"
+    }
+   ],
+   "ring": {
+    "seen": 5,
+    "visible": 5,
+    "style": "1px auto #005fcc, offset 1px",
+    "skip": false
+   },
+   "field": null,
+   "link": null,
+   "nav": {
+    "pos": "absolute",
+    "h": 0,
+    "bg": "transparent",
+    "blur": "",
+    "line": "",
+    "shadow": false,
+    "links": 25
+   },
+   "tabs": null,
+   "lists": {
+    "n": 0,
+    "bullets": 0,
+    "ruled": 0
+   },
+   "disabled": {
+    "op": 1,
+    "color": "#000000",
+    "bg": "#d3d4d7",
+    "cursor": "default",
+    "n": 13
+   },
+   "radius": [
+    {
+     "v": 9,
+     "n": 25
+    }
+   ],
+   "borders": [],
+   "shadows": [],
+   "icons": null,
+   "images": {
+    "n": 39,
+    "ratios": [
+     "1:1 (37)",
+     "panorama (1)",
+     "4:3 (1)"
+    ],
+    "fit": "fill",
+    "cropped": 0,
+    "radius": "9px",
+    "fx": [
+     "greyscale (7)",
+     "graded (7)"
+    ],
+    "overlays": 0,
+    "grain": false
+   }
+  },
+  "voice": {
+   "headlines": null,
+   "cta": {
+    "n": 17,
+    "verb": 1,
+    "words": 1,
+    "casing": "lower",
+    "arrow": 0,
+    "punct": 0
+   },
+   "tone": null,
+   "ref": []
+  },
+  "access": {
+   "alt": {
+    "n": 39,
+    "text": 12,
+    "empty": 27,
+    "missing": 0
+   },
+   "landmarks": [
+    "nav",
+    "main",
+    "footer"
+   ],
+   "missing": [
+    "header"
+   ],
+   "h1": 0,
+   "skips": 0,
+   "first": null,
+   "lang": "en",
+   "reduced": {
+    "css": 1,
+    "js": false
+   },
+   "tap": {
+    "n": 48,
+    "u24": 0,
+    "u44": 11
+   },
+   "overflow390": false
+  },
+  "outline": {
+   "vw": 1440,
+   "nav": null,
+   "content": {
+    "l": 66,
+    "r": 1374,
+    "w": 1308
+   },
+   "devices": false,
+   "sections": [
+    {
+     "items2": null,
+     "place": null,
+     "cv": null,
+     "pattern": null,
+     "y": 367,
+     "h": 2512,
+     "paint": {
+      "kind": "colour",
+      "c": "rgb(0, 0, 0)"
+     },
+     "inset": 0,
+     "panelR": 0,
+     "H": null,
+     "label": null,
+     "sub": null,
+     "acts": [],
+     "form": null,
+     "pics": 37,
+     "picArea": 1,
+     "bleed": false,
+     "logos": null,
+     "items": {
+      "deck": false,
+      "shots": [
+       {
+        "x": 2,
+        "y": 367,
+        "w": 358,
+        "h": 358
+       },
+       {
+        "x": 361,
+        "y": 367,
+        "w": 358,
+        "h": 358
+       },
+       {
+        "x": 720,
+        "y": 367,
+        "w": 358,
+        "h": 358
+       },
+       {
+        "x": 1079,
+        "y": 367,
+        "w": 358,
+        "h": 358
+       }
+      ],
+      "area": 3075936,
+      "logo": false,
+      "inner": {
+       "title": 0,
+       "tone2": false,
+       "arrow": false,
+       "button": false,
+       "ui": false,
+       "media": "picture",
+       "stat": 0,
+       "logo": false
+      },
+      "rules": "",
+      "grey": false,
+      "dim": 0,
+      "n": 24,
+      "row": 4,
+      "w": 358,
+      "h": 358,
+      "r": 0,
+      "bg": "rgba(0, 0, 0, 0)",
+      "border": "",
+      "shadow": false,
+      "pic": true,
+      "over": false,
+      "big": 0,
+      "gap": 1,
+      "looks": [
+       {
+        "names": [
+         "light grey"
+        ],
+        "material": "an interface or drawing",
+        "m": [
+         2.7,
+         0.004,
+         12,
+         0.95
+        ],
+        "hex": [
+         "#d8d7da"
+        ],
+        "pattern": false
+       },
+       {
+        "names": [
+         "light grey",
+         "grey"
+        ],
+        "material": "an interface or drawing",
+        "m": [
+         3.6,
+         0.005,
+         19,
+         0.81
+        ],
+        "hex": [
+         "#d8d7da",
+         "#b7b7b9"
+        ],
+        "pattern": false
+       },
+       {
+        "names": [
+         "light grey"
+        ],
+        "material": "an interface or drawing",
+        "m": [
+         3,
+         0.005,
+         11,
+         0.9
+        ],
+        "hex": [
+         "#d8d8da"
+        ],
+        "pattern": false
+       }
+      ]
+     },
+     "cells": null,
+     "split": ""
+    },
+    {
+     "items2": null,
+     "place": null,
+     "cv": null,
+     "pattern": null,
+     "y": 2879,
+     "h": 147,
+     "paint": {
+      "kind": "colour",
+      "c": "rgb(0, 0, 0)"
+     },
+     "inset": 0,
+     "panelR": 0,
+     "H": null,
+     "label": null,
+     "sub": null,
+     "acts": [],
+     "form": null,
+     "pics": 0,
+     "picArea": 0,
+     "bleed": false,
+     "logos": null,
+     "items": null,
+     "cells": null,
+     "split": ""
+    }
+   ]
+  }
+ },
+ "profileFrom": 0,
+ "assets": {
+  "icons": null,
+  "lines": [
+   "- `assets/logo-svg-d15ef2a4.svg`: logo in the footer, 35×19",
+   "- `assets/photo-door-04-1500-bw3ijjpd-35b4e301.webp`: photo, light grey, grey in the card, 1500×1500",
+   "- `assets/photo-day-5-ce6eab6a.webp`: photo, light grey, grey in section 1, 1024×1024",
+   "- `assets/photo-door-14-1500-cdm0lbf9-8dfc684c.webp`: photo, light grey, grey in the card, 1500×1500",
+   "- `assets/illustration-6b16bb88d1b3d17604058452-b2d85a5f.webp`: illustration, on a plain black ground, near-black, grey, 4096×3072",
+   "- Faces: te-20 (2 files, `assets/font-*`)"
+  ]
+ },
+ "crops": {
+  "nav": {
+   "h": 118,
+   "labels": [
+    "teenage engineering",
+    "product",
+    "instruments",
+    "audio",
+    "designs",
+    "store",
+    "checkout",
+    "deals",
+    "newsletter",
+    "instagram"
+   ]
+  },
+  "logo": {
+   "w": 141,
+   "h": 65,
+   "x": 66,
+   "y": 10,
+   "label": ""
+  },
+  "logowall": null,
+  "icons": null,
+  "motif": {
+   "device": false,
+   "alt": "",
+   "video": false,
+   "count": 0,
+   "w": 1434,
+   "h": 178,
+   "r": 0
+  }
+ },
+ "words": {
+  "title": "teenage engineering",
+  "headline": "WELCOME TO OUR ADVENT CALENDAR FOR 2026. OPEN A NEW DOOR EACH DAY TO REVEAL A SPECIAL OFFER, GIFT, OR NEW LAUNCH FROM DECEMBER 1ST TO DECEMBER 25TH.",
+  "sub": "",
+  "body": "",
+  "nav": [
+   "teenage engineering",
+   "product",
+   "instruments",
+   "audio",
+   "designs",
+   "store",
+   "checkout",
+   "deals",
+   "newsletter",
+   "instagram"
+  ],
+  "buttons": [],
+  "heads": [],
+  "stats": [],
+  "labels": []
+ }
 }
