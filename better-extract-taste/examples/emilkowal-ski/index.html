@@ -61,7 +61,9 @@
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   .f { padding: 28px; display: grid; grid-template-columns: auto 1fr; gap: 4px 26px; align-items: end; }
   .f + .f { border-top: 1px solid var(--taste-line, rgba(127,127,127,.2)); }
-  .aa { font-size: 112px; line-height: 1; letter-spacing: -0.03em; margin-bottom: -.12em; }
+  .aa { font-size: 112px; line-height: 1; letter-spacing: -0.03em; margin-bottom: -.12em; display: flex; gap: 22px; align-items: baseline; }
+  .aa .own { font-style: normal; color: var(--taste-ink-soft, var(--taste-ink)); }
+  .aa .own::after { content: "own file"; display: block; font: 400 11px/1 var(--taste-sans); letter-spacing: 0; margin-top: -4px; }
   .meta b { display: block; font-weight: 500; font-size: 15px; font-family: var(--taste-sans); }
   .meta span { font: 12px/16px var(--taste-sans); color: var(--taste-ink-soft, var(--taste-ink)); }
   .set { margin-top: 10px; font-size: 15px; line-height: 22px; padding-bottom: 2px; color: var(--taste-ink-soft, var(--taste-ink)); word-break: break-all; }
@@ -160,7 +162,7 @@
   a { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: var(--taste-radius, 8px); background: var(--taste-surface, color-mix(in oklab, var(--taste-ink) 5%, var(--taste-ground))); color: var(--taste-ink); font: 400 12px/1 var(--taste-sans); text-decoration: none; transition: background-color var(--taste-hover, 150ms ease); }
   a:hover { background: var(--taste-surface-2, color-mix(in oklab, var(--taste-ink) 9%, var(--taste-ground))); }
   a:focus-visible { outline: 2px solid var(--taste-accent, var(--taste-ink)); outline-offset: 2px; }
-  .chev { width: 6px; height: 9px; }
+  .chev { width: 6px; height: 9px; } .chev.ri { width: 12px; height: 12px; }
   .rule { position: relative; height: 1px; margin-top: 20px; background: var(--taste-line, color-mix(in oklab, var(--taste-ink) 12%, var(--taste-ground))); }
   .rule i { position: absolute; left: 0; top: 0; width: 10px; height: 1px; background: var(--taste-ink); }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -199,7 +201,7 @@
   .n span { padding-left: 8px; border-left: 1px solid var(--taste-line, color-mix(in oklab, var(--taste-ink) 12%, var(--taste-ground))); color: var(--taste-ink-soft, color-mix(in oklab, var(--taste-ink) 62%, var(--taste-ground))); font: 400 12px/1 var(--taste-sans); }
   p { margin: 0; color: var(--taste-ink-soft, color-mix(in oklab, var(--taste-ink) 62%, var(--taste-ground))); font: 500 calc(var(--taste-k-small, 1) * 14px)/1.64 'Inter', system-ui, sans-serif; letter-spacing: 0em; line-height: 1.5; max-width: 26em; }
   .c .b2 { justify-self: start; }
-  .chev { width: 6px; height: 9px; }
+  .chev { width: 6px; height: 9px; } .chev.ri { width: 12px; height: 12px; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 <div class="w"><div class="row"><div class="c"><div class="n"><i></i><b>Margin Notes</b><span>Easing</span></div><p>Short essays on interface craft</p><button class="b2" type="button">All notes<svg class="chev" viewBox="0 0 8 12" aria-hidden="true"><path d="M2 1.5 6.5 6 2 10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="c"><div class="n"><i></i><b>Margin Course</b><span>Springs</span></div><p>A slow course on motion that feels right</p><button class="b2" type="button">All notes<svg class="chev" viewBox="0 0 8 12" aria-hidden="true"><path d="M2 1.5 6.5 6 2 10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div>
@@ -298,6 +300,9 @@
   .inv b { font: 600 18px/1.2 var(--taste-display, var(--taste-sans)); letter-spacing: -0.01em;  white-space: nowrap; }
   .tag { background: var(--taste-surface, color-mix(in oklab, var(--taste-ink) 5%, var(--taste-ground))); display: flex; justify-content: center; gap: 12px; }
   .tag i { width: 34px; height: 34px; border-radius: var(--taste-radius-card, var(--taste-radius, 8px)); background: var(--taste-accent, var(--taste-ink)); color: var(--taste-ground); display: grid; place-items: center; font: 700 15px/1 var(--taste-display, var(--taste-sans)); font-style: normal; letter-spacing: -0.02em; }
+  .own { grid-column: 1 / -1; min-height: 96px; display: flex; gap: 14px; justify-content: center; color: var(--taste-ink); border-top: 1px solid var(--taste-line, color-mix(in oklab, var(--taste-ink) 12%, var(--taste-ground))); }
+  .own svg, .own img { height: 30px; width: auto; max-width: 220px; }
+  .own span { font: 400 11px/1.2 var(--taste-sans); color: var(--taste-ink-soft, color-mix(in oklab, var(--taste-ink) 62%, var(--taste-ground))); }
   .tag b { font: 500 16px/1.2 var(--taste-sans); color: var(--taste-ink); white-space: nowrap; }
 </style>
 <div class="g"><div class="c big"><b>Margin</b></div><div class="c inv"><b>Margin</b></div><div class="c tag"><i>M</i><b>Margin</b></div></div>

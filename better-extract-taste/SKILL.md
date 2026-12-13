@@ -26,6 +26,7 @@ T capture poster.jpg clip.mp4                         # images, videos (ffmpeg) 
 | `index.html` + `canvas.js` + `fonts/` | The board: source, palette, type, buttons in every state, hero, cards, pills, list, mark, app screen, replayable motion, spacing, corners, grid, outline, moves, voice; tokens, an invented brand, self-hosted faces |
 | `proof.html` | A stub for the proof |
 | `capture/` | Screens, films, raw data. Gitignored: someone else's work |
+| `assets/` + `assets.json` | The site's own files: pictures at their largest, product renders, logo, icons, shapes, faces, Lottie, favicon, each with role, size, colours and place. Gitignored, reference only: the board and mockups use them, anything public swaps them |
 
 Motion lines cover smooth scroll, intros, text effects, hovers, cursors and trails, blend modes, marquees and page transitions: exact from the page's own animations, else fitted from frames. A canvas or video scene is timed from the film or listed as `Unmeasured`. System faces become Inter.
 
@@ -46,6 +47,8 @@ Look at `capture/<ref>/page-1.jpg` (and `page-2..4`, `w390.jpg`, `w768.jpg`, `mo
 **b. Signature** in `index.html`, between the "your pieces" markers (keep `id="signature"`, `data-col="4"`, up to `data-w="960"`; preview with `?solo=signature`): the moment people remember, rebuilt in code with the tokens, using a Moment when one is memorable. Never their photos, logo, name or copy; pictures are drawn. Moving parts use measured timing and `prefers-reduced-motion`; decoration that bleeds off the edge is `aria-hidden`. More pieces: `<template id data-name data-w data-col>`, `<style>` with `:host`, `<script>taste.setup('id', root => …)</script>` after the template.
 
 **c. proof.html**: one original 1440×900 screen the sources lack (settings, dashboard, onboarding), built from taste.md alone; a subagent given only taste.md is the strongest test when you can spawn one. Copy taste.md's current `:root` and `Load:` link in; replace the body.
+
+**d. Assets.** taste.md's Assets section (and SKILL.md's cut of it) names the key files with role and place and the icon style; assets.json lists all. Mockups and prototypes may use them for the real look; anything public, the Signature and the proof included, uses its own.
 
 ## 3. Check
 
